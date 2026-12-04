@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Waqt — Hijri and Gregorian calendar</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+body{margin:0;background:#888}
+.phone{width:390px;height:844px;margin:0 auto;overflow:hidden;position:relative}
+
+body{margin:0}
+a{color:#0F5C4A}a:hover{color:#0B3D33}
+button{font-family:inherit;cursor:pointer}
+
+</style>
+</head>
+<body>
+<!-- Static export of design screen Calendar.dc.html: first state, sample data (Dhaka, 3 Dec 2026). Sizes are dp/sp. Values: ../tokens.md -->
+<div class="phone">
+
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F1; font-family: Inter, system-ui, sans-serif; color: #15201C">
+
+<div style="padding: 56px 20px 0 20px; display: flex; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Calendar</h1>
+<div style="font-size: 13px; color: #8A6A1C; margin-top: 2px; font-weight: 500">Jumada al-Akhirah – Rajab 1448 AH</div>
+</div>
+<button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D3D9D6; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #0F5C4A">Hijri first</button>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; margin: 14px 12px 0 12px">
+<button aria-label="Previous month" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15201C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"></path></svg></button>
+<div style="font-size: 17px; font-weight: 700">December 2026</div>
+<button aria-label="Next month" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15201C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+
+<div style="margin: 8px 16px 0 16px; background: #FFFFFF; border-radius: 24px; padding: 12px 8px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 600; color: #5A6662; height: 28px; align-items: center">
+<span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span style="color: #0F5C4A">Fri</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0">
+
+
+<span style="height: 48px"></span>
+
+
+
+
+<span style="height: 48px"></span>
+
+
+
+
+<span style="height: 48px"></span>
+
+
+
+
+
+<button aria-label="1 December, 21 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">1</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">21</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="2 December, 22 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">2</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">22</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="3 December, 23 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: #0F5C4A; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #FFFFFF">3</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #F1DCA2">23</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="4 December, 24 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #0F5C4A">4</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">24</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="5 December, 25 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">5</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">25</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="6 December, 26 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">6</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">26</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="7 December, 27 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">7</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">27</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="8 December, 28 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">8</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">28</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="9 December, 29 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">9</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">29</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="10 December, 30 Jumada al-Akhirah" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">10</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">30</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="11 December, 1 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #0F5C4A">11</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">1</span>
+
+<span style="position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 4px; background: #C8A24A"></span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="12 December, 2 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">12</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">2</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="13 December, 3 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">13</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">3</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="14 December, 4 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">14</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">4</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="15 December, 5 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">15</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">5</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="16 December, 6 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">16</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">6</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="17 December, 7 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">17</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">7</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="18 December, 8 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #0F5C4A">18</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">8</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="19 December, 9 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">19</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">9</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="20 December, 10 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">20</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">10</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="21 December, 11 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">21</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">11</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="22 December, 12 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">22</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">12</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="23 December, 13 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">23</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">13</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="24 December, 14 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">24</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">14</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="25 December, 15 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #0F5C4A">25</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">15</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="26 December, 16 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">26</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">16</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="27 December, 17 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">27</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">17</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="28 December, 18 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">28</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">18</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="29 December, 19 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">29</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">19</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="30 December, 20 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">30</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">20</span>
+
+</span>
+</button>
+
+
+
+
+<button aria-label="31 December, 21 Rajab" style="height: 48px; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: center">
+<span style="width: 42px; height: 44px; border-radius: 14px; background: transparent; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative">
+<span style="font-size: 15px; font-weight: 600; line-height: 18px; color: #15201C">31</span>
+<span style="font-size: 11px; line-height: 14px; font-weight: 500; color: #8A6A1C">21</span>
+
+</span>
+</button>
+
+
+
+<span style="height: 48px"></span>
+
+
+
+</div>
+</div>
+
+<div style="margin: 12px 16px 0 16px; background: #0D4337; color: #FFFFFF; border-radius: 20px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between">
+<div>
+<div style="font-size: 15px; font-weight: 600">Thursday, 3 December 2026</div>
+<div style="font-size: 13px; color: #E3C26F">23 Jumada al-Akhirah 1448 AH</div>
+</div>
+<a href="Main.dc.html" style="font-size: 13px; font-weight: 600; color: #FFFFFF; text-decoration: none; background: rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 12px">Prayer times</a>
+</div>
+
+<div style="margin: 16px 20px 0 20px">
+<div style="font-size: 15px; font-weight: 700; margin-bottom: 6px">Upcoming</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E4E8E5">
+<div style="width: 44px; text-align: center"><div style="font-size: 17px; font-weight: 700">11</div><div style="font-size: 11px; color: #5A6662">DEC</div></div>
+<div style="flex: 1"><div style="font-size: 14px; font-weight: 600">1 Rajab 1448</div><div style="font-size: 12px; color: #5A6662">Start of the sacred month</div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E4E8E5">
+<div style="width: 44px; text-align: center"><div style="font-size: 17px; font-weight: 700">6</div><div style="font-size: 11px; color: #5A6662">JAN</div></div>
+<div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Shab-e-Miraj</div><div style="font-size: 12px; color: #5A6662">27 Rajab · subject to moon sighting</div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; height: 52px">
+<div style="width: 44px; text-align: center"><div style="font-size: 17px; font-weight: 700">8</div><div style="font-size: 11px; color: #5A6662">FEB</div></div>
+<div style="flex: 1"><div style="font-size: 14px; font-weight: 600">Ramadan begins</div><div style="font-size: 12px; color: #5A6662">Expected · 1 Ramadan 1448</div></div>
+</div>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #FFFFFF; border-top: 1px solid #E4E8E5; display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Times</a>
+<a href="Qibla.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg></span>Qibla</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #0F5C4A; font-size: 12px; font-weight: 600; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 999px; background: #D7EEE6"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F5C4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>Calendar</a>
+<a href="Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg></span>Settings</a>
+</nav>
+</div>
+
+</div>
+</body>
+</html>

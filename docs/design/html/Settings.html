@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Waqt — Settings</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+body{margin:0;background:#888}
+.phone{width:390px;height:844px;margin:0 auto;overflow:hidden;position:relative}
+
+body{margin:0}
+a{color:#0F5C4A}a:hover{color:#0B3D33}
+button{font-family:inherit;cursor:pointer}
+
+</style>
+</head>
+<body>
+<!-- Static export of design screen Settings.dc.html: first state, sample data (Dhaka, 3 Dec 2026). Sizes are dp/sp. Values: ../tokens.md -->
+<div class="phone">
+
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F5F1; font-family: Inter, system-ui, sans-serif; color: #15201C">
+
+<div style="padding: 56px 20px 0 20px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Settings</h1>
+</div>
+
+<div style="padding: 16px 16px 0 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6662; padding: 0 8px">Prayer calculation</div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 0 16px">
+<a href="CitySearch.dc.html" style="text-decoration: none; color: #15201C; display: flex; align-items: center; width: 100%; height: 56px; border: 0; background: transparent; padding: 0; text-align: left; gap: 12px">
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600; color: #15201C">Location</span><span style="display: block; font-size: 13px; color: #5A6662">Dhaka · auto (GPS)</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9590" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+<div style="height: 1px; background: #EEF2EF"></div>
+<a href="MethodPicker.dc.html" style="text-decoration: none; color: #15201C; display: flex; align-items: center; width: 100%; height: 56px; border: 0; background: transparent; padding: 0; text-align: left; gap: 12px">
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600; color: #15201C">Calculation method</span><span style="display: block; font-size: 13px; color: #5A6662">Karachi · Fajr 18°, Isha 18°</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9590" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+<div style="height: 1px; background: #EEF2EF"></div>
+<div style="padding: 12px 0 14px 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">Madhab (Asr)</span>
+<span style="font-size: 12px; color: #5A6662">Asr at 2× shadow · 3:36 PM</span>
+</div>
+<div role="radiogroup" aria-label="Madhab" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #EEF2EF; padding: 4px; border-radius: 12px; margin-top: 10px">
+
+<button role="radio" aria-checked="true" style="height: 38px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #0B3D33">Hanafi</button>
+
+<button role="radio" aria-checked="false" style="height: 38px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; background: transparent; color: #5A6662">Shafi'i / others</button>
+
+</div>
+</div>
+</div>
+
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6662; padding: 8px 8px 0 8px">Language &amp; calendar</div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 0 16px">
+<div style="padding: 12px 0 14px 0">
+<div style="font-size: 15px; font-weight: 600">Language</div>
+<div role="radiogroup" aria-label="Language" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #EEF2EF; padding: 4px; border-radius: 12px; margin-top: 10px">
+
+<button role="radio" aria-checked="true" style="height: 38px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: Inter, sans-serif; background: #FFFFFF; color: #0B3D33">English</button>
+
+<button role="radio" aria-checked="false" style="height: 38px; border: 0; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: 'Hind Siliguri', sans-serif; background: transparent; color: #5A6662">বাংলা</button>
+
+</div>
+</div>
+<div style="height: 1px; background: #EEF2EF"></div>
+<div style="display: flex; align-items: center; height: 60px; gap: 12px">
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600">Hijri date adjustment</span><span style="display: block; font-size: 13px; color: #5A6662">Match local moon sighting</span></span>
+<div style="display: flex; align-items: center; gap: 4px">
+<button aria-label="Decrease adjustment" style="width: 36px; height: 36px; border-radius: 10px; border: 1px solid #D3D9D6; background: #FFFFFF; font-size: 18px; color: #15201C">−</button>
+<span style="width: 52px; text-align: center; font-size: 14px; font-weight: 700">−1 day</span>
+<button aria-label="Increase adjustment" style="width: 36px; height: 36px; border-radius: 10px; border: 1px solid #D3D9D6; background: #FFFFFF; font-size: 18px; color: #15201C">+</button>
+</div>
+</div>
+</div>
+
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6662; padding: 8px 8px 0 8px">Notifications</div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 0 16px">
+<a href="Reminder.dc.html" style="text-decoration: none; color: #15201C; display: flex; align-items: center; width: 100%; height: 56px; border: 0; background: transparent; padding: 0; text-align: left; gap: 12px">
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600; color: #15201C">Adhan &amp; reminders</span><span style="display: block; font-size: 13px; color: #5A6662">5 prayers on · Asr at 4:30 PM</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9590" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+<div style="height: 1px; background: #EEF2EF"></div>
+<a href="Reliability.dc.html" style="text-decoration: none; color: #15201C; display: flex; align-items: center; width: 100%; height: 64px; border: 0; background: transparent; padding: 0; text-align: left; gap: 12px">
+<span style="width: 36px; height: 36px; border-radius: 10px; background: #FFF1D6; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+</span>
+<span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600; color: #15201C">Make adhan reliable</span><span style="display: block; font-size: 13px; color: #7A5C12">Battery optimisation is on · 1 step left</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9590" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+</div>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #FFFFFF; border-top: 1px solid #E4E8E5; display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Times</a>
+<a href="Qibla.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg></span>Qibla</a>
+<a href="Calendar.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #5A6662; font-size: 12px; font-weight: 500; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6662" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>Calendar</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #0F5C4A; font-size: 12px; font-weight: 600; min-width: 64px">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 999px; background: #D7EEE6"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F5C4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg></span>Settings</a>
+</nav>
+</div>
+
+</div>
+</body>
+</html>
