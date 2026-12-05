@@ -1,5 +1,5 @@
-// Use case: calculate one day's prayer windows (start and end for each prayer) for a
-// location. Times are always calculated on demand, never stored.
+// Use cases: calculate one day's prayer windows (start and end for each prayer) for a
+// location, for a given date or for today. Times are always calculated on demand, never stored.
 
 package com.aimers.waqt.core.domain.usecase
 
@@ -32,4 +32,13 @@ class GetPrayerTimesForDateUseCase @Inject constructor(
         }
         return DailyPrayerTimes(date = date, zoneId = location.zoneId, windows = windows)
     }
+}
+
+/** Today's windows at a location, where "today" is the date in the location's zone (FR-PT-07). */
+class GetTodayPrayerTimesUseCase @Inject constructor(
+    private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
+    private val clock: java.time.Clock,
+) {
+    operator fun invoke(location: GeoLocation, settings: CalculationSettings): DailyPrayerTimes =
+        getPrayerTimesForDate(clock.instant().atZone(location.zoneId).toLocalDate(), location, settings)
 }

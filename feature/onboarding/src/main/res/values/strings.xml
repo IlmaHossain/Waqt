@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding strings. The welcome lines and language-step titles are intentionally shown in
+     both languages at once (FR-ONB-02), so those are not translated. -->
+<resources>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_step_a11y">Step %1$s of %2$s</string>
+
+    <string name="onboarding_salam" translatable="false">السلام عليكم</string>
+    <string name="onboarding_welcome_en" translatable="false">Welcome to Waqt</string>
+    <string name="onboarding_welcome_bn" translatable="false">ওয়াক্তে স্বাগতম</string>
+    <string name="onboarding_choose_language_en" translatable="false">Choose your language</string>
+    <string name="onboarding_choose_language_bn" translatable="false">আপনার ভাষা বেছে নিন</string>
+    <string name="onboarding_bangla_title" translatable="false">বাংলা</string>
+    <string name="onboarding_bangla_subtitle" translatable="false">Bangla · বাংলা সংখ্যা ১২৩</string>
+    <string name="onboarding_english_title" translatable="false">English</string>
+    <string name="onboarding_english_subtitle" translatable="false">English · numbers 123</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_change_later">You can change this later in Settings</string>
+
+    <string name="onboarding_location_title">Where do you pray?</string>
+    <string name="onboarding_location_body">Prayer times depend on your exact place. We only need an approximate location, and it never leaves your phone.</string>
+    <string name="onboarding_use_my_location">Use my location</string>
+    <string name="onboarding_choose_city">Choose city manually</string>
+    <string name="onboarding_location_denied">Location permission was not given. You can choose your city manually instead.</string>
+    <string name="onboarding_location_unavailable">We couldn\'t get your location. Turn on location, or choose your city manually.</string>
+
+    <string name="onboarding_method_title">How should we calculate?</string>
+    <string name="onboarding_method_body">We picked what most people in %1$s use. Change it if your mosque follows another method.</string>
+    <string name="onboarding_method_body_generic">We picked a common method for your area. Change it if your mosque follows another method.</string>
+    <string name="onboarding_recommended">Recommended</string>
+    <string name="onboarding_change">Change</string>
+    <string name="onboarding_madhab_title">Madhab for Asr time</string>
+    <string name="onboarding_hanafi_detail">Asr when a shadow is twice an object’s height</string>
+    <string name="onboarding_shafi_detail">Asr when a shadow equals the object’s height</string>
+    <string name="onboarding_preview_title">Preview for today in %1$s</string>
+    <string name="onboarding_preview_title_generic">Preview for today</string>
+    <string name="onboarding_finish">Finish setup</string>
+</resources>

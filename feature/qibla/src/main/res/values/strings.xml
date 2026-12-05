@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qibla tab strings. -->
+<resources>
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_coming_soon">The Qibla compass is coming in a later update.</string>
+</resources>

@@ -1,3 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App name and bottom-bar labels. -->
 <resources>
     <string name="app_name">Waqt</string>
+    <string name="nav_times">Times</string>
+    <string name="nav_qibla">Qibla</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_settings">Settings</string>
 </resources>

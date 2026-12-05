@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- অনবোর্ডিং স্ট্রিং। -->
+<resources>
+    <string name="onboarding_back">পেছনে</string>
+    <string name="onboarding_step_a11y">%2$s ধাপের %1$s নম্বর</string>
+    <string name="onboarding_continue">চালিয়ে যান</string>
+    <string name="onboarding_change_later">পরে সেটিংসে এটি বদলাতে পারবেন</string>
+
+    <string name="onboarding_location_title">আপনি কোথায় নামাজ পড়েন?</string>
+    <string name="onboarding_location_body">নামাজের সময় আপনার জায়গার ওপর নির্ভর করে। আমাদের শুধু আনুমানিক অবস্থান দরকার, এবং তা কখনো আপনার ফোনের বাইরে যায় না।</string>
+    <string name="onboarding_use_my_location">আমার অবস্থান ব্যবহার করুন</string>
+    <string name="onboarding_choose_city">নিজে শহর বেছে নিন</string>
+    <string name="onboarding_location_denied">অবস্থানের অনুমতি দেওয়া হয়নি। এর বদলে নিজে শহর বেছে নিতে পারেন।</string>
+    <string name="onboarding_location_unavailable">আপনার অবস্থান পাওয়া যায়নি। লোকেশন চালু করুন, অথবা নিজে শহর বেছে নিন।</string>
+
+    <string name="onboarding_method_title">কীভাবে হিসাব করব?</string>
+    <string name="onboarding_method_body">%1$s-এ বেশির ভাগ মানুষ যে পদ্ধতি মানেন, আমরা সেটি বেছে নিয়েছি। আপনার মসজিদ অন্য পদ্ধতি মানলে বদলে নিন।</string>
+    <string name="onboarding_method_body_generic">আপনার এলাকার প্রচলিত একটি পদ্ধতি বেছে নিয়েছি। আপনার মসজিদ অন্য পদ্ধতি মানলে বদলে নিন।</string>
+    <string name="onboarding_recommended">প্রস্তাবিত</string>
+    <string name="onboarding_change">বদলান</string>
+    <string name="onboarding_madhab_title">আসরের সময়ের জন্য মাযহাব</string>
+    <string name="onboarding_hanafi_detail">ছায়া বস্তুর দ্বিগুণ হলে আসর</string>
+    <string name="onboarding_shafi_detail">ছায়া বস্তুর সমান হলে আসর</string>
+    <string name="onboarding_preview_title">আজকের সময়, %1$s</string>
+    <string name="onboarding_preview_title_generic">আজকের সময়</string>
+    <string name="onboarding_finish">সেটআপ শেষ করুন</string>
+</resources>

@@ -1,5 +1,6 @@
-// :core:ui — shared composables and formatters that know about domain types, e.g. the
-// English/Bangla time and digit formatter (০–৯, ভোর/সকাল …). (Empty until Phase 2.)
+// :core:ui — shared presentation code that knows about domain types: the English/Bangla
+// formatter (Bangla digits ০–৯, day-part words, dates, Hijri months, FR-LANG-02/03), shared
+// strings such as prayer names, and small composables used by several features.
 
 plugins {
     alias(libs.plugins.waqt.android.library)
@@ -11,6 +12,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:domain"))
-    implementation(project(":core:designsystem"))
+    api(project(":core:domain"))
+    api(project(":core:designsystem"))
 }

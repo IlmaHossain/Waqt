@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calendar tab strings. -->
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_coming_soon">The Hijri calendar is coming in a later update.</string>
+</resources>

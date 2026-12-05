@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- সেটিংস, শহর খোঁজা ও হিসাবের উপ-স্ক্রিনের স্ট্রিং। -->
+<resources>
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_back">পেছনে</string>
+    <string name="settings_section_calculation">নামাজের সময়ের হিসাব</string>
+    <string name="settings_location">অবস্থান</string>
+    <string name="settings_location_none">ঠিক করা হয়নি</string>
+    <string name="settings_location_gps">স্বয়ংক্রিয় (জিপিএস)</string>
+    <string name="settings_location_manual">নিজে বেছে নেওয়া</string>
+    <string name="settings_method">হিসাবের পদ্ধতি</string>
+    <string name="settings_madhab">মাযহাব (আসর)</string>
+    <string name="settings_madhab_hanafi">হানাফি</string>
+    <string name="settings_madhab_shafi">শাফেয়ি / অন্যান্য</string>
+    <string name="settings_asr_shadow_2x">ছায়া দ্বিগুণ হলে আসর</string>
+    <string name="settings_asr_shadow_1x">ছায়া সমান হলে আসর</string>
+    <string name="settings_adjustments">নিজে সময় সমন্বয়</string>
+    <string name="settings_adjustments_none">নেই · হিসাব অনুযায়ী সময়</string>
+    <string name="settings_adjustments_count">%1$sটি সময় সমন্বয় করা</string>
+
+    <string name="settings_section_language">ভাষা ও ক্যালেন্ডার</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_hijri">হিজরি তারিখ সমন্বয়</string>
+    <string name="settings_hijri_subtitle">স্থানীয় চাঁদ দেখার সাথে মেলান</string>
+    <string name="settings_hijri_none">০ দিন</string>
+    <string name="settings_hijri_days">%1$s দিন</string>
+    <string name="settings_hijri_decrease">হিজরি সমন্বয় কমান</string>
+    <string name="settings_hijri_increase">হিজরি সমন্বয় বাড়ান</string>
+
+    <string name="settings_section_appearance">চেহারা</string>
+    <string name="settings_theme">থিম</string>
+    <string name="settings_theme_system">সিস্টেম</string>
+    <string name="settings_theme_light">হালকা</string>
+    <string name="settings_theme_dark">গাঢ়</string>
+    <string name="settings_dynamic_color">ডায়নামিক রং</string>
+    <string name="settings_dynamic_color_subtitle">ওয়ালপেপারের রং ব্যবহার করুন</string>
+
+    <string name="city_title">শহর বেছে নিন</string>
+    <string name="city_search_label">শহর খুঁজুন</string>
+    <string name="city_search_hint">ইংরেজি বা বাংলায় শহরের নাম</string>
+    <string name="city_offline_note">ইন্টারনেট ছাড়াই চলে · সারা বিশ্বের শহর</string>
+    <string name="city_use_current">আমার বর্তমান অবস্থান ব্যবহার করুন</string>
+    <string name="city_location_denied">অবস্থানের অনুমতি দেওয়া হয়নি। এর বদলে আপনার শহর খুঁজুন।</string>
+    <string name="city_location_unavailable">অবস্থান পাওয়া যায়নি। লোকেশন চালু করুন অথবা শহর খুঁজুন।</string>
+    <string name="city_results">ফলাফল</string>
+    <string name="city_no_results">কোনো শহর পাওয়া যায়নি। ছোট নাম লিখে দেখুন।</string>
+    <string name="city_attribution">শহরের তথ্য © GeoNames (geonames.org), CC BY 4.0</string>
+
+    <string name="method_title">হিসাবের পদ্ধতি</string>
+    <string name="method_intro">ফজর ও ইশার জন্য সূর্যের কোণ ঠিক করে। আপনার মসজিদ যেটি মানে সেটি বেছে নিন।</string>
+    <string name="method_for_you">আপনার জন্য</string>
+    <string name="method_custom_detail">নিজের মতো ফজর ও ইশার কোণ দিন</string>
+    <string name="method_custom_fajr">ফজরের কোণ</string>
+    <string name="method_custom_isha">ইশার কোণ</string>
+    <string name="method_angle_decrease">কোণ কমান</string>
+    <string name="method_angle_increase">কোণ বাড়ান</string>
+    <string name="method_high_latitude">উচ্চ অক্ষাংশের নিয়ম</string>
+    <string name="method_high_latitude_subtitle">%1$s · শুধু অনেক উত্তরে বা দক্ষিণে লাগে</string>
+
+    <string name="high_latitude_intro">বিষুবরেখা থেকে অনেক দূরে সূর্য ফজর ও ইশার জন্য যথেষ্ট নিচে নাও নামতে পারে। তখন এই নিয়মগুলো নিরাপদ সময় ঠিক করে।</string>
+    <string name="high_latitude_auto_detail">৪৮° অক্ষাংশের ওপরে রাতের সপ্তমাংশ</string>
+    <string name="high_latitude_middle_detail">সূর্যাস্ত বা সূর্যোদয় থেকে রাতের অর্ধেকের বেশি দূরে নয়</string>
+    <string name="high_latitude_seventh_detail">রাতের সপ্তমাংশের বেশি দূরে নয়</string>
+    <string name="high_latitude_twilight_detail">পদ্ধতির কোণ অনুযায়ী রাতের একটি অংশ</string>
+
+    <string name="adjustments_intro">যেকোনো সময় ৩০ মিনিট পর্যন্ত আগে বা পরে নিন, যেমন মসজিদের সময়সূচির সাথে মেলাতে।</string>
+    <string name="adjustments_minutes">%1$s মিনিট</string>
+    <string name="adjustments_decrease">%1$s এক মিনিট আগে নিন</string>
+    <string name="adjustments_increase">%1$s এক মিনিট পরে নিন</string>
+    <string name="adjustments_reset">সব ০ করুন</string>
+</resources>

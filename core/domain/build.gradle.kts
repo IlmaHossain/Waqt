@@ -13,4 +13,5 @@ dependencies {
     api(libs.javax.inject)
 
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

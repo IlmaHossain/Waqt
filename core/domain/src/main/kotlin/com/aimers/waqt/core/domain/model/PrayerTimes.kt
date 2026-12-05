@@ -37,6 +37,9 @@ data class DailyPrayerTimes(
     }
 
     operator fun get(prayer: Prayer): PrayerWindow = windows[prayer.ordinal]
+
+    /** [date] is already the local date at the location, so this is Friday there (FR-HOME-05). */
+    val isFriday: Boolean get() = date.dayOfWeek == java.time.DayOfWeek.FRIDAY
 }
 
 /**

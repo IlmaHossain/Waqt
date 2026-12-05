@@ -1,16 +1,10 @@
-// :feature:calendar — Calendar tab: Hijri + Gregorian month grid, Islamic events and the
-// monthly timetable. (Empty until Phase 4.)
+// :feature:calendar — Calendar tab: Hijri + Gregorian month grid, Islamic events and the monthly timetable
+// (FR-CAL). Built in Phase 4; until then the tab shows a short "coming soon" note.
 
 plugins {
-    alias(libs.plugins.waqt.android.library)
-    alias(libs.plugins.waqt.android.compose)
+    alias(libs.plugins.waqt.android.feature)
 }
 
 android {
     namespace = "com.aimers.waqt.feature.calendar"
-}
-
-dependencies {
-    implementation(project(":core:domain"))
-    implementation(project(":core:designsystem"))
 }

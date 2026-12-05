@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ক্যালেন্ডার ট্যাবের স্ট্রিং। -->
+<resources>
+    <string name="calendar_title">ক্যালেন্ডার</string>
+    <string name="calendar_coming_soon">হিজরি ক্যালেন্ডার পরের আপডেটে আসছে।</string>
+</resources>

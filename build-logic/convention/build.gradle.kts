@@ -1,6 +1,7 @@
 // Builds the convention plugins (waqt.android.application, waqt.android.library,
-// waqt.android.compose, waqt.jvm.library). Modules apply these instead of repeating
-// compileSdk, minSdk, Java version, Compose and JUnit 5 setup in every build file.
+// waqt.android.compose, waqt.android.feature, waqt.android.room, waqt.hilt,
+// waqt.jvm.library). Modules apply these instead of repeating compileSdk, minSdk, Java
+// version, Compose, Hilt, Room and JUnit 5 setup in every build file.
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -25,6 +26,7 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 gradlePlugin {
@@ -40,6 +42,18 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.waqt.android.compose.get().pluginId
             implementationClass = "AndroidComposeConventionPlugin"
+        }
+        register("hilt") {
+            id = libs.plugins.waqt.hilt.get().pluginId
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("androidRoom") {
+            id = libs.plugins.waqt.android.room.get().pluginId
+            implementationClass = "AndroidRoomConventionPlugin"
+        }
+        register("androidFeature") {
+            id = libs.plugins.waqt.android.feature.get().pluginId
+            implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.waqt.jvm.library.get().pluginId

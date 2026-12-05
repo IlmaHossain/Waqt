@@ -7,7 +7,6 @@ import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.GeoLocation
 import com.aimers.waqt.core.domain.model.PrayerMoment
 import java.time.Clock
-import java.time.Duration
 import javax.inject.Inject
 
 /**
@@ -26,14 +25,6 @@ class GetNextPrayerUseCase @Inject constructor(
 
         val windows = listOf(today.minusDays(1), today, today.plusDays(1))
             .flatMap { getPrayerTimesForDate(it, location, settings).windows }
-            .filter { it.prayer.isObligatory }
-
-        val current = windows.lastOrNull { now in it }
-        val next = windows.first { it.start.isAfter(now) }
-        return PrayerMoment(
-            current = current,
-            next = next,
-            timeUntilNext = Duration.between(now, next.start),
-        )
+        return prayerMomentAt(now, windows)
     }
 }

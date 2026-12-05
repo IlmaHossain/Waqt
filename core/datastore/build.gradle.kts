@@ -1,8 +1,11 @@
-// :core:datastore — Proto DataStore for user settings: language, calculation method,
-// madhab, Hijri offset, theme, location, silent/DND playback. (Empty until Phase 2.)
+// :core:datastore — typed DataStore for user settings and the current location (SRS §6).
+// Stored as protobuf bytes via kotlinx-serialization-protobuf, which gives Proto DataStore's
+// format without needing the protobuf Gradle plugin/codegen.
 
 plugins {
     alias(libs.plugins.waqt.android.library)
+    alias(libs.plugins.waqt.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -10,5 +13,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:domain"))
+    api(libs.androidx.datastore)
+    implementation(libs.kotlinx.serialization.protobuf)
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }

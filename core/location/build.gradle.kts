@@ -1,8 +1,11 @@
-// :core:location — GPS (Fused Location, with LocationManager fallback), reverse geocoding
-// and the bundled offline city search. (Empty until Phase 2.)
+// :core:location — the phone's approximate position (coarse permission only, FR-LOC-01).
+// Uses Google's Fused Location Provider when Play services is present and falls back to
+// Android's LocationManager otherwise. No background location (NFR-09). Naming the place
+// and finding its time zone is done offline from the city index, not by a geocoder.
 
 plugins {
     alias(libs.plugins.waqt.android.library)
+    alias(libs.plugins.waqt.hilt)
 }
 
 android {
@@ -11,4 +14,7 @@ android {
 
 dependencies {
     implementation(project(":core:domain"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.core)
 }

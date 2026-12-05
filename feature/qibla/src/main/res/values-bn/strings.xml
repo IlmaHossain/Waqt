@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- কিবলা ট্যাবের স্ট্রিং। -->
+<resources>
+    <string name="qibla_title">কিবলা</string>
+    <string name="qibla_coming_soon">কিবলা কম্পাস পরের আপডেটে আসছে।</string>
+</resources>
