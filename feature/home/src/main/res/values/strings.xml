@@ -29,4 +29,7 @@
     <string name="home_bell_turn_on">Turn on adhan for %1$s</string>
     <string name="home_bell_state_on">Adhan on</string>
     <string name="home_bell_state_off">Adhan off</string>
+    <string name="home_edit_reminder">Edit %1$s reminder</string>
+    <string name="home_adhan_off">Adhan is off — tap to allow</string>
+    <string name="home_adhan_off_detail">Notifications are blocked, so no adhan will play.</string>
 </resources>

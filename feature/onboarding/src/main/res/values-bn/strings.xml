@@ -24,4 +24,21 @@
     <string name="onboarding_preview_title">আজকের সময়, %1$s</string>
     <string name="onboarding_preview_title_generic">আজকের সময়</string>
     <string name="onboarding_finish">সেটআপ শেষ করুন</string>
+
+    <string name="perm_sample_title">আসর শুরু হয়েছে</string>
+    <string name="perm_sample_text">আজান বাজছে। বন্ধ করতে চাপুন।</string>
+    <string name="perm_notifications_title">কোনো আজান মিস করবেন না</string>
+    <string name="perm_notifications_body">নোটিফিকেশনের অনুমতি দিন, যাতে অ্যাপ আপনাকে নামাজে ডাকতে পারে। আমরা এটি শুধু এগুলোর জন্য ব্যবহার করি:</string>
+    <string name="perm_notifications_point_adhan">প্রতিটি নামাজ শুরু হলে আজান</string>
+    <string name="perm_notifications_point_reminders">আপনার বেছে নেওয়া সময়ে রিমাইন্ডার</string>
+    <string name="perm_notifications_point_no_ads">কোনো বিজ্ঞাপন বা প্রচার নয়, কখনো না</string>
+    <string name="perm_notifications_allow">নোটিফিকেশনের অনুমতি দিন</string>
+    <string name="perm_not_now">এখন না</string>
+    <string name="perm_exact_title">আজান সময়মতো বাজুক</string>
+    <string name="perm_exact_body">ব্যাটারি বাঁচাতে অ্যান্ড্রয়েড সতর্কতা দেরি করাতে পারে। \"অ্যালার্ম ও রিমাইন্ডার\" চালু করলে আজান ঠিক মিনিটে শুরু হয়।</string>
+    <string name="perm_exact_next_screen">পরের স্ক্রিনে</string>
+    <string name="perm_exact_setting_name">অ্যালার্ম ও রিমাইন্ডার সেট করার অনুমতি দিন</string>
+    <string name="perm_exact_hint">এটি চালু করুন, তারপর পেছনে চেপে এখানে ফিরে আসুন।</string>
+    <string name="perm_exact_open">সেটিংস খুলুন</string>
+    <string name="perm_exact_skip">বাদ দিন · আজান দেরিতে বা নীরবে আসতে পারে</string>
 </resources>

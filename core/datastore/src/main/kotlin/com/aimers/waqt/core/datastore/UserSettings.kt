@@ -26,6 +26,9 @@ data class UserSettings(
     @ProtoNumber(11) val useDynamicColor: Boolean = false,
     @ProtoNumber(12) val hijriOffsetDays: Int = 0,
     @ProtoNumber(13) val onboardingDone: Boolean = false,
+    @ProtoNumber(14) val playOnSilent: Boolean = true,
+    @ProtoNumber(15) val playDuringDnd: Boolean = false,
+    @ProtoNumber(16) val autostartConfirmed: Boolean = false,
 
     // Current location (FR-LOC-03)
     @ProtoNumber(20) val location: StoredLocation? = null,

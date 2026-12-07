@@ -1,5 +1,5 @@
-// App-level user choices that are not part of prayer-time calculation: theme, dynamic
-// colour, Hijri offset and whether onboarding is finished (FR-SET-02, FR-SET-03, FR-CAL).
+// App-level user choices that are not part of prayer-time calculation: theme, dynamic colour,
+// Hijri offset, onboarding, and adhan audio policy (FR-SET-02/03, FR-CAL, FR-ADH-11/17).
 
 package com.aimers.waqt.core.domain.model
 
@@ -25,6 +25,12 @@ data class AppPreferences(
     val useDynamicColor: Boolean = false,
     val hijriOffsetDays: Int = 0,
     val onboardingDone: Boolean = false,
+    /** "Play adhan when phone is on silent", ON by default (FR-ADH-17). */
+    val playOnSilent: Boolean = true,
+    /** "Play adhan during Do Not Disturb", OFF by default (FR-ADH-11). */
+    val playDuringDnd: Boolean = false,
+    /** The user opened the phone's autostart setting; it can't be detected (FR-REL-01). */
+    val autostartConfirmed: Boolean = false,
 ) {
     init {
         require(hijriOffsetDays in HIJRI_OFFSET_RANGE) { "Hijri offset must be in $HIJRI_OFFSET_RANGE" }

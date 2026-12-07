@@ -37,12 +37,14 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
     implementation(project(":core:location"))
+    implementation(project(":core:alarm"))
 
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:home"))
     implementation(project(":feature:qibla"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:reminder"))
 
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

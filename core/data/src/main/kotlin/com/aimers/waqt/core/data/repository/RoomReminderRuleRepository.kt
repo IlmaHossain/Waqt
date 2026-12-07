@@ -46,7 +46,7 @@ internal fun ReminderRule.toEntity(): ReminderRuleEntity {
         is ReminderTrigger.BeforeEnd -> "BEFORE_END" to t.minutes
         is ReminderTrigger.ExactTime -> "EXACT_TIME" to t.time.hour * MINUTES_PER_HOUR + t.time.minute
     }
-    return ReminderRuleEntity(prayer.name, enabled, type, value, sound.name, preReminderMinutes)
+    return ReminderRuleEntity(prayer.name, enabled, type, value, sound.name, preReminderMinutes, playOnSilent)
 }
 
 internal fun ReminderRuleEntity.toDomain(): ReminderRule? {
@@ -64,6 +64,7 @@ internal fun ReminderRuleEntity.toDomain(): ReminderRule? {
         enabled = enabled,
         trigger = trigger,
         sound = AdhanSound.entries.firstOrNull { it.name == sound } ?: DefaultReminderRules.forPrayer(prayer).sound,
-        preReminderMinutes = preReminderMinutes,
+        preReminderMinutes = preReminderMinutes?.takeIf { it in ReminderRule.PRE_REMINDER_RANGE },
+        playOnSilent = playOnSilent,
     )
 }

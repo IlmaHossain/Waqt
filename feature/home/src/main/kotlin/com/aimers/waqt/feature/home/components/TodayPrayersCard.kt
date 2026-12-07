@@ -4,7 +4,9 @@
 
 package com.aimers.waqt.feature.home.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +50,7 @@ import com.aimers.waqt.feature.home.R
 fun TodayPrayersCard(
     today: TodayState,
     onBellToggle: (Prayer, Boolean) -> Unit,
+    onEditReminder: (Prayer) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val formatter = rememberWaqtFormatter()
@@ -65,17 +70,19 @@ fun TodayPrayersCard(
                 .semantics { heading() },
         )
         Prayer.entries.forEach { prayer ->
-            PrayerRow(prayer, today, formatter, onBellToggle)
+            PrayerRow(prayer, today, formatter, onBellToggle, onEditReminder)
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PrayerRow(
     prayer: Prayer,
     today: TodayState,
     formatter: WaqtFormatter,
     onBellToggle: (Prayer, Boolean) -> Unit,
+    onEditReminder: (Prayer) -> Unit,
 ) {
     val colors = WaqtTheme.colors
     val zone = today.location.zoneId
@@ -84,6 +91,7 @@ private fun PrayerRow(
     val isNext = today.moment.next.prayer == prayer && today.moment.next.start == window.start
     val reminder = today.reminders.getValue(prayer)
     val name = prayer.label(isJumuah = prayer == Prayer.DHUHR && today.isJumuah)
+    val editLabel = stringResource(R.string.home_edit_reminder, name)
 
     val customTime = reminder.resolved?.takeIf { reminder.isCustom }?.let { formatter.time(it.triggerAt, zone) }
     val ends = formatter.time(window.end, zone)
@@ -108,6 +116,9 @@ private fun PrayerRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .background(if (isCurrent) colors.primaryContainer else Color.Transparent, RoundedCornerShape(16.dp))
+            // Long-press opens the reminder editor (UC-02); TalkBack gets the same as an action.
+            .combinedClickable(onClick = {}, onLongClick = { onEditReminder(prayer) }, onLongClickLabel = editLabel)
+            .semantics { customActions = listOf(CustomAccessibilityAction(editLabel) { onEditReminder(prayer); true }) }
             .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -35,4 +35,23 @@
     <string name="onboarding_preview_title">Preview for today in %1$s</string>
     <string name="onboarding_preview_title_generic">Preview for today</string>
     <string name="onboarding_finish">Finish setup</string>
+
+    <string name="perm_sample_app" translatable="false">Waqt</string>
+    <string name="perm_sample_title">Asr has started</string>
+    <string name="perm_sample_text">Adhan is playing. Tap to stop.</string>
+    <string name="perm_notifications_title">Never miss an adhan</string>
+    <string name="perm_notifications_body">Allow notifications so the app can call you to prayer. We only use them for:</string>
+    <string name="perm_notifications_point_adhan">Adhan when each prayer begins</string>
+    <string name="perm_notifications_point_reminders">Reminders at the times you choose</string>
+    <string name="perm_notifications_point_no_ads">No ads, no promotions, ever</string>
+    <string name="perm_notifications_allow">Allow notifications</string>
+    <string name="perm_not_now">Not now</string>
+    <string name="perm_exact_title">Let adhan play on time</string>
+    <string name="perm_exact_body">Android can delay alerts to save battery. Turning on \"Alarms &amp; reminders\" makes adhan start at the exact minute.</string>
+    <string name="perm_exact_next_screen">In the next screen</string>
+    <string name="perm_exact_setting_name">Allow setting alarms and reminders</string>
+    <string name="perm_exact_hint">Turn this on, then press back to return here.</string>
+    <string name="perm_exact_open">Open settings</string>
+    <!-- TODO(SRS-question): FR-ADH-16 says "a few minutes late"; on Android 12+ inexact alarms can be up to an hour late and cannot start the adhan audio, so the design's wording is not used. -->
+    <string name="perm_exact_skip">Skip · adhan may be late or silent</string>
 </resources>

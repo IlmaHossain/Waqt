@@ -1,5 +1,5 @@
 // :core:database — Room databases. `waqt.db` holds user data (reminder rules; later saved
-// cities, alarm bookkeeping, adhan log). `cities.db` is the read-only offline city index,
+// cities); `alarm.db` holds alarm bookkeeping and the adhan log (excluded from backup). `cities.db` is the read-only offline city index,
 // shipped prepackaged in assets/ and replaced wholesale on app updates. Schema JSON is
 // exported to schemas/ and used by tools/build_city_db.py to generate the asset.
 
@@ -14,6 +14,12 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 
+// Exported schemas are test assets, so MigrationTestHelper can open the old versions. Configured
+// through the new DSL type: under AGP 9 the `android { sourceSets }` accessor fails a cast.
+extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
+}
+
 dependencies {
     implementation(project(":core:domain"))
 
@@ -23,4 +29,5 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
 }

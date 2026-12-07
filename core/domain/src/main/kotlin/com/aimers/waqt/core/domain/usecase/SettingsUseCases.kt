@@ -29,7 +29,7 @@ class ObserveCalculationSettingsUseCase @Inject constructor(
 class UpdateCalculationSettingsUseCase @Inject constructor(
     private val repository: CalculationSettingsRepository,
 ) {
-    // TODO(phase-3): reschedule alarms after a settings change.
+    // Alarms are rebooked by the scheduling observer when settings change (FR-ADH-13).
     suspend operator fun invoke(transform: (CalculationSettings) -> CalculationSettings) =
         repository.update(transform)
 }
@@ -58,7 +58,7 @@ class AppLanguageUseCase @Inject constructor(
 class SetPrayerAlertEnabledUseCase @Inject constructor(
     private val repository: ReminderRuleRepository,
 ) {
-    // TODO(phase-3): call ScheduleAllRemindersUseCase after the change.
+    // Alarms are rebooked by the scheduling observer when rules change (FR-ADH-15).
     suspend operator fun invoke(prayer: Prayer, enabled: Boolean) = repository.setEnabled(prayer, enabled)
 }
 
@@ -74,7 +74,7 @@ class CompleteOnboardingUseCase @Inject constructor(
     suspend operator fun invoke(): Boolean {
         if (locationRepository.currentLocation.first() == null) return false
         appPreferencesRepository.update { it.copy(onboardingDone = true) }
-        // TODO(phase-3): schedule the default reminders here (FR-ADH-14).
+        // The scheduling observer sees onboardingDone flip and books the defaults (FR-ADH-14).
         return true
     }
 }

@@ -1,17 +1,25 @@
 // Repository interfaces (ports) the domain needs: settings, preferences, location, cities,
-// device location, language and reminder rules. The data layer implements them and Hilt
+// device location, language, reminder rules, and the alarm engine (scheduler, bookings, adhan
+// log, device status, sound preview). The data layer implements them and Hilt
 // binds them; the domain never knows how or where data is stored.
 
 package com.aimers.waqt.core.domain.repository
 
+import com.aimers.waqt.core.domain.model.AdhanLogEntry
+import com.aimers.waqt.core.domain.model.AdhanSound
+import com.aimers.waqt.core.domain.model.AlarmKind
 import com.aimers.waqt.core.domain.model.AppLanguage
 import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.City
+import com.aimers.waqt.core.domain.model.DeviceStatus
 import com.aimers.waqt.core.domain.model.GeoLocation
 import com.aimers.waqt.core.domain.model.LocationMode
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
+import com.aimers.waqt.core.domain.model.ScheduledAlarm
+import kotlinx.coroutines.flow.StateFlow
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 interface CalculationSettingsRepository {
@@ -66,4 +74,56 @@ interface ReminderRuleRepository {
     suspend fun save(rule: ReminderRule)
 
     suspend fun setEnabled(prayer: Prayer, enabled: Boolean)
+}
+
+/** Books alarms with the system (AlarmManager). Implemented in :core:alarm. */
+interface AlarmScheduler {
+    /** Replaces every booked prayer alarm with [alarms] (the next 1–2). Snooze/test are untouched. */
+    fun replaceUpcoming(alarms: List<ScheduledAlarm>)
+
+    /** Books a snooze or test alarm, replacing any earlier one of the same kind. */
+    fun scheduleOneOff(alarm: ScheduledAlarm)
+
+    fun cancelOneOff(kind: AlarmKind)
+
+    /** Exact alarms allowed (Android 12+ "Alarms & reminders"). Without it alarms may be late (FR-ADH-16). */
+    fun canScheduleExact(): Boolean
+}
+
+/** What is currently booked, for missed-adhan detection and diagnostics (SRS §6 `scheduled_alarm`). */
+interface ScheduledAlarmRepository {
+    val booked: Flow<List<ScheduledAlarm>>
+
+    suspend fun current(): List<ScheduledAlarm>
+
+    /** Replaces bookings of [kinds] with [alarms]. */
+    suspend fun replace(kinds: Set<AlarmKind>, alarms: List<ScheduledAlarm>)
+
+    suspend fun remove(id: String)
+}
+
+/** Adhan outcomes, rolling 30 days (SRS §6 `adhan_log`, FR-REL-05). */
+interface AdhanLogRepository {
+    val latest: Flow<AdhanLogEntry?>
+
+    suspend fun record(entry: AdhanLogEntry)
+
+    suspend fun hasOutcome(alarmId: String): Boolean
+
+    suspend fun pruneBefore(instant: Instant)
+}
+
+/** Reads the phone settings that affect the adhan (FR-REL-01). Implemented in :core:alarm. */
+interface DeviceStatusProvider {
+    fun current(): DeviceStatus
+}
+
+/** Plays a short preview of a sound in the sound picker (FR-ADH-08). */
+interface SoundPreviewPlayer {
+    /** The sound currently previewing, or `null`. */
+    val playing: StateFlow<AdhanSound?>
+
+    fun play(sound: AdhanSound)
+
+    fun stop()
 }

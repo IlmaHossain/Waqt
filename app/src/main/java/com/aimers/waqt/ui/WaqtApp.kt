@@ -46,9 +46,14 @@ import com.aimers.waqt.feature.onboarding.navigation.OnboardingGraph
 import com.aimers.waqt.feature.onboarding.navigation.onboardingGraph
 import com.aimers.waqt.feature.qibla.qiblaScreen
 import com.aimers.waqt.feature.settings.navigation.AdjustmentsDestination
+import com.aimers.waqt.feature.reminder.navigation.ReminderEditorDestination
+import com.aimers.waqt.feature.reminder.navigation.RemindersDestination
+import com.aimers.waqt.feature.reminder.navigation.reminderScreens
 import com.aimers.waqt.feature.settings.navigation.CitySearchDestination
+import com.aimers.waqt.feature.settings.navigation.DiagnosticsDestination
 import com.aimers.waqt.feature.settings.navigation.HighLatitudeDestination
 import com.aimers.waqt.feature.settings.navigation.MethodPickerDestination
+import com.aimers.waqt.feature.settings.navigation.ReliabilityDestination
 import com.aimers.waqt.feature.settings.navigation.SettingsDestination
 import com.aimers.waqt.feature.settings.navigation.settingsScreens
 import com.aimers.waqt.navigation.TopLevelDestination
@@ -81,17 +86,15 @@ private fun WaqtNavHost(navController: NavHostController, startDestination: Any)
             navController = navController,
             onChooseCity = { navController.navigate(CitySearchDestination(fromOnboarding = true)) },
             onChangeMethod = { navController.navigate(MethodPickerDestination) },
-            onFinished = {
-                navController.navigate(HomeDestination) {
-                    popUpTo(OnboardingGraph) { inclusive = true }
-                }
-            },
+            // Setup is saved; finish with the reliability checklist, then Home (navigation map).
+            onFinished = { navController.navigate(ReliabilityDestination(fromOnboarding = true)) },
         )
         homeScreen(
             onOpenLocation = { navController.navigate(CitySearchDestination()) },
-            // TODO(phase-3): open "Adhan & reminders" instead of Settings.
-            onOpenNotifications = { navController.navigateToTab(TopLevelDestination.SETTINGS) },
+            onOpenNotifications = { navController.navigate(RemindersDestination) },
+            onEditReminder = { navController.navigate(ReminderEditorDestination(it)) },
         )
+        reminderScreens(navController)
         qiblaScreen()
         calendarScreen()
         settingsScreens(
@@ -100,6 +103,18 @@ private fun WaqtNavHost(navController: NavHostController, startDestination: Any)
             onOpenMethodPicker = { navController.navigate(MethodPickerDestination) },
             onOpenHighLatitude = { navController.navigate(HighLatitudeDestination) },
             onOpenAdjustments = { navController.navigate(AdjustmentsDestination) },
+            onOpenReminders = { navController.navigate(RemindersDestination) },
+            onOpenReliability = { navController.navigate(ReliabilityDestination()) },
+            onOpenDiagnostics = { navController.navigate(DiagnosticsDestination) },
+            onReliabilityDone = { fromOnboarding ->
+                if (fromOnboarding) {
+                    navController.navigate(HomeDestination) {
+                        popUpTo(OnboardingGraph) { inclusive = true }
+                    }
+                } else {
+                    navController.popBackStack()
+                }
+            },
             onLocationChosen = { fromOnboarding ->
                 if (fromOnboarding) {
                     navController.navigate(MethodStep) {

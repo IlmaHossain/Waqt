@@ -21,4 +21,6 @@ data class ReminderRuleEntity(
     @ColumnInfo(name = "trigger_value") val triggerValue: Int?,
     val sound: String,
     @ColumnInfo(name = "pre_reminder_min") val preReminderMinutes: Int?,
+    /** Per-prayer "play on silent" override; null follows the global setting (FR-ADH-17). Added in v2. */
+    @ColumnInfo(name = "play_on_silent") val playOnSilent: Boolean? = null,
 )

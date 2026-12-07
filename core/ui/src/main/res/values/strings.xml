@@ -82,4 +82,24 @@
     <string name="high_latitude_middle">Middle of the night</string>
     <string name="high_latitude_seventh">Seventh of the night</string>
     <string name="high_latitude_twilight">Twilight angle</string>
+
+    <!-- Adhan sounds (FR-ADH-06) -->
+    <string name="sound_makkah">Makkah</string>
+    <string name="sound_madinah">Madinah</string>
+    <string name="sound_alafasy">Mishary Alafasy</string>
+    <string name="sound_abdul_basit">Abdul Basit</string>
+    <string name="sound_bangladesh">Local muezzin</string>
+    <string name="sound_takbir">Takbir only</string>
+    <string name="sound_chime">Soft chime</string>
+    <string name="sound_vibrate">Vibrate only</string>
+    <string name="sound_silent">Silent notification</string>
+    <string name="sound_makkah_detail">Masjid al-Haram</string>
+    <string name="sound_madinah_detail">Masjid an-Nabawi</string>
+    <string name="sound_alafasy_detail">Kuwait</string>
+    <string name="sound_abdul_basit_detail">Egypt</string>
+    <string name="sound_bangladesh_detail">Bangladesh</string>
+    <string name="sound_takbir_detail">15 sec</string>
+    <string name="sound_chime_detail">3 sec</string>
+    <string name="sound_vibrate_detail">No sound</string>
+    <string name="sound_silent_detail">No sound or vibration</string>
 </resources>

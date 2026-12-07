@@ -24,6 +24,9 @@ class UserSettingsSerializerTest {
             useDynamicColor = true,
             hijriOffsetDays = -1,
             onboardingDone = true,
+            playOnSilent = false,
+            playDuringDnd = true,
+            autostartConfirmed = true,
             location = StoredLocation(23.81, 90.41, "Asia/Dhaka", "Dhaka", "ঢাকা", "BD"),
             locationMode = "MANUAL",
         )
@@ -33,6 +36,13 @@ class UserSettingsSerializerTest {
         val read = UserSettingsSerializer.readFrom(ByteArrayInputStream(out.toByteArray()))
 
         assertEquals(settings, read)
+    }
+
+    @Test
+    fun `FR-ADH-17 FR-ADH-11 silent and DND settings default to on and off`() = runTest {
+        val read = UserSettingsSerializer.readFrom(ByteArrayInputStream(ByteArray(0)))
+        assertEquals(true, read.playOnSilent)
+        assertEquals(false, read.playDuringDnd)
     }
 
     @Test

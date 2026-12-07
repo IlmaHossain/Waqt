@@ -21,6 +21,7 @@ sealed interface ReminderTrigger {
     }
 }
 
+/** Sound options (FR-ADH-06). Full adhan voices have a separate Fajr version (FR-ADH-07). */
 enum class AdhanSound {
     MAKKAH,
     MADINAH,
@@ -31,16 +32,43 @@ enum class AdhanSound {
     SOFT_CHIME,
     VIBRATE_ONLY,
     SILENT,
+    ;
+
+    val isFullAdhan: Boolean get() = ordinal <= BANGLADESHI_MUEZZIN.ordinal
+
+    /** True for options that play audio at all. */
+    val hasAudio: Boolean get() = this != VIBRATE_ONLY && this != SILENT
+
+    companion object {
+        val fullAdhans: List<AdhanSound> = entries.filter { it.isFullAdhan }
+    }
 }
 
 /** One prayer's reminder settings (FR-ADH-01). Fajr plays the Fajr version of the chosen adhan. */
+/**
+ * @property preReminderMinutes early heads-up this many minutes before the prayer starts, or
+ *   `null` for none (FR-ADH-05).
+ * @property playOnSilent per-prayer override of "Play adhan when phone is on silent"; `null`
+ *   follows the global setting (FR-ADH-17).
+ */
 data class ReminderRule(
     val prayer: Prayer,
     val enabled: Boolean,
     val trigger: ReminderTrigger,
     val sound: AdhanSound,
     val preReminderMinutes: Int? = null,
-)
+    val playOnSilent: Boolean? = null,
+) {
+    init {
+        require(preReminderMinutes == null || preReminderMinutes in PRE_REMINDER_RANGE) { "pre-reminder must be in $PRE_REMINDER_RANGE" }
+    }
+
+    companion object {
+        /** N for "after start" / "before end" / heads-up, SRS §6 validation rules. */
+        val MINUTES_RANGE = 0..120
+        val PRE_REMINDER_RANGE = 1..120
+    }
+}
 
 /**
  * A reminder rule resolved against one day's window.

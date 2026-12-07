@@ -29,4 +29,7 @@
     <string name="home_bell_turn_on">%1$s-এর আজান চালু করুন</string>
     <string name="home_bell_state_on">আজান চালু</string>
     <string name="home_bell_state_off">আজান বন্ধ</string>
+    <string name="home_edit_reminder">%1$s রিমাইন্ডার বদলান</string>
+    <string name="home_adhan_off">আজান বন্ধ — চালু করতে চাপুন</string>
+    <string name="home_adhan_off_detail">নোটিফিকেশন বন্ধ, তাই কোনো আজান বাজবে না।</string>
 </resources>

@@ -50,6 +50,9 @@ internal fun UserSettings.toAppPreferences(): AppPreferences = AppPreferences(
     useDynamicColor = useDynamicColor,
     hijriOffsetDays = hijriOffsetDays.coerceIn(AppPreferences.HIJRI_OFFSET_RANGE),
     onboardingDone = onboardingDone,
+    playOnSilent = playOnSilent,
+    playDuringDnd = playDuringDnd,
+    autostartConfirmed = autostartConfirmed,
 )
 
 internal fun UserSettings.withAppPreferences(preferences: AppPreferences): UserSettings = copy(
@@ -57,6 +60,9 @@ internal fun UserSettings.withAppPreferences(preferences: AppPreferences): UserS
     useDynamicColor = preferences.useDynamicColor,
     hijriOffsetDays = preferences.hijriOffsetDays,
     onboardingDone = preferences.onboardingDone,
+    playOnSilent = preferences.playOnSilent,
+    playDuringDnd = preferences.playDuringDnd,
+    autostartConfirmed = preferences.autostartConfirmed,
 )
 
 internal fun UserSettings.toLocationMode(): LocationMode = enumOrNull<LocationMode>(locationMode) ?: LocationMode.GPS

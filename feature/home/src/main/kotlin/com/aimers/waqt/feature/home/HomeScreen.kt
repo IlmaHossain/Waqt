@@ -1,5 +1,5 @@
-// Stateless Home screen layout (Main.png / HomeBangla.png): hero on top, today's prayers
-// card below. Scrolls, so it still works at 200% font size (NFR-12).
+// Stateless Home screen layout (Main.png / HomeBangla.png): hero on top, the "Adhan is off"
+// banner when notifications are denied (FR-ADH-16), today's prayers card below. Scrolls, so it still works at 200% font size (NFR-12).
 
 package com.aimers.waqt.feature.home
 
@@ -21,15 +21,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.feature.home.components.NextPrayerHero
+import com.aimers.waqt.feature.home.components.NotificationsOffBanner
 import com.aimers.waqt.feature.home.components.TodayPrayersCard
 
 @Composable
 fun HomeScreen(
     state: HomeUiState,
+    notificationsOn: Boolean,
+    onAllowNotifications: () -> Unit,
     onOpenLocation: () -> Unit,
     onToggleLanguage: () -> Unit,
     onOpenNotifications: () -> Unit,
     onBellToggle: (Prayer, Boolean) -> Unit,
+    onEditReminder: (Prayer) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -50,9 +54,13 @@ fun HomeScreen(
                 onToggleLanguage = onToggleLanguage,
                 onOpenNotifications = onOpenNotifications,
             )
+            if (!notificationsOn) {
+                NotificationsOffBanner(onAllowNotifications, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
+            }
             TodayPrayersCard(
                 today = state.today,
                 onBellToggle = onBellToggle,
+                onEditReminder = onEditReminder,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
             )
             Spacer(Modifier.height(16.dp))

@@ -52,7 +52,7 @@ class DetectCurrentLocationUseCase @Inject constructor(
 class SetLocationUseCase @Inject constructor(
     private val locationRepository: LocationRepository,
 ) {
-    // TODO(phase-3): reschedule alarms after a location change (FR-LOC-04, FR-ADH-13).
+    // Alarms are rebooked by the scheduling observer when the location changes (FR-ADH-13).
     suspend operator fun invoke(location: GeoLocation, mode: LocationMode) =
         locationRepository.setLocation(location, mode)
 }

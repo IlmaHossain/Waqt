@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reminder editor, sound picker and reminders list strings. -->
+<resources>
+    <string name="reminder_back">Back</string>
+
+    <string name="editor_title">%1$s reminder</string>
+    <string name="editor_window">Today\'s window %1$s – %2$s</string>
+    <string name="editor_starts">Starts %1$s</string>
+    <string name="editor_remind">Remind %1$s</string>
+    <string name="editor_ends">Ends %1$s</string>
+    <string name="editor_when">When should we remind you?</string>
+    <string name="editor_mode_at_start">At start</string>
+    <string name="editor_mode_after_start">After start</string>
+    <string name="editor_mode_exact">Exact time</string>
+    <string name="editor_mode_before_end">Before end</string>
+    <string name="editor_minutes_after">Minutes after start</string>
+    <string name="editor_minutes_before">Minutes before end</string>
+    <string name="editor_minutes_value">%1$s min</string>
+    <string name="editor_minutes_less">5 minutes less</string>
+    <string name="editor_minutes_more">5 minutes more</string>
+    <string name="editor_wheel_label">Reminder time</string>
+    <string name="editor_wheel_earlier">5 minutes earlier</string>
+    <string name="editor_wheel_later">5 minutes later</string>
+    <string name="editor_sound">Adhan sound</string>
+    <string name="editor_sound_full">%1$s · full adhan</string>
+    <string name="editor_sound_short">%1$s</string>
+    <string name="editor_heads_up">Early heads-up</string>
+    <string name="editor_heads_up_detail">%1$s min before %2$s starts</string>
+    <string name="editor_heads_up_minutes">Minutes before</string>
+    <string name="editor_silent_title">When the phone is on silent</string>
+    <string name="editor_silent_follow">Use setting</string>
+    <string name="editor_silent_play">Play adhan</string>
+    <string name="editor_silent_quiet">Stay quiet</string>
+    <string name="editor_clamp_info">%1$s times shift through the year. If %2$s falls outside the window, we\'ll remind you at the nearest valid time.</string>
+    <string name="editor_clamped_today">Today\'s window doesn\'t include this time, so we\'ll remind you at %1$s.</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_save">Save reminder</string>
+
+    <string name="sound_title">Adhan sound · %1$s</string>
+    <string name="sound_section_full">Full adhan</string>
+    <string name="sound_section_short">Short &amp; quiet</string>
+    <string name="sound_play_preview">Play preview of %1$s</string>
+    <string name="sound_stop_preview">Stop preview of %1$s</string>
+    <string name="sound_fajr_note">Fajr always uses the Fajr version of the voice you pick, with \"aṣ-ṣalātu khayrun min an-nawm\".</string>
+
+    <string name="reminders_title">Adhan &amp; reminders</string>
+    <string name="reminders_section_prayers">Prayers</string>
+    <string name="reminders_section_sound">Silent phone</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_on_silent">Play adhan when phone is on silent</string>
+    <string name="reminders_on_silent_detail">Plays at alarm volume even on vibrate or silent</string>
+    <string name="reminders_dnd">Play adhan during Do Not Disturb</string>
+    <string name="reminders_dnd_detail">Otherwise you only get a silent notification</string>
+
+    <string name="summary_at_start">At start</string>
+    <string name="summary_after_start">%1$s min after start</string>
+    <string name="summary_exact">At %1$s</string>
+    <string name="summary_before_end">%1$s min before end</string>
+</resources>

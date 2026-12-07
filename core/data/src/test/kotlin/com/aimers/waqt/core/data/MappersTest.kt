@@ -15,6 +15,7 @@ import com.aimers.waqt.core.data.repository.withCalculationSettings
 import com.aimers.waqt.core.datastore.StoredLocation
 import com.aimers.waqt.core.datastore.UserSettings
 import com.aimers.waqt.core.domain.model.AdhanSound
+import com.aimers.waqt.core.domain.model.AlarmKind
 import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.CalculationMethod
 import com.aimers.waqt.core.domain.model.CalculationSettings
@@ -25,10 +26,12 @@ import com.aimers.waqt.core.domain.model.Madhab
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.ReminderTrigger
+import com.aimers.waqt.core.domain.model.ScheduledAlarm
 import com.aimers.waqt.core.domain.model.ThemeMode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -79,9 +82,17 @@ class MappersTest {
             ReminderTrigger.BeforeEnd(10),
             ReminderTrigger.ExactTime(LocalTime.of(16, 30)),
         ).forEach { trigger ->
-            val rule = ReminderRule(Prayer.ASR, true, trigger, AdhanSound.MADINAH, preReminderMinutes = 10)
+            val rule = ReminderRule(Prayer.ASR, true, trigger, AdhanSound.MADINAH, preReminderMinutes = 10, playOnSilent = false)
             assertEquals(rule, rule.toEntity().toDomain())
         }
+    }
+
+    @Test
+    fun `scheduled alarms round trip, including a test alarm with no prayer`() {
+        listOf(
+            ScheduledAlarm("ADHAN:ASR:1", AlarmKind.ADHAN, Prayer.ASR, Instant.ofEpochSecond(1_800_000_000), AdhanSound.MAKKAH, false, false, clamped = true),
+            ScheduledAlarm("TEST:-:2", AlarmKind.TEST, null, Instant.ofEpochSecond(1_800_000_060), AdhanSound.MAKKAH, false, null),
+        ).forEach { assertEquals(it, it.toEntity().toDomain()) }
     }
 
     @Test

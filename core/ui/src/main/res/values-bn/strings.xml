@@ -81,4 +81,24 @@
     <string name="high_latitude_middle">রাতের মাঝামাঝি</string>
     <string name="high_latitude_seventh">রাতের সপ্তমাংশ</string>
     <string name="high_latitude_twilight">গোধূলি কোণ</string>
+
+    <!-- আজানের শব্দ -->
+    <string name="sound_makkah">মক্কা</string>
+    <string name="sound_madinah">মদিনা</string>
+    <string name="sound_alafasy">মিশারি আলাফাসি</string>
+    <string name="sound_abdul_basit">আব্দুল বাসিত</string>
+    <string name="sound_bangladesh">স্থানীয় মুয়াজ্জিন</string>
+    <string name="sound_takbir">শুধু তাকবির</string>
+    <string name="sound_chime">মৃদু ঘণ্টাধ্বনি</string>
+    <string name="sound_vibrate">শুধু ভাইব্রেশন</string>
+    <string name="sound_silent">নীরব নোটিফিকেশন</string>
+    <string name="sound_makkah_detail">মসজিদুল হারাম</string>
+    <string name="sound_madinah_detail">মসজিদে নববী</string>
+    <string name="sound_alafasy_detail">কুয়েত</string>
+    <string name="sound_abdul_basit_detail">মিশর</string>
+    <string name="sound_bangladesh_detail">বাংলাদেশ</string>
+    <string name="sound_takbir_detail">১৫ সেকেন্ড</string>
+    <string name="sound_chime_detail">৩ সেকেন্ড</string>
+    <string name="sound_vibrate_detail">কোনো শব্দ নেই</string>
+    <string name="sound_silent_detail">শব্দ বা ভাইব্রেশন নেই</string>
 </resources>

@@ -1,10 +1,15 @@
 // Settings tab (Settings.png): prayer calculation (location, method, madhab, adjustments),
-// language and Hijri offset, and appearance (theme + opt-in dynamic colour, FR-SET-02/03).
+// language and Hijri offset, appearance (theme + opt-in dynamic colour, FR-SET-02/03), and
+// notifications with the reliability warning (FR-REL-03).
 
 package com.aimers.waqt.feature.settings
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,12 +39,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimers.waqt.core.designsystem.component.NavRow
 import com.aimers.waqt.core.designsystem.component.RowDivider
 import com.aimers.waqt.core.designsystem.component.SectionLabel
 import com.aimers.waqt.core.designsystem.component.WaqtCard
 import com.aimers.waqt.core.designsystem.component.WaqtSegmentedControl
+import com.aimers.waqt.core.designsystem.icon.WaqtIcons
 import com.aimers.waqt.core.designsystem.theme.HindSiliguriFontFamily
 import com.aimers.waqt.core.designsystem.theme.InterFontFamily
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
@@ -48,9 +55,12 @@ import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.LocationMode
 import com.aimers.waqt.core.domain.model.Madhab
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.ReliabilityCheck
+import com.aimers.waqt.core.domain.model.ReminderTrigger
 import com.aimers.waqt.core.domain.model.ThemeMode
 import com.aimers.waqt.core.ui.anglesDescription
 import com.aimers.waqt.core.ui.currentAppLanguage
+import com.aimers.waqt.core.ui.label
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import com.aimers.waqt.core.ui.shortTitleRes
 import com.aimers.waqt.feature.settings.components.Stepper
@@ -60,14 +70,22 @@ fun SettingsRoute(
     onOpenCitySearch: () -> Unit,
     onOpenMethodPicker: () -> Unit,
     onOpenAdjustments: () -> Unit,
+    onOpenReminders: () -> Unit,
+    onOpenReliability: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshChecks()
+        onPauseOrDispose { }
+    }
     SettingsScreen(
         state = state,
         onOpenCitySearch = onOpenCitySearch,
         onOpenMethodPicker = onOpenMethodPicker,
         onOpenAdjustments = onOpenAdjustments,
+        onOpenReminders = onOpenReminders,
+        onOpenReliability = onOpenReliability,
         onMadhab = viewModel::setMadhab,
         onLanguage = viewModel::setLanguage,
         onHijriOffset = viewModel::changeHijriOffset,
@@ -82,6 +100,8 @@ fun SettingsScreen(
     onOpenCitySearch: () -> Unit,
     onOpenMethodPicker: () -> Unit,
     onOpenAdjustments: () -> Unit,
+    onOpenReminders: () -> Unit,
+    onOpenReliability: () -> Unit,
     onMadhab: (Madhab) -> Unit,
     onLanguage: (AppLanguage) -> Unit,
     onHijriOffset: (Int) -> Unit,
@@ -95,8 +115,9 @@ fun SettingsScreen(
         modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.statusBars),
+            // Inset before scroll, so content never slides under the status bar.
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .verticalScroll(rememberScrollState()),
     ) {
         Text(
             stringResource(R.string.settings_title),
@@ -224,9 +245,44 @@ fun SettingsScreen(
                     }
                 }
             }
-            // TODO(phase-3): Notifications section (Adhan & reminders, Make adhan reliable) from Settings.png.
+            // Notifications (Settings.png)
+            SectionLabel(stringResource(R.string.settings_section_notifications), Modifier.padding(top = 8.dp))
+            WaqtCard {
+                val enabled = state.rules.count { it.enabled && it.prayer.isObligatory }
+                val custom = state.rules.firstOrNull { it.enabled && it.trigger is ReminderTrigger.ExactTime }
+                val customText = (custom?.trigger as? ReminderTrigger.ExactTime)?.let { stringResource(R.string.settings_reminders_custom, custom.prayer.label(), formatter.time(it.time)) }
+                NavRow(
+                    stringResource(R.string.settings_reminders),
+                    onOpenReminders,
+                    subtitle = listOfNotNull(stringResource(R.string.settings_reminders_count, formatter.number(enabled)), customText).joinToString(" · "),
+                )
+                RowDivider()
+                val failing = state.failingChecks
+                val colors = WaqtTheme.colors
+                NavRow(
+                    title = stringResource(R.string.reliability_title),
+                    onClick = onOpenReliability,
+                    subtitle = if (failing.isEmpty()) stringResource(R.string.settings_reliable_ok) else stringResource(R.string.settings_reliable_left, stringResource(firstProblem(failing.first())), formatter.number(failing.size)),
+                    subtitleColor = if (failing.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else colors.onAccentContainer,
+                    leading = if (failing.isEmpty()) null else {
+                        {
+                            Box(Modifier.size(48.dp).background(colors.warningContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    },
+                )
+            }
             Spacer(Modifier.height(16.dp))
         }
     }
 }
 
+
+private fun firstProblem(check: ReliabilityCheck): Int = when (check) {
+    ReliabilityCheck.NOTIFICATIONS -> R.string.problem_notifications
+    ReliabilityCheck.EXACT_ALARMS -> R.string.problem_exact
+    ReliabilityCheck.FULL_SCREEN -> R.string.problem_full_screen
+    ReliabilityCheck.BATTERY -> R.string.problem_battery
+    ReliabilityCheck.AUTOSTART -> R.string.problem_autostart
+}
