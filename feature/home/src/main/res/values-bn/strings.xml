@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- হোম (সময় ট্যাব) স্ট্রিং। -->
+<resources>
+    <string name="home_no_location">নামাজের সময় দেখতে সেটিংসে একটি জায়গা বেছে নিন।</string>
+    <string name="home_unnamed_location">বর্তমান অবস্থান</string>
+    <string name="home_change_location">জায়গা বদলান</string>
+    <string name="home_switch_language">ভাষা বদলান</string>
+    <string name="home_language_chip">EN · বাং</string>
+    <string name="home_notifications">আজান ও রিমাইন্ডার সেটিংস</string>
+
+    <string name="home_next_in">%1$s বাকি</string>
+    <string name="home_minutes_left">মিনিট</string>
+    <string name="home_hours_left">ঘণ্টা</string>
+    <string name="home_countdown_a11y">%1$s শুরু হতে %2$s বাকি</string>
+    <string name="home_now">এখন</string>
+    <string name="home_ends_at">শেষ হবে %1$s</string>
+    <string name="home_no_prayer_now">এখন কোনো নামাজ নেই</string>
+    <string name="home_next_at">%1$s %2$s</string>
+    <string name="home_reminder_at">রিমাইন্ডার %1$s</string>
+
+    <string name="home_todays_prayers">আজকের নামাজ</string>
+    <string name="home_sunrise_note">নামাজ নেই · মাকরুহ সময়</string>
+    <string name="home_row_now">এখন · শেষ %1$s</string>
+    <string name="home_row_next">পরবর্তী · শেষ %1$s</string>
+    <string name="home_row_next_reminder">পরবর্তী · রিমাইন্ডার %1$s</string>
+    <string name="home_row_ends">শেষ %1$s</string>
+    <string name="home_row_ends_reminder">শেষ %1$s · রিমাইন্ডার %2$s</string>
+    <string name="home_bell_turn_off">%1$s-এর আজান বন্ধ করুন</string>
+    <string name="home_bell_turn_on">%1$s-এর আজান চালু করুন</string>
+    <string name="home_bell_state_on">আজান চালু</string>
+    <string name="home_bell_state_off">আজান বন্ধ</string>
+    <string name="home_edit_reminder">%1$s রিমাইন্ডার বদলান</string>
+    <string name="home_adhan_off">আজান বন্ধ — চালু করতে চাপুন</string>
+    <string name="home_adhan_off_detail">নোটিফিকেশন বন্ধ, তাই কোনো আজান বাজবে না।</string>
+    <string name="home_back">ফিরে যান</string>
+    <string name="home_monthly_table">মাসিক সূচি</string>
+    <string name="home_table_date">তারিখ</string>
+    <string name="home_method">%1$s পদ্ধতি</string>
+    <string name="home_madhab_hanafi">হানাফি</string>
+    <string name="home_madhab_shafi">শাফেয়ি</string>
+    <string name="home_table_footnote">আপনার ফোনে হিসাব করা · ছাপা ক্যালেন্ডারের সঙ্গে এক মিনিট পার্থক্য হতে পারে</string>
+    <string-array name="home_weekdays_short">
+        <item>সোম</item><item>মঙ্গল</item><item>বুধ</item><item>বৃহঃ</item><item>শুক্র</item><item>শনি</item><item>রবি</item>
+    </string-array>
+</resources>

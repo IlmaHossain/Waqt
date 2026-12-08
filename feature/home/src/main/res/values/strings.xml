@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home (Times tab) strings. -->
+<resources>
+    <string name="home_no_location">Choose a location in Settings to see prayer times.</string>
+    <string name="home_unnamed_location">Current location</string>
+    <string name="home_change_location">Change location</string>
+    <string name="home_switch_language">Switch language</string>
+    <string name="home_language_chip">EN · বাং</string>
+    <string name="home_notifications">Adhan and reminder settings</string>
+
+    <string name="home_next_in">%1$s in</string>
+    <string name="home_minutes_left">min left</string>
+    <string name="home_hours_left">hr left</string>
+    <string name="home_countdown_a11y">%1$s in %2$s</string>
+    <string name="home_now">Now</string>
+    <string name="home_ends_at">Ends at %1$s</string>
+    <string name="home_no_prayer_now">No prayer now</string>
+    <string name="home_next_at">%1$s at %2$s</string>
+    <string name="home_reminder_at">Reminder at %1$s</string>
+
+    <string name="home_todays_prayers">Today\'s prayers</string>
+    <string name="home_sunrise_note">No prayer · makruh time</string>
+    <string name="home_row_now">Now · ends %1$s</string>
+    <string name="home_row_next">Next · ends %1$s</string>
+    <string name="home_row_next_reminder">Next · reminder %1$s</string>
+    <string name="home_row_ends">Ends %1$s</string>
+    <string name="home_row_ends_reminder">Ends %1$s · reminder %2$s</string>
+    <string name="home_bell_turn_off">Turn off adhan for %1$s</string>
+    <string name="home_bell_turn_on">Turn on adhan for %1$s</string>
+    <string name="home_bell_state_on">Adhan on</string>
+    <string name="home_bell_state_off">Adhan off</string>
+    <string name="home_edit_reminder">Edit %1$s reminder</string>
+    <string name="home_adhan_off">Adhan is off — tap to allow</string>
+    <string name="home_adhan_off_detail">Notifications are blocked, so no adhan will play.</string>
+    <string name="home_back">Back</string>
+    <string name="home_monthly_table">Monthly table</string>
+    <string name="home_table_date">Date</string>
+    <string name="home_method">%1$s method</string>
+    <string name="home_madhab_hanafi">Hanafi</string>
+    <string name="home_madhab_shafi">Shafi\'i</string>
+    <string name="home_table_footnote">Calculated on your phone · times may differ by a minute from printed calendars</string>
+    <string-array name="home_weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+</resources>

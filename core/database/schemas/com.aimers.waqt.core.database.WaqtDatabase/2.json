@@ -1,0 +1,64 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "5180846dcbe98454f5a106e912400f63",
+    "entities": [
+      {
+        "tableName": "reminder_rule",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`prayer` TEXT NOT NULL, `enabled` INTEGER NOT NULL, `trigger_type` TEXT NOT NULL, `trigger_value` INTEGER, `sound` TEXT NOT NULL, `pre_reminder_min` INTEGER, `play_on_silent` INTEGER, PRIMARY KEY(`prayer`))",
+        "fields": [
+          {
+            "fieldPath": "prayer",
+            "columnName": "prayer",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enabled",
+            "columnName": "enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "triggerType",
+            "columnName": "trigger_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "triggerValue",
+            "columnName": "trigger_value",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sound",
+            "columnName": "sound",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "preReminderMinutes",
+            "columnName": "pre_reminder_min",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "playOnSilent",
+            "columnName": "play_on_silent",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "prayer"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5180846dcbe98454f5a106e912400f63')"
+    ]
+  }
+}

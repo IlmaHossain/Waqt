@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window theme for the full-screen adhan alert: dark background so nothing flashes white. -->
+<resources>
+    <style name="Theme.Waqt.Adhan" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/waqt_hero_deep</item>
+    </style>
+    <color name="waqt_hero_deep">#FF082F27</color>
+</resources>

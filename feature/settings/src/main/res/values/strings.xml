@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings, city search and calculation sub-screen strings. -->
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_section_calculation">Prayer calculation</string>
+    <string name="settings_location">Location</string>
+    <string name="settings_location_none">Not set</string>
+    <string name="settings_location_gps">auto (GPS)</string>
+    <string name="settings_location_manual">chosen manually</string>
+    <string name="settings_method">Calculation method</string>
+    <string name="settings_madhab">Madhab (Asr)</string>
+    <string name="settings_madhab_hanafi">Hanafi</string>
+    <string name="settings_madhab_shafi">Shafi\'i / others</string>
+    <string name="settings_asr_shadow_2x">Asr at 2× shadow</string>
+    <string name="settings_asr_shadow_1x">Asr at 1× shadow</string>
+    <string name="settings_adjustments">Manual adjustments</string>
+    <string name="settings_adjustments_none">None · times as calculated</string>
+    <string name="settings_adjustments_count">%1$s times adjusted</string>
+
+    <string name="settings_section_language">Language &amp; calendar</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english" translatable="false">English</string>
+    <string name="settings_language_bangla" translatable="false">বাংলা</string>
+    <string name="settings_hijri">Hijri date adjustment</string>
+    <string name="settings_hijri_subtitle">Match local moon sighting</string>
+    <string name="settings_hijri_none">0 days</string>
+    <string name="settings_hijri_days">%1$s day</string>
+    <string name="settings_hijri_decrease">Decrease Hijri adjustment</string>
+    <string name="settings_hijri_increase">Increase Hijri adjustment</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic colour</string>
+    <string name="settings_dynamic_color_subtitle">Use colours from your wallpaper</string>
+
+    <string name="city_title">Choose city</string>
+    <string name="city_search_label">Search for a city</string>
+    <string name="city_search_hint">City name in English or Bangla</string>
+    <string name="city_offline_note">Works offline · cities worldwide</string>
+    <string name="city_use_current">Use my current location</string>
+    <string name="city_location_denied">Location permission was not given. Search for your city instead.</string>
+    <string name="city_location_unavailable">Couldn\'t get your location. Turn on location or search for your city.</string>
+    <string name="city_results">Results</string>
+    <string name="city_no_results">No cities found. Try a shorter name.</string>
+    <string name="city_attribution">City data © GeoNames (geonames.org), CC BY 4.0</string>
+
+    <string name="method_title">Calculation method</string>
+    <string name="method_intro">Sets the sun angles for Fajr and Isha. Pick the one your local mosque follows.</string>
+    <string name="method_for_you">For you</string>
+    <string name="method_custom_detail">Set your own Fajr and Isha angles</string>
+    <string name="method_custom_fajr">Fajr angle</string>
+    <string name="method_custom_isha">Isha angle</string>
+    <string name="method_angle_decrease">Decrease angle</string>
+    <string name="method_angle_increase">Increase angle</string>
+    <string name="method_high_latitude">High-latitude rule</string>
+    <string name="method_high_latitude_subtitle">%1$s · only used far north or south</string>
+
+    <string name="high_latitude_intro">Far from the equator the sun may not go deep enough below the horizon for Fajr and Isha. These rules set a safe time instead.</string>
+    <string name="high_latitude_auto_detail">Seventh of the night above 48° latitude</string>
+    <string name="high_latitude_middle_detail">Fajr and Isha no further than half the night from sunset or sunrise</string>
+    <string name="high_latitude_seventh_detail">Fajr and Isha no further than a seventh of the night</string>
+    <string name="high_latitude_twilight_detail">A share of the night based on the method\'s angles</string>
+
+    <string name="adjustments_intro">Move any time earlier or later by up to 30 minutes, for example to match your mosque\'s timetable.</string>
+    <string name="adjustments_minutes">%1$s min</string>
+    <string name="adjustments_decrease">Make %1$s one minute earlier</string>
+    <string name="adjustments_increase">Make %1$s one minute later</string>
+    <string name="adjustments_reset">Reset all to 0</string>
+
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_reminders">Adhan &amp; reminders</string>
+    <string name="settings_reminders_count">%1$s prayers on</string>
+    <string name="settings_reminders_custom">%1$s at %2$s</string>
+    <string name="settings_reliable_ok">All checks passed</string>
+    <string name="settings_reliable_left">%1$s · %2$s left to fix</string>
+    <string name="problem_notifications">Notifications are off</string>
+    <string name="problem_exact">Exact alarms are off</string>
+    <string name="problem_full_screen">Full-screen adhan is off</string>
+    <string name="problem_battery">Battery optimisation is on</string>
+    <string name="problem_autostart">Autostart not set</string>
+
+    <string name="reliability_title">Make adhan reliable</string>
+    <string name="reliability_progress">%1$s of %2$s checks passed</string>
+    <string name="reliability_left">%1$s left</string>
+    <string name="reliability_maker_note">%1$s phone detected. It closes apps in the background, so the steps below are needed.</string>
+    <string name="reliability_generic_note">Fix the remaining steps so the adhan plays on time, even when the phone is idle.</string>
+    <string name="reliability_all_good">Everything is set. The adhan will play on time.</string>
+    <string name="reliability_test">Test adhan in 1 minute</string>
+    <string name="reliability_done">Done for now</string>
+    <string name="reliability_open_diagnostics">Diagnostics</string>
+    <string name="check_notifications">Notifications</string>
+    <string name="check_notifications_ok">Allowed</string>
+    <string name="check_notifications_fix">Needed for the adhan to show</string>
+    <string name="check_exact">Alarms &amp; reminders</string>
+    <string name="check_exact_ok">Exact alarms allowed</string>
+    <string name="check_exact_fix">Off: adhan may be late or come as a silent notification</string>
+    <string name="check_full_screen">Show on lock screen</string>
+    <string name="check_full_screen_ok">Full-screen adhan allowed</string>
+    <string name="check_full_screen_fix">Off: you get a notification instead</string>
+    <string name="check_battery">Battery optimisation</string>
+    <string name="check_battery_ok">No restrictions</string>
+    <string name="check_battery_fix">Set to \"No restrictions\"</string>
+    <string name="check_autostart">Autostart</string>
+    <string name="check_autostart_ok">Opened</string>
+    <string name="check_autostart_fix">Lets adhan run after restart</string>
+    <string name="check_fix">Fix</string>
+    <string name="check_open">Open</string>
+
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_test_title">Test the adhan</string>
+    <string name="diagnostics_test_hint">Lock your phone after starting; the adhan should play in 1 minute.</string>
+    <string name="diagnostics_test_scheduled">Test adhan scheduled</string>
+    <string name="diagnostics_test_detail">Lock your phone now. Adhan should play in %1$s seconds.</string>
+    <string name="diagnostics_cancel_test">Cancel test</string>
+    <string name="diagnostics_status">Status</string>
+    <string name="diagnostics_exact">Exact alarms</string>
+    <string name="diagnostics_full_screen">Full-screen adhan</string>
+    <string name="diagnostics_dnd">Do Not Disturb</string>
+    <string name="diagnostics_alarm_volume">Alarm volume</string>
+    <string name="diagnostics_allowed">Allowed</string>
+    <string name="diagnostics_blocked">Blocked</string>
+    <string name="diagnostics_unrestricted">No restrictions</string>
+    <string name="diagnostics_restricted">Restricted</string>
+    <string name="diagnostics_fix">%1$s · Fix</string>
+    <string name="diagnostics_on">On</string>
+    <string name="diagnostics_off">Off</string>
+    <string name="diagnostics_scheduled">Scheduled</string>
+    <string name="diagnostics_none_booked">No alarms booked</string>
+    <string name="diagnostics_booked_adhan">%1$s adhan</string>
+    <string name="diagnostics_booked_heads_up">%1$s heads-up</string>
+    <string name="diagnostics_booked_snooze">%1$s (snoozed)</string>
+    <string name="diagnostics_last">Last adhan · %1$s</string>
+    <string name="diagnostics_test_name">Test</string>
+    <string name="diagnostics_share">Share report with support</string>
+    <string name="outcome_played">Played fully</string>
+    <string name="outcome_stopped">Stopped by you</string>
+    <string name="outcome_snoozed">Snoozed</string>
+    <string name="outcome_notified">Notification only (silent, Do Not Disturb or sound choice)</string>
+    <string name="outcome_missed">Missed: the phone didn\'t let it run</string>
+</resources>

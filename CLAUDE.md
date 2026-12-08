@@ -56,6 +56,7 @@ Kotlin, coroutines/Flow · Jetpack Compose + Material 3 · Compose Navigation (t
 ## Working agreement
 
 - Build in roadmap order (`docs/PLAN.md` → "Roadmap"): Foundation → Core times → Adhan → Qibla & Hijri → Beta. The adhan engine must be solid before beta.
+- Start every file with a short header comment (1–3 plain lines) saying what it is for and where it fits: `//` above `package`/`plugins` in Kotlin and `.kts`, `#` in TOML. A module's `build.gradle.kts` header describes the module's responsibility. Add one when substantially rewriting a file that lacks it. Keep KDoc on public classes too.
 - Reference requirement IDs in test names or KDoc and in commit messages, e.g. `feat(reminder): clamp exact time to window (FR-ADH-04)`.
 - Write domain unit tests first for anything in "Domain behaviour that is easy to get wrong". Prayer-time tests compare against a published reference timetable within ±1 minute (NFR-01).
 - If a requirement is unclear or the SRS and a PNG disagree, follow the SRS and leave a `TODO(SRS-question): …` note instead of guessing.

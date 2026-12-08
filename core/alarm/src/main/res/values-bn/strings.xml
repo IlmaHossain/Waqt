@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- আজান ইঞ্জিনের স্ট্রিং: নোটিফিকেশন চ্যানেল, নোটিফিকেশন ও পূর্ণ-স্ক্রিন সতর্কতা। -->
+<resources>
+    <string name="channel_adhan">আজান</string>
+    <string name="channel_adhan_description">প্রতিটি নামাজ শুরু হলে আজান</string>
+    <string name="channel_reminder">নামাজের আগাম রিমাইন্ডার</string>
+    <string name="channel_reminder_description">নামাজ শুরুর আগে মনে করিয়ে দেওয়া</string>
+
+    <string name="notification_adhan_title">%1$s শুরু হয়েছে · %2$s</string>
+    <string name="notification_test_title">পরীক্ষামূলক আজান</string>
+    <string name="notification_adhan_playing">আজান বাজছে। বন্ধ করতে চাপুন।</string>
+    <string name="notification_adhan_started">নামাজের সময় হয়েছে।</string>
+    <string name="notification_heads_up_title">%1$s শীঘ্রই শুরু হবে</string>
+    <string name="adhan_snooze">স্নুজ</string>
+    <string name="adhan_stop">বন্ধ</string>
+
+    <string name="adhan_time_for">এখন সময়</string>
+    <string name="adhan_test_label">পরীক্ষা</string>
+    <string name="adhan_test_title">পরীক্ষামূলক আজান</string>
+    <string name="adhan_arabic_meaning">হাইয়া আলাস সালাহ — নামাজের দিকে এসো</string>
+    <string name="adhan_now_playing">আজান · %1$s</string>
+    <string name="adhan_snooze_long">৫ মিনিট স্নুজ</string>
+    <string name="adhan_stop_long">আজান বন্ধ করুন</string>
+    <string name="adhan_volume_hint">মিউট করতে ভলিউম বোতাম চাপুন</string>
+</resources>

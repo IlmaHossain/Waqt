@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared strings used by several features: prayer names, time and date words. -->
+<resources>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_jumuah">Jumu\'ah</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+
+    <string name="prayer_fajr_initial">F</string>
+    <string name="prayer_sunrise_initial">S</string>
+    <string name="prayer_dhuhr_initial">D</string>
+    <string name="prayer_asr_initial">A</string>
+    <string name="prayer_maghrib_initial">M</string>
+    <string name="prayer_isha_initial">I</string>
+
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
+    <!-- Day-part words are only used in Bangla; English uses AM/PM. -->
+    <string name="day_part_dawn"></string>
+    <string name="day_part_morning"></string>
+    <string name="day_part_noon"></string>
+    <string name="day_part_afternoon"></string>
+    <string name="day_part_evening"></string>
+    <string name="day_part_night"></string>
+
+    <string name="hijri_era">AH</string>
+
+    <string-array name="gregorian_months">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item>
+        <item>Friday</item><item>Saturday</item><item>Sunday</item>
+    </string-array>
+    <string-array name="hijri_months">
+        <item>Muharram</item><item>Safar</item><item>Rabi al-Awwal</item><item>Rabi al-Akhir</item>
+        <item>Jumada al-Ula</item><item>Jumada al-Akhirah</item><item>Rajab</item><item>Sha\'ban</item>
+        <item>Ramadan</item><item>Shawwal</item><item>Dhu al-Qa\'dah</item><item>Dhu al-Hijjah</item>
+    </string-array>
+
+    <!-- Calculation methods (FR-PT-02) -->
+    <string name="method_karachi">Karachi (Univ. of Islamic Sciences)</string>
+    <string name="method_karachi_short">Karachi</string>
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_mwl_short">MWL</string>
+    <string name="method_isna">ISNA</string>
+    <string name="method_umm_al_qura">Umm al-Qura, Makkah</string>
+    <string name="method_umm_al_qura_short">Umm al-Qura</string>
+    <string name="method_egyptian">Egyptian General Authority</string>
+    <string name="method_egyptian_short">Egyptian</string>
+    <string name="method_dubai">Dubai</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_singapore">Singapore</string>
+    <string name="method_turkey">Turkey (Diyanet)</string>
+    <string name="method_moonsighting">Moonsighting Committee</string>
+    <string name="method_custom">Custom angles</string>
+    <string name="method_region_karachi">Bangladesh, Pakistan, India</string>
+    <string name="method_region_mwl">Europe, Far East</string>
+    <string name="method_region_isna">North America</string>
+    <string name="method_region_egyptian">Africa, Middle East</string>
+    <string name="method_region_dubai">UAE</string>
+    <string name="method_region_moonsighting">seasonal adjustment</string>
+    <string name="method_region_qatar">Qatar</string>
+    <string name="method_region_kuwait">Kuwait</string>
+    <string name="method_region_singapore">Singapore, Malaysia, Indonesia</string>
+    <string name="method_region_turkey">Turkey</string>
+    <string name="method_angles">Fajr %1$s° · Isha %2$s°</string>
+    <string name="method_angles_interval">Fajr %1$s° · Isha %2$s min after Maghrib</string>
+
+    <!-- Madhab (FR-PT-03) -->
+    <string name="madhab_hanafi">Hanafi</string>
+    <string name="madhab_shafi">Shafi\'i, Maliki, Hanbali</string>
+
+    <!-- High-latitude rule (FR-PT-04) -->
+    <string name="high_latitude_auto">Automatic</string>
+    <string name="high_latitude_middle">Middle of the night</string>
+    <string name="high_latitude_seventh">Seventh of the night</string>
+    <string name="high_latitude_twilight">Twilight angle</string>
+
+    <!-- Adhan sounds (FR-ADH-06) -->
+    <string name="sound_makkah">Adhan</string>
+    <string name="sound_madinah">Madinah</string>
+    <string name="sound_alafasy">Mishary Alafasy</string>
+    <string name="sound_abdul_basit">Abdul Basit</string>
+    <string name="sound_bangladesh">Local muezzin</string>
+    <string name="sound_takbir">Takbir only</string>
+    <string name="sound_chime">Soft chime</string>
+    <string name="sound_vibrate">Vibrate only</string>
+    <string name="sound_silent">Silent notification</string>
+    <string name="sound_makkah_detail">Recorded by Adam-synagda</string>
+    <string name="sound_madinah_detail">Masjid an-Nabawi</string>
+    <string name="sound_alafasy_detail">Kuwait</string>
+    <string name="sound_abdul_basit_detail">Egypt</string>
+    <string name="sound_bangladesh_detail">Bangladesh</string>
+    <string name="sound_takbir_detail">15 sec</string>
+    <string name="sound_chime_detail">3 sec</string>
+    <string name="sound_vibrate_detail">No sound</string>
+    <string name="sound_silent_detail">No sound or vibration</string>
+</resources>

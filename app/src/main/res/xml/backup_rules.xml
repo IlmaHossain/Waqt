@@ -1,13 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup rules for Android 11 and older (NFR-15): alarm bookkeeping and the direct-boot
+     copy of the next alarms are never backed up, so a restored phone reschedules cleanly. -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="database" path="alarm.db" />
+    <exclude domain="database" path="alarm.db-wal" />
+    <exclude domain="database" path="alarm.db-shm" />
+    <exclude domain="device_sharedpref" path="direct_boot_alarms.xml" />
 </full-backup-content>

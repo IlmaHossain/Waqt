@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- বাংলা: শেয়ার করা স্ট্রিং — নামাজের নাম, সময় ও তারিখের শব্দ। -->
+<resources>
+    <string name="prayer_fajr">ফজর</string>
+    <string name="prayer_sunrise">সূর্যোদয়</string>
+    <string name="prayer_dhuhr">যোহর</string>
+    <string name="prayer_jumuah">জুমআ</string>
+    <string name="prayer_asr">আসর</string>
+    <string name="prayer_maghrib">মাগরিব</string>
+    <string name="prayer_isha">ইশা</string>
+
+    <string name="prayer_fajr_initial">ফ</string>
+    <string name="prayer_sunrise_initial">সূ</string>
+    <string name="prayer_dhuhr_initial">যো</string>
+    <string name="prayer_asr_initial">আ</string>
+    <string name="prayer_maghrib_initial">মা</string>
+    <string name="prayer_isha_initial">ই</string>
+
+    <string name="time_am">এএম</string>
+    <string name="time_pm">পিএম</string>
+    <string name="day_part_dawn">ভোর</string>
+    <string name="day_part_morning">সকাল</string>
+    <string name="day_part_noon">দুপুর</string>
+    <string name="day_part_afternoon">বিকাল</string>
+    <string name="day_part_evening">সন্ধ্যা</string>
+    <string name="day_part_night">রাত</string>
+
+    <string name="hijri_era">হিজরি</string>
+
+    <string-array name="gregorian_months">
+        <item>জানুয়ারি</item><item>ফেব্রুয়ারি</item><item>মার্চ</item><item>এপ্রিল</item>
+        <item>মে</item><item>জুন</item><item>জুলাই</item><item>আগস্ট</item>
+        <item>সেপ্টেম্বর</item><item>অক্টোবর</item><item>নভেম্বর</item><item>ডিসেম্বর</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>সোমবার</item><item>মঙ্গলবার</item><item>বুধবার</item><item>বৃহস্পতিবার</item>
+        <item>শুক্রবার</item><item>শনিবার</item><item>রবিবার</item>
+    </string-array>
+    <string-array name="hijri_months">
+        <item>মহররম</item><item>সফর</item><item>রবিউল আউয়াল</item><item>রবিউস সানি</item>
+        <item>জমাদিউল আউয়াল</item><item>জমাদিউস সানি</item><item>রজব</item><item>শাবান</item>
+        <item>রমজান</item><item>শাওয়াল</item><item>জিলকদ</item><item>জিলহজ</item>
+    </string-array>
+
+    <!-- হিসাবের পদ্ধতি -->
+    <string name="method_karachi">করাচি (ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস)</string>
+    <string name="method_karachi_short">করাচি</string>
+    <string name="method_mwl">মুসলিম ওয়ার্ল্ড লীগ</string>
+    <string name="method_mwl_short">এমডব্লিউএল</string>
+    <string name="method_isna">আইএসএনএ</string>
+    <string name="method_umm_al_qura">উম্মুল কুরা, মক্কা</string>
+    <string name="method_umm_al_qura_short">উম্মুল কুরা</string>
+    <string name="method_egyptian">মিশরীয় জেনারেল অথরিটি</string>
+    <string name="method_egyptian_short">মিশরীয়</string>
+    <string name="method_dubai">দুবাই</string>
+    <string name="method_qatar">কাতার</string>
+    <string name="method_kuwait">কুয়েত</string>
+    <string name="method_singapore">সিঙ্গাপুর</string>
+    <string name="method_turkey">তুরস্ক (দিয়ানেত)</string>
+    <string name="method_moonsighting">মুনসাইটিং কমিটি</string>
+    <string name="method_custom">নিজস্ব কোণ</string>
+    <string name="method_region_karachi">বাংলাদেশ, পাকিস্তান, ভারত</string>
+    <string name="method_region_mwl">ইউরোপ, দূরপ্রাচ্য</string>
+    <string name="method_region_isna">উত্তর আমেরিকা</string>
+    <string name="method_region_egyptian">আফ্রিকা, মধ্যপ্রাচ্য</string>
+    <string name="method_region_dubai">সংযুক্ত আরব আমিরাত</string>
+    <string name="method_region_moonsighting">মৌসুমি সমন্বয়</string>
+    <string name="method_region_qatar">কাতার</string>
+    <string name="method_region_kuwait">কুয়েত</string>
+    <string name="method_region_singapore">সিঙ্গাপুর, মালয়েশিয়া, ইন্দোনেশিয়া</string>
+    <string name="method_region_turkey">তুরস্ক</string>
+    <string name="method_angles">ফজর %1$s° · ইশা %2$s°</string>
+    <string name="method_angles_interval">ফজর %1$s° · মাগরিবের %2$s মিনিট পরে ইশা</string>
+
+    <!-- মাযহাব -->
+    <string name="madhab_hanafi">হানাফি</string>
+    <string name="madhab_shafi">শাফেয়ি, মালেকি, হাম্বলি</string>
+
+    <!-- উচ্চ অক্ষাংশের নিয়ম -->
+    <string name="high_latitude_auto">স্বয়ংক্রিয়</string>
+    <string name="high_latitude_middle">রাতের মাঝামাঝি</string>
+    <string name="high_latitude_seventh">রাতের সপ্তমাংশ</string>
+    <string name="high_latitude_twilight">গোধূলি কোণ</string>
+
+    <!-- আজানের শব্দ -->
+    <string name="sound_makkah">আজান</string>
+    <string name="sound_madinah">মদিনা</string>
+    <string name="sound_alafasy">মিশারি আলাফাসি</string>
+    <string name="sound_abdul_basit">আব্দুল বাসিত</string>
+    <string name="sound_bangladesh">স্থানীয় মুয়াজ্জিন</string>
+    <string name="sound_takbir">শুধু তাকবির</string>
+    <string name="sound_chime">মৃদু ঘণ্টাধ্বনি</string>
+    <string name="sound_vibrate">শুধু ভাইব্রেশন</string>
+    <string name="sound_silent">নীরব নোটিফিকেশন</string>
+    <string name="sound_makkah_detail">রেকর্ড: Adam-synagda</string>
+    <string name="sound_madinah_detail">মসজিদে নববী</string>
+    <string name="sound_alafasy_detail">কুয়েত</string>
+    <string name="sound_abdul_basit_detail">মিশর</string>
+    <string name="sound_bangladesh_detail">বাংলাদেশ</string>
+    <string name="sound_takbir_detail">১৫ সেকেন্ড</string>
+    <string name="sound_chime_detail">৩ সেকেন্ড</string>
+    <string name="sound_vibrate_detail">কোনো শব্দ নেই</string>
+    <string name="sound_silent_detail">শব্দ বা ভাইব্রেশন নেই</string>
+</resources>

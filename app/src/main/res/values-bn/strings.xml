@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App name and bottom-bar labels. -->
+<resources>
+    <string name="app_name">ওয়াক্ত</string>
+    <string name="nav_times">সময়</string>
+    <string name="nav_qibla">কিবলা</string>
+    <string name="nav_calendar">ক্যালেন্ডার</string>
+    <string name="nav_settings">সেটিংস</string>
+</resources>

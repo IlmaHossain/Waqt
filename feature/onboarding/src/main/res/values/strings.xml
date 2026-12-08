@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding strings. The welcome lines and language-step titles are intentionally shown in
+     both languages at once (FR-ONB-02), so those are not translated. -->
+<resources>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_step_a11y">Step %1$s of %2$s</string>
+
+    <string name="onboarding_salam" translatable="false">السلام عليكم</string>
+    <string name="onboarding_welcome_en" translatable="false">Welcome to Waqt</string>
+    <string name="onboarding_welcome_bn" translatable="false">ওয়াক্তে স্বাগতম</string>
+    <string name="onboarding_choose_language_en" translatable="false">Choose your language</string>
+    <string name="onboarding_choose_language_bn" translatable="false">আপনার ভাষা বেছে নিন</string>
+    <string name="onboarding_bangla_title" translatable="false">বাংলা</string>
+    <string name="onboarding_bangla_subtitle" translatable="false">Bangla · বাংলা সংখ্যা ১২৩</string>
+    <string name="onboarding_english_title" translatable="false">English</string>
+    <string name="onboarding_english_subtitle" translatable="false">English · numbers 123</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_change_later">You can change this later in Settings</string>
+
+    <string name="onboarding_location_title">Where do you pray?</string>
+    <string name="onboarding_location_body">Prayer times depend on your exact place. We only need an approximate location, and it never leaves your phone.</string>
+    <string name="onboarding_use_my_location">Use my location</string>
+    <string name="onboarding_choose_city">Choose city manually</string>
+    <string name="onboarding_location_denied">Location permission was not given. You can choose your city manually instead.</string>
+    <string name="onboarding_location_unavailable">We couldn\'t get your location. Turn on location, or choose your city manually.</string>
+
+    <string name="onboarding_method_title">How should we calculate?</string>
+    <string name="onboarding_method_body">We picked what most people in %1$s use. Change it if your mosque follows another method.</string>
+    <string name="onboarding_method_body_generic">We picked a common method for your area. Change it if your mosque follows another method.</string>
+    <string name="onboarding_recommended">Recommended</string>
+    <string name="onboarding_change">Change</string>
+    <string name="onboarding_madhab_title">Madhab for Asr time</string>
+    <string name="onboarding_hanafi_detail">Asr when a shadow is twice an object’s height</string>
+    <string name="onboarding_shafi_detail">Asr when a shadow equals the object’s height</string>
+    <string name="onboarding_preview_title">Preview for today in %1$s</string>
+    <string name="onboarding_preview_title_generic">Preview for today</string>
+    <string name="onboarding_finish">Finish setup</string>
+
+    <string name="perm_sample_app" translatable="false">Waqt</string>
+    <string name="perm_sample_title">Asr has started</string>
+    <string name="perm_sample_text">Adhan is playing. Tap to stop.</string>
+    <string name="perm_notifications_title">Never miss an adhan</string>
+    <string name="perm_notifications_body">Allow notifications so the app can call you to prayer. We only use them for:</string>
+    <string name="perm_notifications_point_adhan">Adhan when each prayer begins</string>
+    <string name="perm_notifications_point_reminders">Reminders at the times you choose</string>
+    <string name="perm_notifications_point_no_ads">No ads, no promotions, ever</string>
+    <string name="perm_notifications_allow">Allow notifications</string>
+    <string name="perm_not_now">Not now</string>
+    <string name="perm_exact_title">Let adhan play on time</string>
+    <string name="perm_exact_body">Android can delay alerts to save battery. Turning on \"Alarms &amp; reminders\" makes adhan start at the exact minute.</string>
+    <string name="perm_exact_next_screen">In the next screen</string>
+    <string name="perm_exact_setting_name">Allow setting alarms and reminders</string>
+    <string name="perm_exact_hint">Turn this on, then press back to return here.</string>
+    <string name="perm_exact_open">Open settings</string>
+    <!-- TODO(SRS-question): FR-ADH-16 says "a few minutes late"; on Android 12+ inexact alarms can be up to an hour late and cannot start the adhan audio, so the design's wording is not used. -->
+    <string name="perm_exact_skip">Skip · adhan may be late or silent</string>
+</resources>

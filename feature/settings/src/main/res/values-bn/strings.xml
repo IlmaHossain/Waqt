@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- সেটিংস, শহর খোঁজা ও হিসাবের উপ-স্ক্রিনের স্ট্রিং। -->
+<resources>
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_back">পেছনে</string>
+    <string name="settings_section_calculation">নামাজের সময়ের হিসাব</string>
+    <string name="settings_location">অবস্থান</string>
+    <string name="settings_location_none">ঠিক করা হয়নি</string>
+    <string name="settings_location_gps">স্বয়ংক্রিয় (জিপিএস)</string>
+    <string name="settings_location_manual">নিজে বেছে নেওয়া</string>
+    <string name="settings_method">হিসাবের পদ্ধতি</string>
+    <string name="settings_madhab">মাযহাব (আসর)</string>
+    <string name="settings_madhab_hanafi">হানাফি</string>
+    <string name="settings_madhab_shafi">শাফেয়ি / অন্যান্য</string>
+    <string name="settings_asr_shadow_2x">ছায়া দ্বিগুণ হলে আসর</string>
+    <string name="settings_asr_shadow_1x">ছায়া সমান হলে আসর</string>
+    <string name="settings_adjustments">নিজে সময় সমন্বয়</string>
+    <string name="settings_adjustments_none">নেই · হিসাব অনুযায়ী সময়</string>
+    <string name="settings_adjustments_count">%1$sটি সময় সমন্বয় করা</string>
+
+    <string name="settings_section_language">ভাষা ও ক্যালেন্ডার</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_hijri">হিজরি তারিখ সমন্বয়</string>
+    <string name="settings_hijri_subtitle">স্থানীয় চাঁদ দেখার সাথে মেলান</string>
+    <string name="settings_hijri_none">০ দিন</string>
+    <string name="settings_hijri_days">%1$s দিন</string>
+    <string name="settings_hijri_decrease">হিজরি সমন্বয় কমান</string>
+    <string name="settings_hijri_increase">হিজরি সমন্বয় বাড়ান</string>
+
+    <string name="settings_section_appearance">চেহারা</string>
+    <string name="settings_theme">থিম</string>
+    <string name="settings_theme_system">সিস্টেম</string>
+    <string name="settings_theme_light">হালকা</string>
+    <string name="settings_theme_dark">গাঢ়</string>
+    <string name="settings_dynamic_color">ডায়নামিক রং</string>
+    <string name="settings_dynamic_color_subtitle">ওয়ালপেপারের রং ব্যবহার করুন</string>
+
+    <string name="city_title">শহর বেছে নিন</string>
+    <string name="city_search_label">শহর খুঁজুন</string>
+    <string name="city_search_hint">ইংরেজি বা বাংলায় শহরের নাম</string>
+    <string name="city_offline_note">ইন্টারনেট ছাড়াই চলে · সারা বিশ্বের শহর</string>
+    <string name="city_use_current">আমার বর্তমান অবস্থান ব্যবহার করুন</string>
+    <string name="city_location_denied">অবস্থানের অনুমতি দেওয়া হয়নি। এর বদলে আপনার শহর খুঁজুন।</string>
+    <string name="city_location_unavailable">অবস্থান পাওয়া যায়নি। লোকেশন চালু করুন অথবা শহর খুঁজুন।</string>
+    <string name="city_results">ফলাফল</string>
+    <string name="city_no_results">কোনো শহর পাওয়া যায়নি। ছোট নাম লিখে দেখুন।</string>
+    <string name="city_attribution">শহরের তথ্য © GeoNames (geonames.org), CC BY 4.0</string>
+
+    <string name="method_title">হিসাবের পদ্ধতি</string>
+    <string name="method_intro">ফজর ও ইশার জন্য সূর্যের কোণ ঠিক করে। আপনার মসজিদ যেটি মানে সেটি বেছে নিন।</string>
+    <string name="method_for_you">আপনার জন্য</string>
+    <string name="method_custom_detail">নিজের মতো ফজর ও ইশার কোণ দিন</string>
+    <string name="method_custom_fajr">ফজরের কোণ</string>
+    <string name="method_custom_isha">ইশার কোণ</string>
+    <string name="method_angle_decrease">কোণ কমান</string>
+    <string name="method_angle_increase">কোণ বাড়ান</string>
+    <string name="method_high_latitude">উচ্চ অক্ষাংশের নিয়ম</string>
+    <string name="method_high_latitude_subtitle">%1$s · শুধু অনেক উত্তরে বা দক্ষিণে লাগে</string>
+
+    <string name="high_latitude_intro">বিষুবরেখা থেকে অনেক দূরে সূর্য ফজর ও ইশার জন্য যথেষ্ট নিচে নাও নামতে পারে। তখন এই নিয়মগুলো নিরাপদ সময় ঠিক করে।</string>
+    <string name="high_latitude_auto_detail">৪৮° অক্ষাংশের ওপরে রাতের সপ্তমাংশ</string>
+    <string name="high_latitude_middle_detail">সূর্যাস্ত বা সূর্যোদয় থেকে রাতের অর্ধেকের বেশি দূরে নয়</string>
+    <string name="high_latitude_seventh_detail">রাতের সপ্তমাংশের বেশি দূরে নয়</string>
+    <string name="high_latitude_twilight_detail">পদ্ধতির কোণ অনুযায়ী রাতের একটি অংশ</string>
+
+    <string name="adjustments_intro">যেকোনো সময় ৩০ মিনিট পর্যন্ত আগে বা পরে নিন, যেমন মসজিদের সময়সূচির সাথে মেলাতে।</string>
+    <string name="adjustments_minutes">%1$s মিনিট</string>
+    <string name="adjustments_decrease">%1$s এক মিনিট আগে নিন</string>
+    <string name="adjustments_increase">%1$s এক মিনিট পরে নিন</string>
+    <string name="adjustments_reset">সব ০ করুন</string>
+
+    <string name="settings_section_notifications">নোটিফিকেশন</string>
+    <string name="settings_reminders">আজান ও রিমাইন্ডার</string>
+    <string name="settings_reminders_count">%1$s ওয়াক্ত চালু</string>
+    <string name="settings_reminders_custom">%1$s %2$s-এ</string>
+    <string name="settings_reliable_ok">সব পরীক্ষা ঠিক আছে</string>
+    <string name="settings_reliable_left">%1$s · আরও %2$sটি ঠিক করতে হবে</string>
+    <string name="problem_notifications">নোটিফিকেশন বন্ধ</string>
+    <string name="problem_exact">নির্দিষ্ট সময়ের অ্যালার্ম বন্ধ</string>
+    <string name="problem_full_screen">পূর্ণ-স্ক্রিন আজান বন্ধ</string>
+    <string name="problem_battery">ব্যাটারি অপ্টিমাইজেশন চালু</string>
+    <string name="problem_autostart">অটোস্টার্ট ঠিক করা হয়নি</string>
+
+    <string name="reliability_title">আজান নির্ভরযোগ্য করুন</string>
+    <string name="reliability_progress">%2$sটির মধ্যে %1$sটি পরীক্ষা ঠিক</string>
+    <string name="reliability_left">আরও %1$sটি</string>
+    <string name="reliability_maker_note">%1$s ফোন পাওয়া গেছে। এটি পেছনে চলা অ্যাপ বন্ধ করে দেয়, তাই নিচের ধাপগুলো দরকার।</string>
+    <string name="reliability_generic_note">বাকি ধাপগুলো ঠিক করুন, যাতে ফোন অলস থাকলেও আজান সময়মতো বাজে।</string>
+    <string name="reliability_all_good">সব ঠিক আছে। আজান সময়মতো বাজবে।</string>
+    <string name="reliability_test">১ মিনিটে আজান পরীক্ষা</string>
+    <string name="reliability_done">আপাতত এটুকুই</string>
+    <string name="reliability_open_diagnostics">ডায়াগনস্টিকস</string>
+    <string name="check_notifications">নোটিফিকেশন</string>
+    <string name="check_notifications_ok">অনুমতি আছে</string>
+    <string name="check_notifications_fix">আজান দেখাতে দরকার</string>
+    <string name="check_exact">অ্যালার্ম ও রিমাইন্ডার</string>
+    <string name="check_exact_ok">নির্দিষ্ট সময়ের অ্যালার্ম চালু</string>
+    <string name="check_exact_fix">বন্ধ: আজান দেরিতে বা শুধু নীরব নোটিফিকেশন হয়ে আসতে পারে</string>
+    <string name="check_full_screen">লক স্ক্রিনে দেখান</string>
+    <string name="check_full_screen_ok">পূর্ণ-স্ক্রিন আজান চালু</string>
+    <string name="check_full_screen_fix">বন্ধ: এর বদলে নোটিফিকেশন আসবে</string>
+    <string name="check_battery">ব্যাটারি অপ্টিমাইজেশন</string>
+    <string name="check_battery_ok">কোনো সীমা নেই</string>
+    <string name="check_battery_fix">\"কোনো সীমা নেই\" করুন</string>
+    <string name="check_autostart">অটোস্টার্ট</string>
+    <string name="check_autostart_ok">খোলা হয়েছে</string>
+    <string name="check_autostart_fix">ফোন চালু হলে আজান চালু রাখে</string>
+    <string name="check_fix">ঠিক করুন</string>
+    <string name="check_open">খুলুন</string>
+
+    <string name="diagnostics_title">ডায়াগনস্টিকস</string>
+    <string name="diagnostics_test_title">আজান পরীক্ষা করুন</string>
+    <string name="diagnostics_test_hint">শুরু করে ফোন লক করুন; ১ মিনিটে আজান বাজা উচিত।</string>
+    <string name="diagnostics_test_scheduled">পরীক্ষামূলক আজান ঠিক করা হয়েছে</string>
+    <string name="diagnostics_test_detail">এখন ফোন লক করুন। %1$s সেকেন্ডে আজান বাজা উচিত।</string>
+    <string name="diagnostics_cancel_test">পরীক্ষা বাতিল</string>
+    <string name="diagnostics_status">অবস্থা</string>
+    <string name="diagnostics_exact">নির্দিষ্ট সময়ের অ্যালার্ম</string>
+    <string name="diagnostics_full_screen">পূর্ণ-স্ক্রিন আজান</string>
+    <string name="diagnostics_dnd">ডু নট ডিস্টার্ব</string>
+    <string name="diagnostics_alarm_volume">অ্যালার্মের ভলিউম</string>
+    <string name="diagnostics_allowed">অনুমতি আছে</string>
+    <string name="diagnostics_blocked">বন্ধ</string>
+    <string name="diagnostics_unrestricted">কোনো সীমা নেই</string>
+    <string name="diagnostics_restricted">সীমিত</string>
+    <string name="diagnostics_fix">%1$s · ঠিক করুন</string>
+    <string name="diagnostics_on">চালু</string>
+    <string name="diagnostics_off">বন্ধ</string>
+    <string name="diagnostics_scheduled">নির্ধারিত</string>
+    <string name="diagnostics_none_booked">কোনো অ্যালার্ম নেই</string>
+    <string name="diagnostics_booked_adhan">%1$s-এর আজান</string>
+    <string name="diagnostics_booked_heads_up">%1$s-এর আগাম রিমাইন্ডার</string>
+    <string name="diagnostics_booked_snooze">%1$s (স্নুজ)</string>
+    <string name="diagnostics_last">শেষ আজান · %1$s</string>
+    <string name="diagnostics_test_name">পরীক্ষা</string>
+    <string name="diagnostics_share">সাপোর্টে রিপোর্ট পাঠান</string>
+    <string name="outcome_played">পুরোটা বেজেছে</string>
+    <string name="outcome_stopped">আপনি বন্ধ করেছেন</string>
+    <string name="outcome_snoozed">স্নুজ করা হয়েছে</string>
+    <string name="outcome_notified">শুধু নোটিফিকেশন (সাইলেন্ট, ডু নট ডিস্টার্ব বা শব্দের পছন্দ)</string>
+    <string name="outcome_missed">বাজেনি: ফোন এটি চালাতে দেয়নি</string>
+</resources>
