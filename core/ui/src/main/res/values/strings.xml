@@ -84,7 +84,7 @@
     <string name="high_latitude_twilight">Twilight angle</string>
 
     <!-- Adhan sounds (FR-ADH-06) -->
-    <string name="sound_makkah">Makkah</string>
+    <string name="sound_makkah">Adhan</string>
     <string name="sound_madinah">Madinah</string>
     <string name="sound_alafasy">Mishary Alafasy</string>
     <string name="sound_abdul_basit">Abdul Basit</string>
@@ -93,7 +93,7 @@
     <string name="sound_chime">Soft chime</string>
     <string name="sound_vibrate">Vibrate only</string>
     <string name="sound_silent">Silent notification</string>
-    <string name="sound_makkah_detail">Masjid al-Haram</string>
+    <string name="sound_makkah_detail">Recorded by Adam-synagda</string>
     <string name="sound_madinah_detail">Masjid an-Nabawi</string>
     <string name="sound_alafasy_detail">Kuwait</string>
     <string name="sound_abdul_basit_detail">Egypt</string>

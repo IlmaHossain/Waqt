@@ -83,7 +83,7 @@
     <string name="high_latitude_twilight">গোধূলি কোণ</string>
 
     <!-- আজানের শব্দ -->
-    <string name="sound_makkah">মক্কা</string>
+    <string name="sound_makkah">আজান</string>
     <string name="sound_madinah">মদিনা</string>
     <string name="sound_alafasy">মিশারি আলাফাসি</string>
     <string name="sound_abdul_basit">আব্দুল বাসিত</string>
@@ -92,7 +92,7 @@
     <string name="sound_chime">মৃদু ঘণ্টাধ্বনি</string>
     <string name="sound_vibrate">শুধু ভাইব্রেশন</string>
     <string name="sound_silent">নীরব নোটিফিকেশন</string>
-    <string name="sound_makkah_detail">মসজিদুল হারাম</string>
+    <string name="sound_makkah_detail">রেকর্ড: Adam-synagda</string>
     <string name="sound_madinah_detail">মসজিদে নববী</string>
     <string name="sound_alafasy_detail">কুয়েত</string>
     <string name="sound_abdul_basit_detail">মিশর</string>

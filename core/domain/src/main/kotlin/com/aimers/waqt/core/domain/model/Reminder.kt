@@ -41,6 +41,9 @@ enum class AdhanSound {
 
     companion object {
         val fullAdhans: List<AdhanSound> = entries.filter { it.isFullAdhan }
+
+        /** Voices with a bundled recording; only these are offered. MAKKAH is the stored default's id. */
+        val recordedAdhans: List<AdhanSound> get() = listOf(MAKKAH)
     }
 }
 

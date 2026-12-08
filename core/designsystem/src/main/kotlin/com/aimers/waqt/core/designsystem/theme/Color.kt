@@ -43,6 +43,8 @@ data class WaqtColors(
     val disabled: Color,
     val iconMuted: Color,
     val qiblaNorth: Color,
+    val kaaba: Color,
+    val kaabaOutline: Color,
     val isDark: Boolean,
 )
 
@@ -81,6 +83,8 @@ val LightWaqtColors = WaqtColors(
     disabled = Disabled,
     iconMuted = Color(0xFF8A9590),
     qiblaNorth = Color(0xFFC0392B),
+    kaaba = Color(0xFF15201C),
+    kaabaOutline = Color.Transparent,
     isDark = false,
 )
 
@@ -111,5 +115,7 @@ val DarkWaqtColors = WaqtColors(
     disabled = Disabled,
     iconMuted = Color(0xFF7D8A85),
     qiblaNorth = Color(0xFFFF8A7A),
+    kaaba = Color(0xFF050807),
+    kaabaOutline = Color(0xFFE3C26F),
     isDark = true,
 )

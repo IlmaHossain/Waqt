@@ -1,5 +1,6 @@
 // Everything the Home screen shows, recomputed every second by ObserveTodayUseCase:
-// today's windows, current/next prayer with countdown, Hijri date and reminder info.
+// today's windows, current/next prayer with countdown, Hijri date, reminder info and, during
+// Ramadan, Sehri and Iftar times.
 
 package com.aimers.waqt.core.domain.model
 
@@ -17,6 +18,8 @@ data class TodayState(
     val moment: PrayerMoment,
     val hijriDate: HijriDate,
     val reminders: Map<Prayer, PrayerReminder>,
+    /** Set while the (Maghrib-aware) Hijri month is Ramadan (FR-HOME-08). */
+    val ramadan: RamadanTimes? = null,
 ) {
     /** Dhuhr is labelled Jumu'ah on Fridays in the location's zone (FR-HOME-05). */
     val isJumuah: Boolean get() = times.isFriday

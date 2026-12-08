@@ -2,5 +2,28 @@
 <!-- Calendar tab strings. -->
 <resources>
     <string name="calendar_title">Calendar</string>
-    <string name="calendar_coming_soon">The Hijri calendar is coming in a later update.</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_hijri_first">Hijri first</string>
+    <string name="calendar_gregorian_first">Gregorian first</string>
+    <string name="calendar_prayer_times">Prayer times</string>
+    <string name="calendar_upcoming">Upcoming</string>
+    <string name="calendar_moon_sighting">%1$s · subject to moon sighting</string>
+    <string name="event_new_year">Islamic New Year</string>
+    <string name="event_ashura">Ashura</string>
+    <string name="event_mawlid">Mawlid an-Nabi</string>
+    <string name="event_rajab">Start of the sacred month</string>
+    <string name="event_miraj">Shab-e-Miraj</string>
+    <string name="event_barat">Shab-e-Barat</string>
+    <string name="event_ramadan">Ramadan begins</string>
+    <string name="event_qadr">Shab-e-Qadr</string>
+    <string name="event_eid_fitr">Eid ul-Fitr</string>
+    <string name="event_arafah">Day of Arafah</string>
+    <string name="event_eid_adha">Eid ul-Adha</string>
+    <string-array name="calendar_weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="calendar_months_short">
+        <item>JAN</item><item>FEB</item><item>MAR</item><item>APR</item><item>MAY</item><item>JUN</item><item>JUL</item><item>AUG</item><item>SEP</item><item>OCT</item><item>NOV</item><item>DEC</item>
+    </string-array>
 </resources>

@@ -2,5 +2,36 @@
 <!-- কিবলা ট্যাবের স্ট্রিং। -->
 <resources>
     <string name="qibla_title">কিবলা</string>
-    <string name="qibla_coming_soon">কিবলা কম্পাস পরের আপডেটে আসছে।</string>
+    <string name="qibla_from">%1$s থেকে</string>
+    <string name="qibla_no_location">কিবলা খুঁজতে সেটিংসে একটি জায়গা বেছে নিন।</string>
+    <string name="qibla_at_kaaba">আপনি কাবার কাছেই আছেন।</string>
+    <string name="qibla_no_compass">এই ফোনে কম্পাস নেই। কিবলা প্রকৃত উত্তর থেকে %1$s°: %2$s।</string>
+    <string name="qibla_waiting">ফোনটি সমতলে ধরুন</string>
+    <string name="qibla_calibrate">ক্যালিব্রেট করুন: ফোনটি ৮-এর মতো ঘোরান</string>
+    <string name="qibla_facing_qibla">কিবলার দিকে আছেন</string>
+    <string name="qibla_turn_right">ডানে %1$s° ঘুরুন</string>
+    <string name="qibla_turn_left">বাঁয়ে %1$s° ঘুরুন</string>
+    <string name="qibla_is">কিবলার দিক: %1$s</string>
+    <string name="qibla_facing">আপনি %1$s° মুখী</string>
+    <string name="qibla_slightly">%1$s, একটু %2$s ঘেঁষে</string>
+    <string name="qibla_dial_description">কম্পাস। কিবলা উত্তর থেকে %1$s ডিগ্রি।</string>
+    <string name="qibla_distance">মক্কার দূরত্ব</string>
+    <string name="qibla_km">%1$s কিমি</string>
+    <string name="qibla_accuracy">সেন্সরের নির্ভুলতা</string>
+    <string name="qibla_accuracy_high">উচ্চ</string>
+    <string name="qibla_accuracy_medium">মাঝারি</string>
+    <string name="qibla_accuracy_low">কম</string>
+    <string name="qibla_accuracy_none">কম্পাস নেই</string>
+    <string name="qibla_n">উ</string>
+    <string name="qibla_e">পূ</string>
+    <string name="qibla_s">দ</string>
+    <string name="qibla_w">প</string>
+    <string name="qibla_north">উত্তর</string>
+    <string name="qibla_northeast">উত্তর-পূর্ব</string>
+    <string name="qibla_east">পূর্ব</string>
+    <string name="qibla_southeast">দক্ষিণ-পূর্ব</string>
+    <string name="qibla_south">দক্ষিণ</string>
+    <string name="qibla_southwest">দক্ষিণ-পশ্চিম</string>
+    <string name="qibla_west">পশ্চিম</string>
+    <string name="qibla_northwest">উত্তর-পশ্চিম</string>
 </resources>

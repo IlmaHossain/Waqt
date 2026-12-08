@@ -8,9 +8,11 @@ import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
 import com.aimers.waqt.core.domain.model.DefaultReminderRules
 import com.aimers.waqt.core.domain.model.GeoLocation
+import com.aimers.waqt.core.domain.model.HijriDate
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.PrayerReminder
 import com.aimers.waqt.core.domain.model.PrayerWindow
+import com.aimers.waqt.core.domain.model.RamadanTimes
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.TodayState
 import com.aimers.waqt.core.domain.repository.AppPreferencesRepository
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -70,14 +73,16 @@ class ObserveTodayUseCase @Inject constructor(
                 day = buildDay(today, location, inputs)
                 cachedDate = today
             }
+            val hijri = getHijriDate(now, day.times, inputs.hijriOffsetDays)
             emit(
                 TodayState(
                     now = now,
                     location = location,
                     times = day.times,
                     moment = prayerMomentAt(now, day.windows),
-                    hijriDate = getHijriDate(now, day.times, inputs.hijriOffsetDays),
+                    hijriDate = hijri,
                     reminders = day.reminders,
+                    ramadan = ramadanTimes(now, hijri, day.windows),
                 ),
             )
             // Wake on the next whole second so the countdown changes in step with the clock.
@@ -109,5 +114,17 @@ class ObserveTodayUseCase @Inject constructor(
 
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
+        const val RAMADAN = 9
+    }
+
+    /**
+     * During Ramadan (by the Maghrib-aware Hijri date, so it starts the evening before 1 Ramadan
+     * and ends at Maghrib on the last day): Sehri ends at the next Fajr, Iftar is the next Maghrib.
+     */
+    private fun ramadanTimes(now: Instant, hijri: HijriDate, windows: List<PrayerWindow>): RamadanTimes? {
+        if (hijri.month != RAMADAN) return null
+        val fajr = windows.firstOrNull { it.prayer == Prayer.FAJR && it.start.isAfter(now) }?.start ?: return null
+        val maghrib = windows.firstOrNull { it.prayer == Prayer.MAGHRIB && it.start.isAfter(now) }?.start ?: return null
+        return RamadanTimes(sehriEnds = fajr, iftar = maghrib)
     }
 }

@@ -65,7 +65,9 @@ class SoundPickerViewModel @Inject constructor(
 ) : ViewModel() {
     val previewing: StateFlow<AdhanSound?> = preview.playing
 
-    fun togglePreview(sound: AdhanSound) = if (previewing.value == sound) preview.stop() else preview.play(sound)
+    /** Fajr previews its own version (FR-ADH-07, FR-ADH-08). */
+    fun togglePreview(sound: AdhanSound, prayer: Prayer) =
+        if (previewing.value == sound) preview.stop() else preview.play(sound, fajrVersion = prayer == Prayer.FAJR)
 
     fun stopPreview() = preview.stop()
 
@@ -92,12 +94,12 @@ fun SoundPickerRoute(
         WaqtTopBar(stringResource(R.string.sound_title, prayer.label()), onBack, stringResource(R.string.reminder_back))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SectionLabel(stringResource(R.string.sound_section_full), Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp))
-            SoundGroup(AdhanSound.fullAdhans, current, previewing, onPick, viewModel::togglePreview, withPreview = true)
+            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, { viewModel.togglePreview(it, prayer) }, withPreview = true)
             SectionLabel(stringResource(R.string.sound_section_short), Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
-            SoundGroup(AdhanSound.entries.filterNot { it.isFullAdhan }, current, previewing, onPick, viewModel::togglePreview, withPreview = false)
+            SoundGroup(AdhanSound.entries.filterNot { it.isFullAdhan }, current, previewing, onPick, { viewModel.togglePreview(it, prayer) }, withPreview = false)
             Row(
                 Modifier
-                    .padding(top = 20.dp, bottom = 24.dp)
+                    .padding(top = 20.dp, bottom = 12.dp)
                     .fillMaxWidth()
                     .background(colors.warningContainer, RoundedCornerShape(14.dp))
                     .padding(12.dp),
@@ -106,6 +108,13 @@ fun SoundPickerRoute(
                 Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.sound_fajr_note), style = MaterialTheme.typography.bodyMedium, color = colors.onWarningContainer)
             }
+            // Attribution required by the Fajr recording's CC BY 3.0 licence.
+            Text(
+                stringResource(R.string.sound_credits),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 24.dp),
+            )
         }
     }
 }

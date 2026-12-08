@@ -32,4 +32,14 @@
     <string name="home_edit_reminder">%1$s রিমাইন্ডার বদলান</string>
     <string name="home_adhan_off">আজান বন্ধ — চালু করতে চাপুন</string>
     <string name="home_adhan_off_detail">নোটিফিকেশন বন্ধ, তাই কোনো আজান বাজবে না।</string>
+    <string name="home_back">ফিরে যান</string>
+    <string name="home_monthly_table">মাসিক সূচি</string>
+    <string name="home_table_date">তারিখ</string>
+    <string name="home_method">%1$s পদ্ধতি</string>
+    <string name="home_madhab_hanafi">হানাফি</string>
+    <string name="home_madhab_shafi">শাফেয়ি</string>
+    <string name="home_table_footnote">আপনার ফোনে হিসাব করা · ছাপা ক্যালেন্ডারের সঙ্গে এক মিনিট পার্থক্য হতে পারে</string>
+    <string-array name="home_weekdays_short">
+        <item>সোম</item><item>মঙ্গল</item><item>বুধ</item><item>বৃহঃ</item><item>শুক্র</item><item>শনি</item><item>রবি</item>
+    </string-array>
 </resources>

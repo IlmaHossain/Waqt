@@ -1,5 +1,6 @@
-// :feature:qibla — Qibla tab: compass, bearing and distance to Makkah (FR-QIB). Built in Phase 4; until then
-// the tab shows a short "coming soon" note.
+// :feature:qibla — Qibla tab (Qibla.png, FR-QIB-01…05): live compass dial with the Kaaba marker,
+// alignment within ±3° with a haptic tick, bearing, distance to Makkah, sensor accuracy and a
+// calibration prompt. Without a compass it shows the bearing in words (FR-QIB-06 map is not built).
 
 plugins {
     alias(libs.plugins.waqt.android.feature)

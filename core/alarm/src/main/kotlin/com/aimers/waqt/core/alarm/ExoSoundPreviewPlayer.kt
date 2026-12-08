@@ -1,5 +1,5 @@
 // Plays a short preview in the sound picker (FR-ADH-08) on the media stream, so it follows the
-// media volume like any preview. Only one preview plays at a time; it stops after a few seconds.
+// media volume like any preview. Only one plays at a time, in full, until it ends or is stopped.
 
 package com.aimers.waqt.core.alarm
 
@@ -28,13 +28,12 @@ class ExoSoundPreviewPlayer @Inject constructor(
     private val main = Handler(Looper.getMainLooper())
     private val state = MutableStateFlow<AdhanSound?>(null)
     private var player: ExoPlayer? = null
-    private val stopRunnable = Runnable { stop() }
 
     override val playing: StateFlow<AdhanSound?> = state.asStateFlow()
 
-    override fun play(sound: AdhanSound) = main.post {
+    override fun play(sound: AdhanSound, fajrVersion: Boolean) = main.post {
         stopNow()
-        val resource = SoundRegistry.resourceFor(sound, fajrVersion = false) ?: return@post
+        val resource = SoundRegistry.resourceFor(sound, fajrVersion) ?: return@post
         player = ExoPlayer.Builder(context).build().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             setMediaItem(MediaItem.fromUri("android.resource://${context.packageName}/$resource"))
@@ -47,19 +46,13 @@ class ExoSoundPreviewPlayer @Inject constructor(
             play()
         }
         state.value = sound
-        main.postDelayed(stopRunnable, PREVIEW_MS)
     }.let { }
 
     override fun stop() = main.post { stopNow() }.let { }
 
     private fun stopNow() {
-        main.removeCallbacks(stopRunnable)
         player?.release()
         player = null
         state.value = null
-    }
-
-    private companion object {
-        const val PREVIEW_MS = 12_000L
     }
 }

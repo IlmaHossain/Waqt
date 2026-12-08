@@ -10,6 +10,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
 
@@ -68,6 +69,13 @@ class WaqtFormatter(
     /** "23 Jumada al-Akhirah 1448 AH" / "২৩ জমাদিউস সানি ১৪৪৮ হিজরি". */
     fun hijriDate(date: HijriDate): String =
         digits("${date.day} ${labels.hijriMonths[date.month - 1]} ${date.year} ${labels.hijriEra}")
+
+    /** "December 2026" / "ডিসেম্বর ২০২৬". */
+    fun monthYear(month: YearMonth): String = digits("${labels.gregorianMonths[month.monthValue - 1]} ${month.year}")
+
+    fun hijriMonthName(month: Int): String = labels.hijriMonths[month - 1]
+
+    val hijriEra: String get() = labels.hijriEra
 
     /** Hours and minutes left, "HH:MM" (seconds rounded up so it never shows 00:00 early). */
     fun countdown(duration: Duration): String {

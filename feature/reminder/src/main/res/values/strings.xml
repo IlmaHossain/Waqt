@@ -56,4 +56,5 @@
     <string name="summary_after_start">%1$s min after start</string>
     <string name="summary_exact">At %1$s</string>
     <string name="summary_before_end">%1$s min before end</string>
+    <string name="sound_credits">Adhan: “Beautiful adhan” by Adam-synagda (CC0). Fajr adhan: “Eid al-Fitr Fajr azan at Malmö Mosque” by Islamic Center Malmö, CC BY 3.0 (creativecommons.org/licenses/by/3.0), trimmed and converted. Both from Wikimedia Commons.</string>
 </resources>

@@ -4,6 +4,8 @@
 
 package com.aimers.waqt.feature.home.components
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -51,6 +53,7 @@ fun TodayPrayersCard(
     today: TodayState,
     onBellToggle: (Prayer, Boolean) -> Unit,
     onEditReminder: (Prayer) -> Unit,
+    onOpenMonthlyTable: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val formatter = rememberWaqtFormatter()
@@ -60,15 +63,26 @@ fun TodayPrayersCard(
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
             .padding(8.dp),
     ) {
-        // TODO(phase-4): "Monthly table" link (FR-HOME-06) goes here, as in Main.png.
-        Text(
-            stringResource(R.string.home_todays_prayers),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 6.dp)
-                .semantics { heading() },
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.home_todays_prayers),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+                    .semantics { heading() },
+            )
+            Box(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = onOpenMonthlyTable)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.home_monthly_table), style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp), color = WaqtTheme.colors.primaryText)
+            }
+        }
         Prayer.entries.forEach { prayer ->
             PrayerRow(prayer, today, formatter, onBellToggle, onEditReminder)
         }

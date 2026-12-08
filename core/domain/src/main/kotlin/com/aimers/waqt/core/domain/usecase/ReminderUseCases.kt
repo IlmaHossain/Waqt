@@ -46,7 +46,7 @@ class PreviewSoundUseCase @Inject constructor(
 ) {
     val playing: StateFlow<AdhanSound?> get() = player.playing
 
-    fun play(sound: AdhanSound) = player.play(sound)
+    fun play(sound: AdhanSound, fajrVersion: Boolean) = player.play(sound, fajrVersion)
 
     fun stop() = player.stop()
 }

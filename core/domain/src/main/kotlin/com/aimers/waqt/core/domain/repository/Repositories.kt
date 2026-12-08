@@ -1,6 +1,6 @@
 // Repository interfaces (ports) the domain needs: settings, preferences, location, cities,
 // device location, language, reminder rules, and the alarm engine (scheduler, bookings, adhan
-// log, device status, sound preview). The data layer implements them and Hilt
+// log, device status, sound preview), and the compass sensor with magnetic declination. The data layer implements them and Hilt
 // binds them; the domain never knows how or where data is stored.
 
 package com.aimers.waqt.core.domain.repository
@@ -12,6 +12,7 @@ import com.aimers.waqt.core.domain.model.AppLanguage
 import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.City
+import com.aimers.waqt.core.domain.model.CompassReading
 import com.aimers.waqt.core.domain.model.DeviceStatus
 import com.aimers.waqt.core.domain.model.GeoLocation
 import com.aimers.waqt.core.domain.model.LocationMode
@@ -123,7 +124,21 @@ interface SoundPreviewPlayer {
     /** The sound currently previewing, or `null`. */
     val playing: StateFlow<AdhanSound?>
 
-    fun play(sound: AdhanSound)
+    fun play(sound: AdhanSound, fajrVersion: Boolean)
 
     fun stop()
+}
+
+/** The phone's orientation sensor (FR-QIB-02). Implemented in :core:location. */
+interface CompassSensor {
+    /** False on phones without a magnetometer / rotation-vector sensor (FR-QIB-06). */
+    fun isAvailable(): Boolean
+
+    /** Readings while collected; the sensor is unregistered when collection stops (NFR-09). */
+    fun readings(): Flow<CompassReading>
+}
+
+/** Magnetic declination, to turn magnetic north into true north (FR-QIB-02). */
+interface DeclinationProvider {
+    fun declinationDegrees(latitude: Double, longitude: Double, at: Instant): Float
 }

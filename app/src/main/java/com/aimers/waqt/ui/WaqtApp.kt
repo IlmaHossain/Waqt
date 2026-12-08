@@ -40,11 +40,13 @@ import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.feature.calendar.calendarScreen
 import com.aimers.waqt.feature.home.navigation.HomeDestination
 import com.aimers.waqt.feature.home.navigation.homeScreen
+import com.aimers.waqt.feature.home.navigation.MonthlyTableDestination
+import com.aimers.waqt.feature.home.navigation.monthlyTableScreen
 import com.aimers.waqt.feature.onboarding.navigation.LanguageStep
 import com.aimers.waqt.feature.onboarding.navigation.MethodStep
 import com.aimers.waqt.feature.onboarding.navigation.OnboardingGraph
 import com.aimers.waqt.feature.onboarding.navigation.onboardingGraph
-import com.aimers.waqt.feature.qibla.qiblaScreen
+import com.aimers.waqt.feature.qibla.navigation.qiblaScreen
 import com.aimers.waqt.feature.settings.navigation.AdjustmentsDestination
 import com.aimers.waqt.feature.reminder.navigation.ReminderEditorDestination
 import com.aimers.waqt.feature.reminder.navigation.RemindersDestination
@@ -93,10 +95,12 @@ private fun WaqtNavHost(navController: NavHostController, startDestination: Any)
             onOpenLocation = { navController.navigate(CitySearchDestination()) },
             onOpenNotifications = { navController.navigate(RemindersDestination) },
             onEditReminder = { navController.navigate(ReminderEditorDestination(it)) },
+            onOpenMonthlyTable = { navController.navigate(MonthlyTableDestination()) },
         )
         reminderScreens(navController)
         qiblaScreen()
-        calendarScreen()
+        monthlyTableScreen(onBack = navController::popBackStack)
+        calendarScreen(onOpenPrayerTimes = { navController.navigate(MonthlyTableDestination(it.toEpochDay())) })
         settingsScreens(
             onBack = navController::popBackStack,
             onOpenCitySearch = { navController.navigate(CitySearchDestination()) },

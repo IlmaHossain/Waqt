@@ -34,6 +34,7 @@ fun HomeScreen(
     onOpenNotifications: () -> Unit,
     onBellToggle: (Prayer, Boolean) -> Unit,
     onEditReminder: (Prayer) -> Unit,
+    onOpenMonthlyTable: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -61,6 +62,7 @@ fun HomeScreen(
                 today = state.today,
                 onBellToggle = onBellToggle,
                 onEditReminder = onEditReminder,
+                onOpenMonthlyTable = onOpenMonthlyTable,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
             )
             Spacer(Modifier.height(16.dp))

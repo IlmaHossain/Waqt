@@ -23,6 +23,7 @@ fun HomeRoute(
     onOpenLocation: () -> Unit,
     onOpenNotifications: () -> Unit,
     onEditReminder: (Prayer) -> Unit,
+    onOpenMonthlyTable: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -53,6 +54,7 @@ fun HomeRoute(
         onOpenNotifications = onOpenNotifications,
         onBellToggle = viewModel::onBellToggle,
         onEditReminder = onEditReminder,
+        onOpenMonthlyTable = onOpenMonthlyTable,
         modifier = modifier,
     )
 }

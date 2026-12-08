@@ -2,5 +2,36 @@
 <!-- Qibla tab strings. -->
 <resources>
     <string name="qibla_title">Qibla</string>
-    <string name="qibla_coming_soon">The Qibla compass is coming in a later update.</string>
+    <string name="qibla_from">From %1$s</string>
+    <string name="qibla_no_location">Choose a location in Settings to find the Qibla.</string>
+    <string name="qibla_at_kaaba">You are at the Kaaba.</string>
+    <string name="qibla_no_compass">This phone has no compass. The Qibla is %1$s° from true north: %2$s.</string>
+    <string name="qibla_waiting">Hold the phone flat</string>
+    <string name="qibla_calibrate">Calibrate: move the phone in a figure 8</string>
+    <string name="qibla_facing_qibla">Facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right %1$s°</string>
+    <string name="qibla_turn_left">Turn left %1$s°</string>
+    <string name="qibla_is">Qibla is %1$s</string>
+    <string name="qibla_facing">facing %1$s°</string>
+    <string name="qibla_slightly">%1$s, slightly %2$s</string>
+    <string name="qibla_dial_description">Compass. The Qibla is at %1$s degrees from north.</string>
+    <string name="qibla_distance">Distance to Makkah</string>
+    <string name="qibla_km">%1$s km</string>
+    <string name="qibla_accuracy">Sensor accuracy</string>
+    <string name="qibla_accuracy_high">High</string>
+    <string name="qibla_accuracy_medium">Medium</string>
+    <string name="qibla_accuracy_low">Low</string>
+    <string name="qibla_accuracy_none">No compass</string>
+    <string name="qibla_n">N</string>
+    <string name="qibla_e">E</string>
+    <string name="qibla_s">S</string>
+    <string name="qibla_w">W</string>
+    <string name="qibla_north">north</string>
+    <string name="qibla_northeast">northeast</string>
+    <string name="qibla_east">east</string>
+    <string name="qibla_southeast">southeast</string>
+    <string name="qibla_south">south</string>
+    <string name="qibla_southwest">southwest</string>
+    <string name="qibla_west">west</string>
+    <string name="qibla_northwest">northwest</string>
 </resources>

@@ -8,7 +8,7 @@ import com.aimers.waqt.R
 import com.aimers.waqt.core.designsystem.icon.WaqtIcons
 import com.aimers.waqt.feature.calendar.CalendarDestination
 import com.aimers.waqt.feature.home.navigation.HomeDestination
-import com.aimers.waqt.feature.qibla.QiblaDestination
+import com.aimers.waqt.feature.qibla.navigation.QiblaDestination
 import com.aimers.waqt.feature.settings.navigation.SettingsDestination
 import kotlin.reflect.KClass
 

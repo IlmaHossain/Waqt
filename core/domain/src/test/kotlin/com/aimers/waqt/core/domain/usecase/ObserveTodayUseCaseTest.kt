@@ -1,6 +1,7 @@
 // Tests the live Home state: no location → null, countdown ticking every second on
 // virtual time, the current prayer changing at a start time, Jumu'ah on Fridays, the
-// local-midnight rollover, and custom reminder info (FR-HOME-01…05).
+// local-midnight rollover, custom reminder info (FR-HOME-01…05), and Ramadan Sehri/Iftar at
+// both edges of the month (FR-HOME-08).
 
 package com.aimers.waqt.core.domain.usecase
 
@@ -10,10 +11,12 @@ import com.aimers.waqt.core.domain.FakeAppPreferencesRepository
 import com.aimers.waqt.core.domain.FakeCalculationSettingsRepository
 import com.aimers.waqt.core.domain.FakeLocationRepository
 import com.aimers.waqt.core.domain.FakeReminderRuleRepository
+import com.aimers.waqt.core.domain.KARACHI_HANAFI
 import com.aimers.waqt.core.domain.VirtualClock
 import com.aimers.waqt.core.domain.dhakaInstant
 import com.aimers.waqt.core.domain.getPrayerTimesForDate
 import com.aimers.waqt.core.domain.model.AdhanSound
+import com.aimers.waqt.core.domain.model.HijriDate
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.ReminderTrigger
@@ -71,7 +74,7 @@ class ObserveTodayUseCaseTest {
 
     @Test
     fun `current prayer changes when the next one starts`() = runTest {
-        val asrStart = getPrayerTimesForDate()(LocalDate.of(2026, 12, 3), DHAKA, com.aimers.waqt.core.domain.KARACHI_HANAFI)[Prayer.ASR].start
+        val asrStart = getPrayerTimesForDate()(LocalDate.of(2026, 12, 3), DHAKA, KARACHI_HANAFI)[Prayer.ASR].start
         useCase(asrStart.minusSeconds(1))().test {
             assertEquals(Prayer.DHUHR, awaitItem()!!.moment.current?.prayer)
             assertEquals(Prayer.ASR, awaitItem()!!.moment.current?.prayer)
@@ -118,6 +121,65 @@ class ObserveTodayUseCaseTest {
         useCase(dhakaInstant("2026-12-03", "13:00").plus(Duration.ofMillis(400)))().test {
             awaitItem()
             assertEquals(0, awaitItem()!!.now.toEpochMilli() % 1000)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+}
+
+/** FR-HOME-08: Sehri/Iftar follow the Maghrib-aware Hijri date at both ends of Ramadan. */
+class RamadanTimesTest {
+
+    private val times = getPrayerTimesForDate()
+
+    private fun TestScope.state(at: Instant) = ObserveTodayUseCase(
+        locationRepository = FakeLocationRepository(DHAKA),
+        calculationSettingsRepository = FakeCalculationSettingsRepository(),
+        appPreferencesRepository = FakeAppPreferencesRepository(),
+        reminderRuleRepository = FakeReminderRuleRepository(),
+        getPrayerTimesForDate = times,
+        getHijriDate = GetHijriDateUseCase(times),
+        resolveReminderTime = ResolveReminderTimeUseCase(),
+        clock = VirtualClock(at, testScheduler),
+    )()
+
+    /** First Gregorian date whose (civil) Hijri date is [month]/[day] in 1448. */
+    private fun dateOf(month: Int, day: Int): LocalDate =
+        generateSequence(LocalDate.of(2027, 1, 1)) { it.plusDays(1) }.first { hijriFor(it, 0) == HijriDate(1448, month, day) }
+
+    @Test
+    fun `the evening before 1 Ramadan shows tomorrow's Sehri and Iftar`() = runTest {
+        val eve = dateOf(9, 1).minusDays(1)
+        val maghrib = times(eve, DHAKA, KARACHI_HANAFI)[Prayer.MAGHRIB].start
+        val next = times(eve.plusDays(1), DHAKA, KARACHI_HANAFI)
+
+        state(maghrib.plusSeconds(60)).test {
+            val ramadan = awaitItem()!!.ramadan!!
+            assertEquals(next[Prayer.FAJR].start, ramadan.sehriEnds)
+            assertEquals(next[Prayer.MAGHRIB].start, ramadan.iftar)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `an hour before Maghrib on the eve there is no Ramadan yet`() = runTest {
+        val eve = dateOf(9, 1).minusDays(1)
+        val maghrib = times(eve, DHAKA, KARACHI_HANAFI)[Prayer.MAGHRIB].start
+        state(maghrib.minusSeconds(3600)).test {
+            assertNull(awaitItem()!!.ramadan)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `after Maghrib on the day before Eid it switches off`() = runTest {
+        val eid = dateOf(10, 1)
+        val maghrib = times(eid.minusDays(1), DHAKA, KARACHI_HANAFI)[Prayer.MAGHRIB].start
+        state(maghrib.minusSeconds(60)).test {
+            assertTrue(awaitItem()!!.ramadan != null)
+            cancelAndIgnoreRemainingEvents()
+        }
+        state(maghrib.plusSeconds(60)).test {
+            assertNull(awaitItem()!!.ramadan)
             cancelAndIgnoreRemainingEvents()
         }
     }

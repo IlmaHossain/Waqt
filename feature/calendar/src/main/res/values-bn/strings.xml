@@ -2,5 +2,28 @@
 <!-- ক্যালেন্ডার ট্যাবের স্ট্রিং। -->
 <resources>
     <string name="calendar_title">ক্যালেন্ডার</string>
-    <string name="calendar_coming_soon">হিজরি ক্যালেন্ডার পরের আপডেটে আসছে।</string>
+    <string name="calendar_previous_month">আগের মাস</string>
+    <string name="calendar_next_month">পরের মাস</string>
+    <string name="calendar_hijri_first">হিজরি আগে</string>
+    <string name="calendar_gregorian_first">ইংরেজি আগে</string>
+    <string name="calendar_prayer_times">নামাজের সময়</string>
+    <string name="calendar_upcoming">সামনে</string>
+    <string name="calendar_moon_sighting">%1$s · চাঁদ দেখার ওপর নির্ভরশীল</string>
+    <string name="event_new_year">হিজরি নববর্ষ</string>
+    <string name="event_ashura">আশুরা</string>
+    <string name="event_mawlid">ঈদে মিলাদুন্নবী</string>
+    <string name="event_rajab">সম্মানিত মাসের শুরু</string>
+    <string name="event_miraj">শবে মেরাজ</string>
+    <string name="event_barat">শবে বরাত</string>
+    <string name="event_ramadan">রমজান শুরু</string>
+    <string name="event_qadr">শবে কদর</string>
+    <string name="event_eid_fitr">ঈদুল ফিতর</string>
+    <string name="event_arafah">আরাফার দিন</string>
+    <string name="event_eid_adha">ঈদুল আজহা</string>
+    <string-array name="calendar_weekdays_short">
+        <item>সোম</item><item>মঙ্গল</item><item>বুধ</item><item>বৃহঃ</item><item>শুক্র</item><item>শনি</item><item>রবি</item>
+    </string-array>
+    <string-array name="calendar_months_short">
+        <item>জানু</item><item>ফেব্রু</item><item>মার্চ</item><item>এপ্রি</item><item>মে</item><item>জুন</item><item>জুলাই</item><item>আগ</item><item>সেপ্টে</item><item>অক্টো</item><item>নভে</item><item>ডিসে</item>
+    </string-array>
 </resources>

@@ -56,4 +56,5 @@
     <string name="summary_after_start">শুরুর %1$s মিনিট পরে</string>
     <string name="summary_exact">%1$s-এ</string>
     <string name="summary_before_end">শেষের %1$s মিনিট আগে</string>
+    <string name="sound_credits">আজান: “Beautiful adhan”, Adam-synagda (CC0)। ফজরের আজান: “Eid al-Fitr Fajr azan at Malmö Mosque”, Islamic Center Malmö, CC BY 3.0 (creativecommons.org/licenses/by/3.0), কেটে ছোট ও রূপান্তর করা। দুটিই Wikimedia Commons থেকে।</string>
 </resources>
