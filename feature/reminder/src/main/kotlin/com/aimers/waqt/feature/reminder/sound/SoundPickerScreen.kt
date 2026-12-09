@@ -88,9 +88,29 @@ fun SoundPickerRoute(
 ) {
     val previewing by viewModel.previewing.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose { viewModel.stopPreview() } }
+    SoundPickerScreen(
+        prayer = prayer,
+        current = current,
+        previewing = previewing,
+        onPick = onPick,
+        onTogglePreview = { viewModel.togglePreview(it, prayer) },
+        onBack = onBack,
+    )
+}
+
+@Composable
+fun SoundPickerScreen(
+    prayer: Prayer,
+    current: AdhanSound,
+    previewing: AdhanSound?,
+    onPick: (AdhanSound) -> Unit,
+    onTogglePreview: (AdhanSound) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.navigationBars),
@@ -101,9 +121,7 @@ fun SoundPickerRoute(
                 stringResource(R.string.sound_section_full),
                 Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp),
             )
-            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, {
-                viewModel.togglePreview(it, prayer)
-            }, withPreview = true)
+            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, onTogglePreview, withPreview = true)
             SectionLabel(
                 stringResource(R.string.sound_section_short),
                 Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
@@ -115,7 +133,7 @@ fun SoundPickerRoute(
                 current,
                 previewing,
                 onPick,
-                { viewModel.togglePreview(it, prayer) },
+                onTogglePreview,
                 withPreview = false,
             )
             Row(
