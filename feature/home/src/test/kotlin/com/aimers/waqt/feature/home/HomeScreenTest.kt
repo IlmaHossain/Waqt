@@ -1,0 +1,128 @@
+// Compose UI tests for the stateless Home screen (Robolectric, JVM): states, the "Adhan is off"
+// banner (FR-ADH-16), bell toggles (FR-HOME-03), reminder editing by long press (UC-02),
+// Jumu'ah on Fridays (FR-HOME-05) and the monthly table link (FR-HOME-06).
+
+package com.aimers.waqt.feature.home
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import com.aimers.waqt.core.designsystem.theme.WaqtTheme
+import com.aimers.waqt.core.domain.model.Prayer
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+// Espresso (used by Compose test sync) still calls InputManager.getInstance(), gone on newer SDKs.
+@Config(sdk = [33])
+@RunWith(RobolectricTestRunner::class)
+class HomeScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val toggled = mutableListOf<Pair<Prayer, Boolean>>()
+    private val edited = mutableListOf<Prayer>()
+    private var allowTaps = 0
+    private var monthlyTaps = 0
+
+    private fun show(
+        state: HomeUiState,
+        notificationsOn: Boolean = true,
+    ) {
+        compose.setContent {
+            WaqtTheme(darkTheme = false) {
+                HomeScreen(
+                    state = state,
+                    notificationsOn = notificationsOn,
+                    onAllowNotifications = { allowTaps++ },
+                    onOpenLocation = {},
+                    onToggleLanguage = {},
+                    onOpenNotifications = {},
+                    onBellToggle = { prayer, on -> toggled += prayer to on },
+                    onEditReminder = { edited += it },
+                    onOpenMonthlyTable = { monthlyTaps++ },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun noLocation_showsTheChooseLocationMessage() {
+        show(HomeUiState.NoLocation)
+        compose.onNodeWithText("Choose a location in Settings to see prayer times.").assertIsDisplayed()
+    }
+
+    @Test
+    fun ready_listsAllSixTimes() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithText("Today's prayers").assertExists()
+        listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+    }
+
+    @Test
+    fun FR_ADH_16_banner_isShownOnlyWhenNotificationsAreOff_andTapAsks() {
+        show(HomeUiState.Ready(todayState()), notificationsOn = false)
+        compose.onNodeWithText("Adhan is off — tap to allow").performClick()
+        assertEquals(1, allowTaps)
+    }
+
+    @Test
+    fun FR_ADH_16_banner_isHiddenWhenNotificationsAreOn() {
+        show(HomeUiState.Ready(todayState()), notificationsOn = true)
+        compose.onNodeWithText("Adhan is off — tap to allow").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_HOME_03_bell_turnsAnEnabledPrayerOff() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithContentDescription("Turn off adhan for Asr").performScrollTo().performClick()
+        assertEquals(listOf(Prayer.ASR to false), toggled)
+    }
+
+    @Test
+    fun FR_HOME_03_bell_turnsSunriseOnBecauseItStartsOff() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithContentDescription("Turn on adhan for Sunrise").performScrollTo().performClick()
+        assertEquals(listOf(Prayer.SUNRISE to true), toggled)
+    }
+
+    @Test
+    fun UC_02_longPressOnARow_opensThatReminder() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithText("Asr").performScrollTo().performTouchInput { longClick() }
+        assertEquals(listOf(Prayer.ASR), edited)
+    }
+
+    @Test
+    fun FR_HOME_05_dhuhrReadsJumuahOnFridays() {
+        show(HomeUiState.Ready(todayState(instant = "2026-12-04T10:00:00+06:00")))
+        compose.onNodeWithText("Jumu'ah").assertExists()
+        compose.onAllNodesWithText("Dhuhr").assertCountEquals(0)
+    }
+
+    @Test
+    fun FR_HOME_05_dhuhrReadsDhuhrOtherDays() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithText("Dhuhr").assertExists()
+        compose.onAllNodesWithText("Jumu'ah").assertCountEquals(0)
+    }
+
+    @Test
+    fun FR_HOME_06_monthlyTableLink_opensTheTable() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNode(hasText("Monthly table")).performClick()
+        assertEquals(1, monthlyTaps)
+    }
+}
