@@ -65,14 +65,48 @@ fun ReliabilityRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val formatter = rememberWaqtFormatter()
-    val colors = WaqtTheme.colors
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose { }
     }
+    ReliabilityScreen(
+        state = state,
+        onBack = onBack,
+        onDone = onDone,
+        onOpenDiagnostics = onOpenDiagnostics,
+        onFix = { check ->
+            when (check) {
+                ReliabilityCheck.NOTIFICATIONS -> SystemSettingsIntents.openNotificationSettings(context)
+                ReliabilityCheck.EXACT_ALARMS -> SystemSettingsIntents.openExactAlarmSettings(context)
+                ReliabilityCheck.FULL_SCREEN -> SystemSettingsIntents.openFullScreenSettings(context)
+                ReliabilityCheck.BATTERY -> SystemSettingsIntents.openBatterySettings(context)
+                ReliabilityCheck.AUTOSTART -> {
+                    SystemSettingsIntents.openAutostartSettings(context)
+                    viewModel.onAutostartOpened()
+                }
+            }
+        },
+        onTest = {
+            viewModel.scheduleTest()
+            onOpenDiagnostics()
+        },
+    )
+}
+
+@Composable
+fun ReliabilityScreen(
+    state: ReliabilityUiState,
+    onBack: () -> Unit,
+    onDone: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
+    onFix: (ReliabilityCheck) -> Unit,
+    onTest: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val formatter = rememberWaqtFormatter()
+    val colors = WaqtTheme.colors
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.navigationBars),
@@ -170,28 +204,7 @@ fun ReliabilityRoute(
                         }
                         if (!item.passed) {
                             TextButton(
-                                onClick = {
-                                    when (item.check) {
-                                        ReliabilityCheck.NOTIFICATIONS ->
-                                            SystemSettingsIntents
-                                                .openNotificationSettings(
-                                                    context,
-                                                )
-                                        ReliabilityCheck.EXACT_ALARMS ->
-                                            SystemSettingsIntents.openExactAlarmSettings(
-                                                context,
-                                            )
-                                        ReliabilityCheck.FULL_SCREEN ->
-                                            SystemSettingsIntents.openFullScreenSettings(
-                                                context,
-                                            )
-                                        ReliabilityCheck.BATTERY -> SystemSettingsIntents.openBatterySettings(context)
-                                        ReliabilityCheck.AUTOSTART -> {
-                                            SystemSettingsIntents.openAutostartSettings(context)
-                                            viewModel.onAutostartOpened()
-                                        }
-                                    }
-                                },
+                                onClick = { onFix(item.check) },
                                 modifier =
                                     Modifier
                                         .heightIn(
@@ -223,10 +236,7 @@ fun ReliabilityRoute(
         ) {
             PrimaryButton(
                 stringResource(R.string.reliability_test),
-                onClick = {
-                    viewModel.scheduleTest()
-                    onOpenDiagnostics()
-                },
+                onClick = onTest,
                 icon = PlayOutline,
             )
             TextButton(onClick = onDone, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
