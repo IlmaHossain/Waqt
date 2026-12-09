@@ -8,6 +8,8 @@ plugins {
 }
 
 dependencies {
+    // Compile-time only, for @Keep on enums used as navigation arguments (no android.* classes).
+    compileOnly(libs.androidx.annotation)
     implementation(libs.adhan2)
     api(libs.kotlinx.coroutines.core)
     api(libs.javax.inject)

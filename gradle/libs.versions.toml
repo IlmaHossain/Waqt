@@ -23,6 +23,7 @@ javaxInject = "1"
 
 # AndroidX
 coreKtx = "1.19.1"
+annotation = "1.9.1"
 lifecycle = "2.11.1"
 activityCompose = "1.13.0"
 # 2026.11+ (Compose 1.13) needs compileSdk 37.1; bump after installing that SDK platform.
@@ -58,6 +59,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-serialization-protobuf = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-protobuf", version.ref = "kotlinxSerialization" }
 
 # AndroidX
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
