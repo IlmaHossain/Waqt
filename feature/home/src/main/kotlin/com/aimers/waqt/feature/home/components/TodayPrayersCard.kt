@@ -137,9 +137,13 @@ private fun PrayerRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .background(if (isCurrent) colors.primaryContainer else Color.Transparent, RoundedCornerShape(16.dp))
-            // Long-press opens the reminder editor (UC-02); TalkBack gets the same as an action.
-            .combinedClickable(onClick = {}, onLongClick = { onEditReminder(prayer) }, onLongClickLabel = editLabel)
-            .semantics {
+            // Tap or long-press opens the reminder editor (UC-02); TalkBack gets the same as an action.
+            .combinedClickable(
+                onClick = { onEditReminder(prayer) },
+                onClickLabel = editLabel,
+                onLongClick = { onEditReminder(prayer) },
+                onLongClickLabel = editLabel,
+            ).semantics {
                 customActions =
                     listOf(
                         CustomAccessibilityAction(editLabel) {

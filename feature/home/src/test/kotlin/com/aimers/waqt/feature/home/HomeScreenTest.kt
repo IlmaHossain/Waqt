@@ -106,6 +106,13 @@ class HomeScreenTest {
     }
 
     @Test
+    fun UC_02_tapOnARow_opensThatReminder() {
+        show(HomeUiState.Ready(todayState()))
+        compose.onNodeWithText("Asr").performScrollTo().performClick()
+        assertEquals(listOf(Prayer.ASR), edited)
+    }
+
+    @Test
     fun FR_HOME_05_dhuhrReadsJumuahOnFridays() {
         show(HomeUiState.Ready(todayState(instant = "2026-12-04T10:00:00+06:00")))
         compose.onNodeWithText("Jumu'ah").assertExists()
