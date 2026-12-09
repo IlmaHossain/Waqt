@@ -1,14 +1,18 @@
 // Compose UI tests for the stateless Qibla screen (Robolectric, JVM): the status pill for
 // waiting, turning, aligned and calibration (FR-QIB-03, FR-QIB-05), the phone without a compass
 // (FR-QIB-06), no location and standing at the Kaaba, and the distance and accuracy cards
-// (FR-QIB-01, FR-QIB-04).
+// (FR-QIB-01, FR-QIB-04), and the calibration card with its dismissal (FR-QIB-05).
 
 package com.aimers.waqt.feature.qibla
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.CompassAccuracy
@@ -129,6 +133,42 @@ class QiblaScreenTest {
         show(ready(CompassHeading(278f, CompassAccuracy.UNRELIABLE), aligned = true))
         expectText("Calibrate: move the phone in a figure 8")
         compose.onNodeWithText("Facing the Qibla").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_QIB_05_lowAccuracyShowsTheCalibrationCardWithTips() {
+        show(ready(CompassHeading(250f, CompassAccuracy.LOW)))
+        expectText("Calibrate the compass")
+        expectText("Keep it away from metal, magnets and magnetic cases.", substring = true)
+        expectText("Not now")
+    }
+
+    @Test
+    fun FR_QIB_05_goodAccuracyHasNoCalibrationCard() {
+        show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
+        compose.onNodeWithText("Calibrate the compass").assertDoesNotExist()
+        compose.onNodeWithText("Not now").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_QIB_05_notNowHidesTheCardButKeepsTheStatusLine() {
+        show(ready(CompassHeading(250f, CompassAccuracy.UNRELIABLE)))
+        compose.onNodeWithText("Not now").performScrollTo().performClick()
+        compose.onNodeWithText("Calibrate the compass").assertDoesNotExist()
+        expectText("Calibrate: move the phone in a figure 8")
+    }
+
+    @Test
+    fun FR_QIB_05_theCardReturnsIfAccuracyDropsAgainAfterRecovering() {
+        var accuracy by mutableStateOf(CompassAccuracy.LOW)
+        compose.setContent { WaqtTheme(darkTheme = false) { QiblaScreen(ready(CompassHeading(250f, accuracy))) } }
+        compose.onNodeWithText("Not now").performScrollTo().performClick()
+        compose.onNodeWithText("Calibrate the compass").assertDoesNotExist()
+        accuracy = CompassAccuracy.HIGH
+        compose.waitForIdle()
+        accuracy = CompassAccuracy.LOW
+        compose.waitForIdle()
+        expectText("Calibrate the compass")
     }
 
     private fun expectAccuracy(

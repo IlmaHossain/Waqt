@@ -7,7 +7,11 @@
     <string name="qibla_at_kaaba">আপনি কাবার কাছেই আছেন।</string>
     <string name="qibla_no_compass">এই ফোনে কম্পাস নেই। কিবলা প্রকৃত উত্তর থেকে %1$s°: %2$s।</string>
     <string name="qibla_waiting">ফোনটি সমতলে ধরুন</string>
-    <string name="qibla_calibrate">ক্যালিব্রেট করুন: ফোনটি ৮-এর মতো ঘোরান</string>
+    <!-- The figure-8 motion is named after the Latin "8" shape; the Bangla digit ৮ looks different, so keep "8". -->
+    <string name="qibla_calibrate">ক্যালিব্রেট করুন: ফোনটি ইংরেজি 8-এর মতো ঘোরান</string>
+    <string name="qibla_calibrate_title">কম্পাস ক্যালিব্রেট করুন</string>
+    <string name="qibla_calibrate_body">ফোনটি কয়েকবার ইংরেজি 8-এর মতো ঘোরান। ধাতু, চুম্বক ও চুম্বকযুক্ত কভার থেকে দূরে রাখুন।</string>
+    <string name="qibla_calibrate_dismiss">এখন নয়</string>
     <string name="qibla_facing_qibla">কিবলার দিকে আছেন</string>
     <string name="qibla_turn_right">ডানে %1$s° ঘুরুন</string>
     <string name="qibla_turn_left">বাঁয়ে %1$s° ঘুরুন</string>

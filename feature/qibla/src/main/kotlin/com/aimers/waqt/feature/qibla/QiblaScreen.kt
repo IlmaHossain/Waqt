@@ -6,6 +6,12 @@ package com.aimers.waqt.feature.qibla
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -31,10 +37,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -69,8 +79,10 @@ import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 @Composable
 fun QiblaRoute(viewModel: QiblaViewModel = hiltViewModel()) {
@@ -152,6 +164,9 @@ fun QiblaScreen(
             }
             else -> {
                 StatusPill(state, bearing.toFloat(), formatter, Modifier.padding(top = 18.dp))
+                if (state.heading?.accuracy.needsCalibration()) {
+                    CalibrationCard(Modifier.padding(top = 16.dp, start = 20.dp, end = 20.dp))
+                }
                 Dial(
                     state,
                     bearing.toFloat(),
@@ -202,7 +217,7 @@ private fun StatusPill(
     val colors = WaqtTheme.colors
     val heading = state.heading
     val accuracy = heading?.accuracy
-    val needsCalibration = accuracy == CompassAccuracy.LOW || accuracy == CompassAccuracy.UNRELIABLE
+    val needsCalibration = accuracy.needsCalibration()
     val (text, filled) =
         when {
             heading == null -> stringResource(R.string.qibla_waiting) to false
@@ -273,6 +288,70 @@ private fun StatusPill(
                 },
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** Low or unreliable magnetometer accuracy: the heading can be tens of degrees off (FR-QIB-05). */
+private fun CompassAccuracy?.needsCalibration(): Boolean =
+    this == CompassAccuracy.LOW || this == CompassAccuracy.UNRELIABLE
+
+/**
+ * Calibration prompt shown while sensor accuracy is low (FR-QIB-05): an animated figure-8 to copy,
+ * what to avoid, and "Not now". It goes away by itself once accuracy recovers, and reappears if it
+ * drops again, because leaving the composition forgets the dismissal.
+ */
+@Composable
+private fun CalibrationCard(modifier: Modifier = Modifier) {
+    val colors = WaqtTheme.colors
+    var dismissed by rememberSaveable { mutableStateOf(false) }
+    if (dismissed) return
+    val phase by rememberInfiniteTransition(label = "figure8").animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(durationMillis = 3200, easing = LinearEasing), RepeatMode.Restart),
+        label = "figure8Phase",
+    )
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(colors.warningContainer, RoundedCornerShape(20.dp))
+            .padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val trail = colors.onAccentContainer.copy(alpha = 0.35f)
+            val dot = colors.onWarningContainer
+            // Decorative: the text beside it says the same thing.
+            Canvas(Modifier.size(width = 84.dp, height = 52.dp).clearAndSetSemantics { }) {
+                val rx = size.width / 2f - 6.dp.toPx()
+                val ry = size.height / 2f - 6.dp.toPx()
+
+                fun point(t: Float) = Offset(size.width / 2f + rx * sin(t), size.height / 2f + ry * sin(2 * t))
+                val path =
+                    Path().apply {
+                        moveTo(point(0f).x, point(0f).y)
+                        for (i in 1..64) point((2 * PI * i / 64).toFloat()).let { lineTo(it.x, it.y) }
+                        close()
+                    }
+                drawPath(path, trail, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+                drawCircle(dot, radius = 6.dp.toPx(), center = point(phase))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.qibla_calibrate_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.onWarningContainer,
+                )
+                Text(
+                    stringResource(R.string.qibla_calibrate_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onWarningContainer,
+                )
+            }
+        }
+        TextButton(onClick = { dismissed = true }, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.qibla_calibrate_dismiss), color = colors.onWarningContainer)
+        }
     }
 }
 

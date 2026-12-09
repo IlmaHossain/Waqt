@@ -8,6 +8,9 @@
     <string name="qibla_no_compass">This phone has no compass. The Qibla is %1$s° from true north: %2$s.</string>
     <string name="qibla_waiting">Hold the phone flat</string>
     <string name="qibla_calibrate">Calibrate: move the phone in a figure 8</string>
+    <string name="qibla_calibrate_title">Calibrate the compass</string>
+    <string name="qibla_calibrate_body">Move your phone in a figure 8 a few times. Keep it away from metal, magnets and magnetic cases.</string>
+    <string name="qibla_calibrate_dismiss">Not now</string>
     <string name="qibla_facing_qibla">Facing the Qibla</string>
     <string name="qibla_turn_right">Turn right %1$s°</string>
     <string name="qibla_turn_left">Turn left %1$s°</string>
