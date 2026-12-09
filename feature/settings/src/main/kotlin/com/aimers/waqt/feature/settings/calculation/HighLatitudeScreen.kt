@@ -41,8 +41,18 @@ fun HighLatitudeRoute(
     viewModel: CalculationViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HighLatitudeScreen(state = state, onBack = onBack, onSelect = viewModel::selectHighLatitudeRule)
+}
+
+@Composable
+fun HighLatitudeScreen(
+    state: CalculationUiState,
+    onBack: () -> Unit,
+    onSelect: (HighLatitudeRule?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val options: List<HighLatitudeRule?> = listOf(null) + HighLatitudeRule.entries
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         WaqtTopBar(stringResource(R.string.method_high_latitude), onBack, stringResource(R.string.settings_back))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(
@@ -58,7 +68,7 @@ fun HighLatitudeRoute(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 60.dp)
-                            .selectable(selected, role = Role.RadioButton) { viewModel.selectHighLatitudeRule(rule) }
+                            .selectable(selected, role = Role.RadioButton) { onSelect(rule) }
                             .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),

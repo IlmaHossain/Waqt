@@ -40,8 +40,24 @@ fun AdjustmentsRoute(
     viewModel: CalculationViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    AdjustmentsScreen(
+        state = state,
+        onBack = onBack,
+        onChange = viewModel::changeAdjustment,
+        onReset = viewModel::resetAdjustments,
+    )
+}
+
+@Composable
+fun AdjustmentsScreen(
+    state: CalculationUiState,
+    onBack: () -> Unit,
+    onChange: (Prayer, Int) -> Unit,
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         WaqtTopBar(stringResource(R.string.settings_adjustments), onBack, stringResource(R.string.settings_back))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(
@@ -65,8 +81,8 @@ fun AdjustmentsRoute(
                             valueText = stringResource(R.string.adjustments_minutes, formatter.signedNumber(minutes)),
                             canDecrease = minutes > CalculationSettings.ADJUSTMENT_RANGE.first,
                             canIncrease = minutes < CalculationSettings.ADJUSTMENT_RANGE.last,
-                            onDecrease = { viewModel.changeAdjustment(prayer, -1) },
-                            onIncrease = { viewModel.changeAdjustment(prayer, 1) },
+                            onDecrease = { onChange(prayer, -1) },
+                            onIncrease = { onChange(prayer, 1) },
                             decreaseLabel = stringResource(R.string.adjustments_decrease, name),
                             increaseLabel = stringResource(R.string.adjustments_increase, name),
                         )
@@ -75,7 +91,7 @@ fun AdjustmentsRoute(
                 }
             }
             TextButton(
-                onClick = viewModel::resetAdjustments,
+                onClick = onReset,
                 modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
             ) {
                 Text(

@@ -72,10 +72,28 @@ fun MethodPickerRoute(
     viewModel: CalculationViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    MethodPickerScreen(
+        state = state,
+        onBack = onBack,
+        onOpenHighLatitude = onOpenHighLatitude,
+        onSelectMethod = viewModel::selectMethod,
+        onChangeAngle = viewModel::changeCustomAngle,
+    )
+}
+
+@Composable
+fun MethodPickerScreen(
+    state: CalculationUiState,
+    onBack: () -> Unit,
+    onOpenHighLatitude: () -> Unit,
+    onSelectMethod: (CalculationMethod) -> Unit,
+    onChangeAngle: (fajr: Boolean, delta: Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
     val colors = WaqtTheme.colors
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.navigationBars),
@@ -104,7 +122,7 @@ fun MethodPickerRoute(
                                 } else {
                                     RoundedCornerShape(0.dp)
                                 },
-                            ).selectable(selected, role = Role.RadioButton) { viewModel.selectMethod(method) }
+                            ).selectable(selected, role = Role.RadioButton) { onSelectMethod(method) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -150,7 +168,7 @@ fun MethodPickerRoute(
                         }
                     }
                     if (method == CalculationMethod.CUSTOM && selected) {
-                        CustomAngles(state.settings, formatter, viewModel)
+                        CustomAngles(state.settings, formatter, onChangeAngle)
                     }
                     if (index != methodOrder.lastIndex) RowDivider(Modifier.padding(horizontal = 16.dp))
                 }
@@ -174,7 +192,7 @@ fun MethodPickerRoute(
 private fun CustomAngles(
     settings: CalculationSettings,
     formatter: com.aimers.waqt.core.ui.WaqtFormatter,
-    viewModel: CalculationViewModel,
+    onChangeAngle: (fajr: Boolean, delta: Double) -> Unit,
 ) {
     Column(Modifier.padding(start = 54.dp, end = 16.dp, bottom = 12.dp)) {
         listOf(true, false).forEach { fajr ->
@@ -190,8 +208,8 @@ private fun CustomAngles(
                     valueText = formatter.digits("$value°"),
                     canDecrease = value > CalculationSettings.ANGLE_RANGE.start,
                     canIncrease = value < CalculationSettings.ANGLE_RANGE.endInclusive,
-                    onDecrease = { viewModel.changeCustomAngle(fajr, -ANGLE_STEP) },
-                    onIncrease = { viewModel.changeCustomAngle(fajr, ANGLE_STEP) },
+                    onDecrease = { onChangeAngle(fajr, -ANGLE_STEP) },
+                    onIncrease = { onChangeAngle(fajr, ANGLE_STEP) },
                     decreaseLabel = stringResource(R.string.method_angle_decrease),
                     increaseLabel = stringResource(R.string.method_angle_increase),
                 )
