@@ -1,7 +1,8 @@
 // Foreground service (type mediaPlayback) that delivers one adhan: posts the full-screen
 // notification at once, applies the silent/DND policy (FR-ADH-11/17), plays the sound on the
 // alarm stream with Media3 (works with media volume at 0), handles Stop / Snooze / volume-key
-// stop, and records the outcome (FR-REL-05).
+// stop, and records the outcome (FR-REL-05). If Android 17 audio hardening refuses audio focus it
+// vibrates too, so the adhan is never silent (FR-ADH-12).
 
 package com.aimers.waqt.core.alarm
 
@@ -133,7 +134,13 @@ class AdhanPlaybackService : LifecycleService() {
 
     private fun play(alarm: ScheduledAlarm) {
         val resource = SoundRegistry.resourceFor(alarm.sound, alarm.fajrVersion) ?: return notifyOnly(alarm)
-        requestAudioFocus()
+        if (!requestAudioFocus()) {
+            // Android 17 background audio hardening answers AUDIOFOCUS_REQUEST_FAILED (and then silences
+            // playback) when the app lacks the exact-alarm exemption or a visible/while-in-use context.
+            // Still try to play, but never leave the user with silence: vibrate as well (FR-ADH-12).
+            Log.w(TAG, "Audio focus refused; adhan may be silenced by the system, vibrating as a fallback")
+            vibrate()
+        }
         val exo =
             ExoPlayer.Builder(this).build().apply {
                 // Media3 only manages focus for media/game usage; for the alarm stream focus is
@@ -233,7 +240,8 @@ class AdhanPlaybackService : LifecycleService() {
 
     private var focusRequest: AudioFocusRequest? = null
 
-    private fun requestAudioFocus() {
+    /** @return `true` when focus was granted; `false` if the system refused it. */
+    private fun requestAudioFocus(): Boolean {
         val request =
             AudioFocusRequest
                 .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
@@ -244,8 +252,9 @@ class AdhanPlaybackService : LifecycleService() {
                         .setContentType(PlatformAudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build(),
                 ).build()
-        getSystemService(AudioManager::class.java).requestAudioFocus(request)
+        val result = getSystemService(AudioManager::class.java).requestAudioFocus(request)
         focusRequest = request
+        return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
     private fun abandonAudioFocus() {
