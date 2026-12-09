@@ -55,7 +55,6 @@ adhan = phrase([(D, .9), (F, .5), (G, .5), (A, 1.4), (0, .3), (A, .5), (Bb, .5),
                 (G, .5), (A, .5), (C, .7), (A, .6), (G, .6), (F, 1.4), (0, .3), (E, .5), (F, .5), (D, 1.8)])
 fajr = phrase([(A, .9), (G, .5), (F, .5), (E, 1.3), (0, .3), (F, .5), (G, .5), (A, .6), (Bb, 1.2), (0, .4),
                (A, .5), (G, .5), (F, .6), (E, .6), (D, 2.0)])
-takbir = phrase([(D, .5), (F, .4), (G, .4), (A, 1.0), (0, .2), (G, .4), (F, .4), (D, 1.2)])
 
 chime = []
 for freq, start in [(D2, 0.0), (A, 0.35), (D, 0.7)]:
@@ -64,5 +63,4 @@ for freq, start in [(D2, 0.0), (A, 0.35), (D, 0.7)]:
 
 write("adhan_placeholder", adhan)
 write("adhan_fajr_placeholder", fajr)
-write("takbir_placeholder", takbir)
 write("soft_chime", chime)

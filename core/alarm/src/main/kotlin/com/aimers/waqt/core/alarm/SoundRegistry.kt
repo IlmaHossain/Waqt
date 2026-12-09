@@ -22,7 +22,7 @@ object SoundRegistry {
             AdhanSound.ABDUL_BASIT,
             AdhanSound.BANGLADESHI_MUEZZIN,
             -> if (fajrVersion) R.raw.adhan_fajr else R.raw.adhan_regular
-            AdhanSound.SHORT_TAKBIR -> R.raw.takbir_placeholder
+            AdhanSound.SHORT_TAKBIR -> R.raw.takbir
             AdhanSound.SOFT_CHIME -> R.raw.soft_chime
             AdhanSound.VIBRATE_ONLY, AdhanSound.SILENT -> null
         }
