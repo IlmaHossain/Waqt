@@ -56,6 +56,7 @@ import com.aimers.waqt.core.designsystem.component.WaqtTopBar
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.AdhanOutcome
 import com.aimers.waqt.core.domain.model.AlarmKind
+import com.aimers.waqt.core.domain.model.ReliabilityCheck
 import com.aimers.waqt.core.domain.model.ScheduledAlarm
 import com.aimers.waqt.core.ui.SystemSettingsIntents
 import com.aimers.waqt.core.ui.WaqtFormatter
@@ -73,14 +74,45 @@ fun DiagnosticsRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val formatter = rememberWaqtFormatter()
-    val colors = WaqtTheme.colors
     val zone = ZoneId.systemDefault()
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose { }
     }
+    DiagnosticsScreen(
+        state = state,
+        onBack = onBack,
+        onTest = viewModel::scheduleTest,
+        onCancelTest = viewModel::cancelTest,
+        onFix = { check ->
+            when (check) {
+                ReliabilityCheck.NOTIFICATIONS -> SystemSettingsIntents.openNotificationSettings(context)
+                ReliabilityCheck.EXACT_ALARMS -> SystemSettingsIntents.openExactAlarmSettings(context)
+                ReliabilityCheck.FULL_SCREEN -> SystemSettingsIntents.openFullScreenSettings(context)
+                ReliabilityCheck.BATTERY -> SystemSettingsIntents.openBatterySettings(context)
+                ReliabilityCheck.AUTOSTART -> SystemSettingsIntents.openAutostartSettings(context)
+            }
+        },
+        onShare = { shareReport(context, state, formatter, zone) },
+        zone = zone,
+    )
+}
+
+@Composable
+fun DiagnosticsScreen(
+    state: ReliabilityUiState,
+    onBack: () -> Unit,
+    onTest: () -> Unit,
+    onCancelTest: () -> Unit,
+    onFix: (ReliabilityCheck) -> Unit,
+    onShare: () -> Unit,
+    modifier: Modifier = Modifier,
+    zone: ZoneId = ZoneId.systemDefault(),
+) {
+    val formatter = rememberWaqtFormatter()
+    val colors = WaqtTheme.colors
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(
                 MaterialTheme.colorScheme.background,
@@ -91,21 +123,21 @@ fun DiagnosticsRoute(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TestCard(state, formatter, onTest = viewModel::scheduleTest, onCancel = viewModel::cancelTest)
+            TestCard(state, formatter, onTest = onTest, onCancel = onCancelTest)
 
             SectionLabel(stringResource(R.string.diagnostics_status), Modifier.padding(top = 12.dp))
             val status = state.status
             WaqtCard {
                 StatusRow(stringResource(R.string.check_notifications), status?.notificationsAllowed, onFix = {
-                    SystemSettingsIntents.openNotificationSettings(context)
+                    onFix(ReliabilityCheck.NOTIFICATIONS)
                 })
                 RowDivider()
                 StatusRow(stringResource(R.string.diagnostics_exact), status?.exactAlarmsAllowed, onFix = {
-                    SystemSettingsIntents.openExactAlarmSettings(context)
+                    onFix(ReliabilityCheck.EXACT_ALARMS)
                 })
                 RowDivider()
                 StatusRow(stringResource(R.string.diagnostics_full_screen), status?.fullScreenAllowed, onFix = {
-                    SystemSettingsIntents.openFullScreenSettings(context)
+                    onFix(ReliabilityCheck.FULL_SCREEN)
                 })
                 RowDivider()
                 StatusRow(
@@ -115,9 +147,7 @@ fun DiagnosticsRoute(
                     status?.batteryUnrestricted,
                     okText = R.string.diagnostics_unrestricted,
                     badText = R.string.diagnostics_restricted,
-                    onFix = {
-                        SystemSettingsIntents.openBatterySettings(context)
-                    },
+                    onFix = { onFix(ReliabilityCheck.BATTERY) },
                 )
                 RowDivider()
                 ValueRow(
@@ -180,7 +210,7 @@ fun DiagnosticsRoute(
                 }
             }
             OutlinedButton(
-                onClick = { shareReport(context, state, formatter, zone) },
+                onClick = onShare,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(1.dp, colors.outline),
