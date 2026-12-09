@@ -37,57 +37,59 @@ data class CitySearchUiState(
 
 @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class CitySearchViewModel @Inject constructor(
-    private val searchCities: SearchCitiesUseCase,
-    private val setLocation: SetLocationUseCase,
-    private val detectCurrentLocation: DetectCurrentLocationUseCase,
-) : ViewModel() {
+class CitySearchViewModel
+    @Inject
+    constructor(
+        private val searchCities: SearchCitiesUseCase,
+        private val setLocation: SetLocationUseCase,
+        private val detectCurrentLocation: DetectCurrentLocationUseCase,
+    ) : ViewModel() {
+        private val query = MutableStateFlow("")
+        private val detectStatus = MutableStateFlow(DetectStatus.IDLE)
+        private val done = Channel<Unit>(Channel.BUFFERED)
 
-    private val query = MutableStateFlow("")
-    private val detectStatus = MutableStateFlow(DetectStatus.IDLE)
-    private val done = Channel<Unit>(Channel.BUFFERED)
+        /** Emits once a location has been saved; the screen then leaves. */
+        val locationChosen: Flow<Unit> = done.receiveAsFlow()
 
-    /** Emits once a location has been saved; the screen then leaves. */
-    val locationChosen: Flow<Unit> = done.receiveAsFlow()
+        private val results: Flow<List<City>> = query.debounce(DEBOUNCE_MS).mapLatest { searchCities(it) }
 
-    private val results: Flow<List<City>> = query.debounce(DEBOUNCE_MS).mapLatest { searchCities(it) }
+        val uiState: StateFlow<CitySearchUiState> =
+            combine(query.asStateFlow(), results, detectStatus) { q, r, d ->
+                CitySearchUiState(q, if (q.isBlank()) emptyList() else r, d)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CitySearchUiState())
 
-    val uiState: StateFlow<CitySearchUiState> = combine(query.asStateFlow(), results, detectStatus) { q, r, d ->
-        CitySearchUiState(q, if (q.isBlank()) emptyList() else r, d)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CitySearchUiState())
-
-    fun onQueryChange(value: String) {
-        query.value = value
-    }
-
-    fun onCityChosen(city: City) {
-        viewModelScope.launch {
-            setLocation(city.toGeoLocation(), LocationMode.MANUAL)
-            done.send(Unit)
+        fun onQueryChange(value: String) {
+            query.value = value
         }
-    }
 
-    fun onLocationPermissionResult(granted: Boolean) {
-        if (granted) detect() else detectStatus.value = DetectStatus.NO_PERMISSION
-    }
-
-    private fun detect() {
-        detectStatus.value = DetectStatus.DETECTING
-        viewModelScope.launch {
-            when (val result = detectCurrentLocation()) {
-                is DetectLocationResult.Found -> {
-                    setLocation(result.location, LocationMode.GPS)
-                    detectStatus.value = DetectStatus.IDLE
-                    done.send(Unit)
-                }
-                DetectLocationResult.NoPermission -> detectStatus.value = DetectStatus.NO_PERMISSION
-                DetectLocationResult.Unavailable -> detectStatus.value = DetectStatus.UNAVAILABLE
+        fun onCityChosen(city: City) {
+            viewModelScope.launch {
+                setLocation(city.toGeoLocation(), LocationMode.MANUAL)
+                done.send(Unit)
             }
         }
-    }
 
-    private companion object {
-        const val DEBOUNCE_MS = 150L
-        const val STOP_TIMEOUT_MS = 5_000L
+        fun onLocationPermissionResult(granted: Boolean) {
+            if (granted) detect() else detectStatus.value = DetectStatus.NO_PERMISSION
+        }
+
+        private fun detect() {
+            detectStatus.value = DetectStatus.DETECTING
+            viewModelScope.launch {
+                when (val result = detectCurrentLocation()) {
+                    is DetectLocationResult.Found -> {
+                        setLocation(result.location, LocationMode.GPS)
+                        detectStatus.value = DetectStatus.IDLE
+                        done.send(Unit)
+                    }
+                    DetectLocationResult.NoPermission -> detectStatus.value = DetectStatus.NO_PERMISSION
+                    DetectLocationResult.Unavailable -> detectStatus.value = DetectStatus.UNAVAILABLE
+                }
+            }
+        }
+
+        private companion object {
+            const val DEBOUNCE_MS = 150L
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-}

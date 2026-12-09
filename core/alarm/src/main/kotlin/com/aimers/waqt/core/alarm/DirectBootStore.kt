@@ -12,8 +12,9 @@ import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ScheduledAlarm
 import java.time.Instant
 
-class DirectBootStore internal constructor(context: Context) {
-
+class DirectBootStore internal constructor(
+    context: Context,
+) {
     private val prefs = context.createDeviceProtectedStorageContext().getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun save(alarms: List<ScheduledAlarm>) {
@@ -21,11 +22,23 @@ class DirectBootStore internal constructor(context: Context) {
     }
 
     fun load(): List<ScheduledAlarm> =
-        prefs.getStringSet(KEY, emptySet()).orEmpty().mapNotNull(::decode).sortedBy { it.triggerAt }
+        prefs
+            .getStringSet(KEY, emptySet())
+            .orEmpty()
+            .mapNotNull(::decode)
+            .sortedBy { it.triggerAt }
 
-    private fun encode(a: ScheduledAlarm) = listOf(
-        a.id, a.kind.name, a.prayer?.name.orEmpty(), a.triggerAt.toEpochMilli(), a.sound.name, a.fajrVersion, a.playOnSilent?.toString().orEmpty(), a.clamped,
-    ).joinToString(SEP)
+    private fun encode(a: ScheduledAlarm) =
+        listOf(
+            a.id,
+            a.kind.name,
+            a.prayer?.name.orEmpty(),
+            a.triggerAt.toEpochMilli(),
+            a.sound.name,
+            a.fajrVersion,
+            a.playOnSilent?.toString().orEmpty(),
+            a.clamped,
+        ).joinToString(SEP)
 
     private fun decode(s: String): ScheduledAlarm? {
         val f = s.split(SEP)

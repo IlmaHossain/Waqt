@@ -15,68 +15,74 @@ import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 
-class ComputeUpcomingAlarmsUseCase @Inject constructor(
-    private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
-    private val resolveReminderTime: ResolveReminderTimeUseCase,
-) {
-    /**
-     * @param exclude ids that must not be booked again, e.g. the alarm that is firing right now.
-     * @return up to [count] alarms strictly after [now], soonest first.
-     */
-    operator fun invoke(
-        now: Instant,
-        location: GeoLocation,
-        settings: CalculationSettings,
-        rules: List<ReminderRule>,
-        count: Int = DEFAULT_COUNT,
-        exclude: Set<String> = emptySet(),
-    ): List<ScheduledAlarm> {
-        val enabled = rules.filter { it.enabled }
-        if (enabled.isEmpty()) return emptyList()
-        val today = now.atZone(location.zoneId).toLocalDate()
+class ComputeUpcomingAlarmsUseCase
+    @Inject
+    constructor(
+        private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
+        private val resolveReminderTime: ResolveReminderTimeUseCase,
+    ) {
+        /**
+         * @param exclude ids that must not be booked again, e.g. the alarm that is firing right now.
+         * @return up to [count] alarms strictly after [now], soonest first.
+         */
+        operator fun invoke(
+            now: Instant,
+            location: GeoLocation,
+            settings: CalculationSettings,
+            rules: List<ReminderRule>,
+            count: Int = DEFAULT_COUNT,
+            exclude: Set<String> = emptySet(),
+        ): List<ScheduledAlarm> {
+            val enabled = rules.filter { it.enabled }
+            if (enabled.isEmpty()) return emptyList()
+            val today = now.atZone(location.zoneId).toLocalDate()
 
-        val candidates = (-1L..2L).flatMap { offset ->
-            val times = try {
-                getPrayerTimesForDate(today.plusDays(offset), location, settings)
-            } catch (e: PrayerTimesUnavailableException) {
-                return@flatMap emptyList()
-            }
-            enabled.flatMap { rule ->
-                val window = times[rule.prayer]
-                val resolved = resolveReminderTime(window, rule, location.zoneId)
-                val adhan = ScheduledAlarm(
-                    id = ScheduledAlarm.idFor(AlarmKind.ADHAN, rule.prayer, window.start),
-                    kind = AlarmKind.ADHAN,
-                    prayer = rule.prayer,
-                    triggerAt = resolved.triggerAt,
-                    sound = rule.sound,
-                    fajrVersion = rule.prayer == Prayer.FAJR,
-                    playOnSilent = rule.playOnSilent,
-                    clamped = resolved.wasClamped,
-                )
-                val heads = rule.preReminderMinutes?.let { minutes ->
-                    ScheduledAlarm(
-                        id = ScheduledAlarm.idFor(AlarmKind.PRE_REMINDER, rule.prayer, window.start),
-                        kind = AlarmKind.PRE_REMINDER,
-                        prayer = rule.prayer,
-                        triggerAt = window.start.minus(Duration.ofMinutes(minutes.toLong())),
-                        sound = rule.sound,
-                        fajrVersion = false,
-                        playOnSilent = rule.playOnSilent,
-                    )
+            val candidates =
+                (-1L..2L).flatMap { offset ->
+                    val times =
+                        try {
+                            getPrayerTimesForDate(today.plusDays(offset), location, settings)
+                        } catch (e: PrayerTimesUnavailableException) {
+                            return@flatMap emptyList()
+                        }
+                    enabled.flatMap { rule ->
+                        val window = times[rule.prayer]
+                        val resolved = resolveReminderTime(window, rule, location.zoneId)
+                        val adhan =
+                            ScheduledAlarm(
+                                id = ScheduledAlarm.idFor(AlarmKind.ADHAN, rule.prayer, window.start),
+                                kind = AlarmKind.ADHAN,
+                                prayer = rule.prayer,
+                                triggerAt = resolved.triggerAt,
+                                sound = rule.sound,
+                                fajrVersion = rule.prayer == Prayer.FAJR,
+                                playOnSilent = rule.playOnSilent,
+                                clamped = resolved.wasClamped,
+                            )
+                        val heads =
+                            rule.preReminderMinutes?.let { minutes ->
+                                ScheduledAlarm(
+                                    id = ScheduledAlarm.idFor(AlarmKind.PRE_REMINDER, rule.prayer, window.start),
+                                    kind = AlarmKind.PRE_REMINDER,
+                                    prayer = rule.prayer,
+                                    triggerAt = window.start.minus(Duration.ofMinutes(minutes.toLong())),
+                                    sound = rule.sound,
+                                    fajrVersion = false,
+                                    playOnSilent = rule.playOnSilent,
+                                )
+                            }
+                        listOfNotNull(adhan, heads)
+                    }
                 }
-                listOfNotNull(adhan, heads)
-            }
+            return candidates
+                .filter { it.triggerAt.isAfter(now) && it.id !in exclude }
+                .distinctBy { it.id }
+                .sortedBy { it.triggerAt }
+                .take(count)
         }
-        return candidates
-            .filter { it.triggerAt.isAfter(now) && it.id !in exclude }
-            .distinctBy { it.id }
-            .sortedBy { it.triggerAt }
-            .take(count)
-    }
 
-    companion object {
-        /** Keep only the next 1–2 alarms booked (CLAUDE.md "Scheduling"). */
-        const val DEFAULT_COUNT = 2
+        companion object {
+            /** Keep only the next 1–2 alarms booked (CLAUDE.md "Scheduling"). */
+            const val DEFAULT_COUNT = 2
+        }
     }
-}

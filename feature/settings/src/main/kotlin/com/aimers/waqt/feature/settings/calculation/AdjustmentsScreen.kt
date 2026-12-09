@@ -35,7 +35,10 @@ import com.aimers.waqt.feature.settings.R
 import com.aimers.waqt.feature.settings.components.Stepper
 
 @Composable
-fun AdjustmentsRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hiltViewModel()) {
+fun AdjustmentsRoute(
+    onBack: () -> Unit,
+    viewModel: CalculationViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val formatter = rememberWaqtFormatter()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -52,7 +55,12 @@ fun AdjustmentsRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hiltV
                     val minutes = state.settings.adjustmentFor(prayer)
                     val name = prayer.label()
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
                         Stepper(
                             valueText = stringResource(R.string.adjustments_minutes, formatter.signedNumber(minutes)),
                             canDecrease = minutes > CalculationSettings.ADJUSTMENT_RANGE.first,
@@ -66,8 +74,15 @@ fun AdjustmentsRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hiltV
                     if (index != Prayer.entries.lastIndex) RowDivider()
                 }
             }
-            TextButton(onClick = viewModel::resetAdjustments, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.adjustments_reset), style = MaterialTheme.typography.titleSmall, color = WaqtTheme.colors.primaryText)
+            TextButton(
+                onClick = viewModel::resetAdjustments,
+                modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(R.string.adjustments_reset),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = WaqtTheme.colors.primaryText,
+                )
             }
         }
     }

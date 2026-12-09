@@ -23,36 +23,41 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
-    observeToday: ObserveTodayUseCase,
-    private val setPrayerAlertEnabled: SetPrayerAlertEnabledUseCase,
-    private val appLanguage: AppLanguageUseCase,
-    private val getDeviceStatus: GetDeviceStatusUseCase,
-) : ViewModel() {
+class HomeViewModel
+    @Inject
+    constructor(
+        observeToday: ObserveTodayUseCase,
+        private val setPrayerAlertEnabled: SetPrayerAlertEnabledUseCase,
+        private val appLanguage: AppLanguageUseCase,
+        private val getDeviceStatus: GetDeviceStatusUseCase,
+    ) : ViewModel() {
+        private val notificationsAllowed = MutableStateFlow(true)
 
-    private val notificationsAllowed = MutableStateFlow(true)
+        /** False → Home shows the "Adhan is off" banner (FR-ADH-16). Re-checked on every resume. */
+        val notificationsOn: StateFlow<Boolean> = notificationsAllowed.asStateFlow()
 
-    /** False → Home shows the "Adhan is off" banner (FR-ADH-16). Re-checked on every resume. */
-    val notificationsOn: StateFlow<Boolean> = notificationsAllowed.asStateFlow()
+        fun refreshPermissions() {
+            notificationsAllowed.value = getDeviceStatus().notificationsAllowed
+        }
 
-    fun refreshPermissions() {
-        notificationsAllowed.value = getDeviceStatus().notificationsAllowed
+        val uiState: StateFlow<HomeUiState> =
+            observeToday()
+                .map { today -> if (today == null) HomeUiState.NoLocation else HomeUiState.Ready(today) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState.Loading)
+
+        fun onBellToggle(
+            prayer: Prayer,
+            enabled: Boolean,
+        ) {
+            viewModelScope.launch { setPrayerAlertEnabled(prayer, enabled) }
+        }
+
+        fun onToggleLanguage() {
+            val next = if (appLanguage.current() == AppLanguage.BANGLA) AppLanguage.ENGLISH else AppLanguage.BANGLA
+            appLanguage.set(next)
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-
-    val uiState: StateFlow<HomeUiState> = observeToday()
-        .map { today -> if (today == null) HomeUiState.NoLocation else HomeUiState.Ready(today) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState.Loading)
-
-    fun onBellToggle(prayer: Prayer, enabled: Boolean) {
-        viewModelScope.launch { setPrayerAlertEnabled(prayer, enabled) }
-    }
-
-    fun onToggleLanguage() {
-        val next = if (appLanguage.current() == AppLanguage.BANGLA) AppLanguage.ENGLISH else AppLanguage.BANGLA
-        appLanguage.set(next)
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
-}

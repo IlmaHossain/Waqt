@@ -78,7 +78,14 @@ fun QiblaRoute(viewModel: QiblaViewModel = hiltViewModel()) {
     val view = LocalView.current
     LaunchedEffect(viewModel) {
         viewModel.alignedEvents.collect {
-            val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+            val effect =
+                if (Build.VERSION.SDK_INT >=
+                    Build.VERSION_CODES.R
+                ) {
+                    HapticFeedbackConstants.CONFIRM
+                } else {
+                    HapticFeedbackConstants.VIRTUAL_KEY
+                }
             view.performHapticFeedback(effect)
         }
     }
@@ -86,7 +93,10 @@ fun QiblaRoute(viewModel: QiblaViewModel = hiltViewModel()) {
 }
 
 @Composable
-fun QiblaScreen(state: QiblaUiState, modifier: Modifier = Modifier) {
+fun QiblaScreen(
+    state: QiblaUiState,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
     val colors = WaqtTheme.colors
     val bearing = state.direction?.bearingDegrees
@@ -99,10 +109,31 @@ fun QiblaScreen(state: QiblaUiState, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 24.dp)) {
-            Text(stringResource(R.string.qibla_title), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+            Text(
+                stringResource(
+                    R.string.qibla_title,
+                ),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier =
+                    Modifier
+                        .semantics {
+                            heading()
+                        },
+            )
             state.location?.let { location ->
-                val place = listOfNotNull(location.name?.forLanguage(formatter.language), location.countryCode?.let(formatter::countryName)).joinToString(", ")
-                if (place.isNotEmpty()) Text(stringResource(R.string.qibla_from, place), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val place =
+                    listOfNotNull(
+                        location.name?.forLanguage(formatter.language),
+                        location.countryCode?.let(formatter::countryName),
+                    ).joinToString(", ")
+                if (place.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.qibla_from, place),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             // TODO(phase-5?): map view for phones without a compass (FR-QIB-06, Could) needs map tiles.
         }
@@ -110,22 +141,44 @@ fun QiblaScreen(state: QiblaUiState, modifier: Modifier = Modifier) {
             bearing == null && state.direction != null -> Message(stringResource(R.string.qibla_at_kaaba))
             bearing == null -> Message(stringResource(R.string.qibla_no_location))
             !state.compassAvailable -> {
-                Message(stringResource(R.string.qibla_no_compass, formatter.number(bearing.roundToInt()), directionWords(bearing)))
+                Message(
+                    stringResource(
+                        R.string.qibla_no_compass,
+                        formatter.number(bearing.roundToInt()),
+                        directionWords(bearing),
+                    ),
+                )
                 InfoCards(state, formatter)
             }
             else -> {
                 StatusPill(state, bearing.toFloat(), formatter, Modifier.padding(top = 18.dp))
-                Dial(state, bearing.toFloat(), Modifier.padding(top = 24.dp, start = 40.dp, end = 40.dp).widthIn(max = 340.dp).fillMaxWidth())
+                Dial(
+                    state,
+                    bearing.toFloat(),
+                    Modifier.padding(top = 24.dp, start = 40.dp, end = 40.dp).widthIn(max = 340.dp).fillMaxWidth(),
+                )
                 Text(
                     formatter.digits("${bearing.roundToInt()}°"),
-                    style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum", letterSpacing = (-1).sp),
+                    style =
+                        MaterialTheme.typography.displaySmall.copy(
+                            fontFeatureSettings = "tnum",
+                            letterSpacing = (-1).sp,
+                        ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     // Full width: a wrap-content box measured too narrow and dropped the ° at 200%.
                     modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
                 )
                 val words = stringResource(R.string.qibla_is, directionWords(bearing))
-                val facing = state.heading?.let { stringResource(R.string.qibla_facing, formatter.number(it.trueDegrees.roundToInt() % 360)) }
+                val facing =
+                    state.heading?.let {
+                        stringResource(
+                            R.string.qibla_facing,
+                            formatter.number(
+                                it.trueDegrees.roundToInt() % 360,
+                            ),
+                        )
+                    }
                 Text(
                     listOfNotNull(words, facing).joinToString(" · "),
                     style = MaterialTheme.typography.bodyLarge,
@@ -140,20 +193,36 @@ fun QiblaScreen(state: QiblaUiState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StatusPill(state: QiblaUiState, bearing: Float, formatter: WaqtFormatter, modifier: Modifier = Modifier) {
+private fun StatusPill(
+    state: QiblaUiState,
+    bearing: Float,
+    formatter: WaqtFormatter,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
     val heading = state.heading
     val accuracy = heading?.accuracy
     val needsCalibration = accuracy == CompassAccuracy.LOW || accuracy == CompassAccuracy.UNRELIABLE
-    val (text, filled) = when {
-        heading == null -> stringResource(R.string.qibla_waiting) to false
-        needsCalibration -> stringResource(R.string.qibla_calibrate) to false
-        state.aligned -> stringResource(R.string.qibla_facing_qibla) to true
-        else -> {
-            val turn = QiblaMath.delta(heading.trueDegrees, bearing)
-            stringResource(if (turn > 0) R.string.qibla_turn_right else R.string.qibla_turn_left, formatter.number(abs(turn).roundToInt())) to false
+    val (text, filled) =
+        when {
+            heading == null -> stringResource(R.string.qibla_waiting) to false
+            needsCalibration -> stringResource(R.string.qibla_calibrate) to false
+            state.aligned -> stringResource(R.string.qibla_facing_qibla) to true
+            else -> {
+                val turn = QiblaMath.delta(heading.trueDegrees, bearing)
+                stringResource(
+                    if (turn >
+                        0
+                    ) {
+                        R.string.qibla_turn_right
+                    } else {
+                        R.string.qibla_turn_left
+                    },
+                    formatter.number(abs(turn).roundToInt()),
+                ) to
+                    false
+            }
         }
-    }
     Row(
         modifier
             .heightIn(min = 40.dp)
@@ -164,23 +233,44 @@ private fun StatusPill(state: QiblaUiState, bearing: Float, formatter: WaqtForma
                     else -> MaterialTheme.colorScheme.surface
                 },
                 CircleShape,
-            )
-            .then(if (filled || needsCalibration) Modifier else Modifier.border(BorderStroke(1.dp, colors.outline), CircleShape))
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            ).then(
+                if (filled ||
+                    needsCalibration
+                ) {
+                    Modifier
+                } else {
+                    Modifier.border(BorderStroke(1.dp, colors.outline), CircleShape)
+                },
+            ).padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (filled) Icon(Tick, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-        if (needsCalibration) Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(16.dp))
+        if (filled) {
+            Icon(
+                Tick,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        if (needsCalibration) {
+            Icon(
+                WaqtIcons.Warning,
+                contentDescription = null,
+                tint = colors.onAccentContainer,
+                modifier = Modifier.size(16.dp),
+            )
+        }
         Text(
             text,
             style = MaterialTheme.typography.titleSmall,
-            color = when {
-                filled -> MaterialTheme.colorScheme.onPrimary
-                needsCalibration -> colors.onWarningContainer
-                else -> MaterialTheme.colorScheme.onSurface
-            },
+            color =
+                when {
+                    filled -> MaterialTheme.colorScheme.onPrimary
+                    needsCalibration -> colors.onWarningContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
             textAlign = TextAlign.Center,
         )
     }
@@ -192,7 +282,11 @@ private fun StatusPill(state: QiblaUiState, bearing: Float, formatter: WaqtForma
  * the dial never spins the long way from 359° to 0°.
  */
 @Composable
-private fun Dial(state: QiblaUiState, bearing: Float, modifier: Modifier = Modifier) {
+private fun Dial(
+    state: QiblaUiState,
+    bearing: Float,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
     val surface = MaterialTheme.colorScheme.surface
     val onSurface = MaterialTheme.colorScheme.onSurface
@@ -203,9 +297,21 @@ private fun Dial(state: QiblaUiState, bearing: Float, modifier: Modifier = Modif
     val unwrapped = remember { FloatArray(1) { -heading } }
     unwrapped[0] -= QiblaMath.delta(-unwrapped[0], heading)
     val rotation = unwrapped[0]
-    val description = stringResource(R.string.qibla_dial_description, rememberWaqtFormatter().number(bearing.roundToInt()))
-    val letters = listOf(stringResource(R.string.qibla_n), stringResource(R.string.qibla_e), stringResource(R.string.qibla_s), stringResource(R.string.qibla_w))
-    Box(modifier.aspectRatio(1f).clearAndSetSemantics { contentDescription = description }, contentAlignment = Alignment.TopCenter) {
+    val description =
+        stringResource(R.string.qibla_dial_description, rememberWaqtFormatter().number(bearing.roundToInt()))
+    val letters =
+        listOf(
+            stringResource(R.string.qibla_n),
+            stringResource(R.string.qibla_e),
+            stringResource(R.string.qibla_s),
+            stringResource(R.string.qibla_w),
+        )
+    Box(
+        modifier.aspectRatio(1f).clearAndSetSemantics {
+            contentDescription = description
+        },
+        contentAlignment = Alignment.TopCenter,
+    ) {
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -221,67 +327,171 @@ private fun Dial(state: QiblaUiState, bearing: Float, modifier: Modifier = Modif
                 val major = deg % 90 == 0
                 val mid = deg % 30 == 0
                 val outer = r * 0.94f
-                val inner = r * if (major) 0.80f else if (mid) 0.85f else 0.88f
+                val inner =
+                    r *
+                        if (major) {
+                            0.80f
+                        } else if (mid) {
+                            0.85f
+                        } else {
+                            0.88f
+                        }
                 rotate(deg.toFloat(), c) {
-                    drawLine(if (major) onSurface.copy(alpha = 0.6f) else muted.copy(alpha = 0.5f), Offset(c.x, c.y - outer), Offset(c.x, c.y - inner), (if (major) 2.5f else 1.2f).dp.toPx(), StrokeCap.Round)
+                    drawLine(
+                        if (major) onSurface.copy(alpha = 0.6f) else muted.copy(alpha = 0.5f),
+                        Offset(
+                            c.x,
+                            c.y - outer,
+                        ),
+                        Offset(c.x, c.y - inner),
+                        (if (major) 2.5f else 1.2f).dp.toPx(),
+                        StrokeCap.Round,
+                    )
                 }
             }
             // Letters stand upright on the rose; sizes are fractions of the 155 dp design radius.
-            val paint = android.graphics.Paint().apply {
-                isAntiAlias = true
-                textAlign = android.graphics.Paint.Align.CENTER
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            }
+            val paint =
+                android.graphics.Paint().apply {
+                    isAntiAlias = true
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                }
             val letterRadius = r * 0.69f
             val positions = listOf(Offset(0f, -1f), Offset(1f, 0f), Offset(0f, 1f), Offset(-1f, 0f))
             letters.zip(positions).forEachIndexed { i, (letter, direction) ->
                 paint.color = (if (i == 0) colors.qiblaNorth else muted).toArgb()
                 paint.textSize = r * (if (i == 0) 18f else 16f) / 155f
                 val at = c + direction * letterRadius
-                drawContext.canvas.nativeCanvas.drawText(letter, at.x, at.y - (paint.ascent() + paint.descent()) / 2, paint)
+                drawContext.canvas.nativeCanvas.drawText(
+                    letter,
+                    at.x,
+                    at.y - (paint.ascent() + paint.descent()) / 2,
+                    paint,
+                )
             }
             // Needle and Kaaba marker at the Qibla bearing.
             rotate(bearing, c) {
                 drawLine(colors.accent, c, Offset(c.x, c.y - r * 0.6f), 4.dp.toPx(), StrokeCap.Round)
                 val k = 18.dp.toPx()
                 val top = c.y - r * 0.9f
-                drawRoundRect(colors.kaaba, topLeft = Offset(c.x - k, top), size = androidx.compose.ui.geometry.Size(2 * k, 2 * k * 0.95f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(5.dp.toPx()))
-                drawRoundRect(colors.kaabaOutline, topLeft = Offset(c.x - k, top), size = androidx.compose.ui.geometry.Size(2 * k, 2 * k * 0.95f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(5.dp.toPx()), style = Stroke(1.5.dp.toPx()))
-                drawRect(colors.accent, topLeft = Offset(c.x - k, top + k * 0.45f), size = androidx.compose.ui.geometry.Size(2 * k, k * 0.22f))
+                drawRoundRect(
+                    colors.kaaba,
+                    topLeft = Offset(c.x - k, top),
+                    size =
+                        androidx.compose.ui.geometry.Size(
+                            2 * k,
+                            2 * k * 0.95f,
+                        ),
+                    cornerRadius =
+                        androidx.compose.ui.geometry
+                            .CornerRadius(5.dp.toPx()),
+                )
+                drawRoundRect(
+                    colors.kaabaOutline,
+                    topLeft = Offset(c.x - k, top),
+                    size =
+                        androidx.compose.ui.geometry.Size(
+                            2 * k,
+                            2 * k * 0.95f,
+                        ),
+                    cornerRadius =
+                        androidx.compose.ui.geometry
+                            .CornerRadius(5.dp.toPx()),
+                    style = Stroke(1.5.dp.toPx()),
+                )
+                drawRect(
+                    colors.accent,
+                    topLeft = Offset(c.x - k, top + k * 0.45f),
+                    size =
+                        androidx.compose.ui.geometry.Size(
+                            2 * k,
+                            k * 0.22f,
+                        ),
+                )
             }
             drawCircle(primary, 10.dp.toPx(), c)
             drawCircle(surface, 4.dp.toPx(), c)
         }
         // Fixed pointer: the phone's "forward" direction.
         Canvas(Modifier.size(width = 18.dp, height = 14.dp)) {
-            val path = Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }
+            val path =
+                Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(size.width, 0f)
+                    lineTo(size.width / 2, size.height)
+                    close()
+                }
             drawPath(path, onSurface)
         }
     }
 }
 
 @Composable
-private fun InfoCards(state: QiblaUiState, formatter: WaqtFormatter) {
+private fun InfoCards(
+    state: QiblaUiState,
+    formatter: WaqtFormatter,
+) {
     val colors = WaqtTheme.colors
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(stringResource(R.string.qibla_distance), state.direction?.let { stringResource(R.string.qibla_km, formatter.digits(NumberFormat.getIntegerInstance(Locale.ENGLISH).format(it.distanceKm.roundToInt()))) }.orEmpty(), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Card(
+            stringResource(R.string.qibla_distance),
+            state.direction
+                ?.let {
+                    stringResource(
+                        R.string.qibla_km,
+                        formatter.digits(
+                            NumberFormat.getIntegerInstance(Locale.ENGLISH).format(it.distanceKm.roundToInt()),
+                        ),
+                    )
+                }.orEmpty(),
+            MaterialTheme.colorScheme.onSurface,
+            Modifier.weight(1f),
+        )
         val accuracy = state.heading?.accuracy
-        val (label, color) = when {
-            !state.compassAvailable -> stringResource(R.string.qibla_accuracy_none) to MaterialTheme.colorScheme.onSurfaceVariant
-            accuracy == CompassAccuracy.HIGH -> stringResource(R.string.qibla_accuracy_high) to colors.primaryText
-            accuracy == CompassAccuracy.MEDIUM -> stringResource(R.string.qibla_accuracy_medium) to colors.primaryText
-            accuracy == null -> "–" to MaterialTheme.colorScheme.onSurfaceVariant
-            else -> stringResource(R.string.qibla_accuracy_low) to colors.onAccentContainer
-        }
+        val (label, color) =
+            when {
+                !state.compassAvailable ->
+                    stringResource(R.string.qibla_accuracy_none) to
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                accuracy == CompassAccuracy.HIGH -> stringResource(R.string.qibla_accuracy_high) to colors.primaryText
+                accuracy == CompassAccuracy.MEDIUM ->
+                    stringResource(R.string.qibla_accuracy_medium) to
+                        colors.primaryText
+                accuracy == null -> "–" to MaterialTheme.colorScheme.onSurfaceVariant
+                else -> stringResource(R.string.qibla_accuracy_low) to colors.onAccentContainer
+            }
         Card(stringResource(R.string.qibla_accuracy), label, color, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun Card(title: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
-    Column(modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 14.dp)) {
-        Text(title, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold), color = valueColor, modifier = Modifier.padding(top = 4.dp))
+private fun Card(
+    title: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .background(
+                MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(18.dp),
+            ).padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+            color = valueColor,
+            modifier = Modifier.padding(top = 4.dp),
+        )
     }
 }
 
@@ -291,11 +501,12 @@ private fun Message(text: String) {
         text,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier
-            .padding(16.dp)
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .padding(16.dp),
     )
 }
 
@@ -307,24 +518,32 @@ private fun directionWords(bearing: Double): String {
     return d.leaningTo?.let { stringResource(R.string.qibla_slightly, main, stringResource(it.wordRes())) } ?: main
 }
 
-private fun CompassPoint.wordRes(): Int = when (this) {
-    CompassPoint.N -> R.string.qibla_north
-    CompassPoint.NE -> R.string.qibla_northeast
-    CompassPoint.E -> R.string.qibla_east
-    CompassPoint.SE -> R.string.qibla_southeast
-    CompassPoint.S -> R.string.qibla_south
-    CompassPoint.SW -> R.string.qibla_southwest
-    CompassPoint.W -> R.string.qibla_west
-    CompassPoint.NW -> R.string.qibla_northwest
-}
+private fun CompassPoint.wordRes(): Int =
+    when (this) {
+        CompassPoint.N -> R.string.qibla_north
+        CompassPoint.NE -> R.string.qibla_northeast
+        CompassPoint.E -> R.string.qibla_east
+        CompassPoint.SE -> R.string.qibla_southeast
+        CompassPoint.S -> R.string.qibla_south
+        CompassPoint.SW -> R.string.qibla_southwest
+        CompassPoint.W -> R.string.qibla_west
+        CompassPoint.NW -> R.string.qibla_northwest
+    }
 
 private val Tick by lazy {
-    androidx.compose.ui.graphics.vector.ImageVector.Builder("tick", 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(
-            androidx.compose.ui.graphics.vector.PathParser().parsePathString("M5 12l5 5L20 7").toNodes(),
-            stroke = androidx.compose.ui.graphics.SolidColor(Color.Black),
-            strokeLineWidth = 2.5f,
-            strokeLineCap = StrokeCap.Round,
-        )
-    }.build()
+    androidx.compose.ui.graphics.vector.ImageVector
+        .Builder("tick", 24.dp, 24.dp, 24f, 24f)
+        .apply {
+            addPath(
+                androidx.compose.ui.graphics.vector
+                    .PathParser()
+                    .parsePathString("M5 12l5 5L20 7")
+                    .toNodes(),
+                stroke =
+                    androidx.compose.ui.graphics
+                        .SolidColor(Color.Black),
+                strokeLineWidth = 2.5f,
+                strokeLineCap = StrokeCap.Round,
+            )
+        }.build()
 }

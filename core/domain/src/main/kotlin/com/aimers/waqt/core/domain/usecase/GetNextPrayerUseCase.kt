@@ -15,16 +15,22 @@ import javax.inject.Inject
  * "Today" is the date in the location's zone, not the device's (FR-PT-07). Before Fajr the
  * current prayer is yesterday's Isha; after Isha starts the next prayer is tomorrow's Fajr.
  */
-class GetNextPrayerUseCase @Inject constructor(
-    private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
-    private val clock: Clock,
-) {
-    operator fun invoke(location: GeoLocation, settings: CalculationSettings): PrayerMoment {
-        val now = clock.instant()
-        val today = now.atZone(location.zoneId).toLocalDate()
+class GetNextPrayerUseCase
+    @Inject
+    constructor(
+        private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
+        private val clock: Clock,
+    ) {
+        operator fun invoke(
+            location: GeoLocation,
+            settings: CalculationSettings,
+        ): PrayerMoment {
+            val now = clock.instant()
+            val today = now.atZone(location.zoneId).toLocalDate()
 
-        val windows = listOf(today.minusDays(1), today, today.plusDays(1))
-            .flatMap { getPrayerTimesForDate(it, location, settings).windows }
-        return prayerMomentAt(now, windows)
+            val windows =
+                listOf(today.minusDays(1), today, today.plusDays(1))
+                    .flatMap { getPrayerTimesForDate(it, location, settings).windows }
+            return prayerMomentAt(now, windows)
+        }
     }
-}

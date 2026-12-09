@@ -10,14 +10,24 @@ import java.time.LocalTime
 sealed interface ReminderTrigger {
     data object AtStart : ReminderTrigger
 
-    data class AfterStart(val minutes: Int) : ReminderTrigger {
-        init { require(minutes >= 0) { "minutes must be >= 0" } }
+    data class AfterStart(
+        val minutes: Int,
+    ) : ReminderTrigger {
+        init {
+            require(minutes >= 0) { "minutes must be >= 0" }
+        }
     }
 
-    data class ExactTime(val time: LocalTime) : ReminderTrigger
+    data class ExactTime(
+        val time: LocalTime,
+    ) : ReminderTrigger
 
-    data class BeforeEnd(val minutes: Int) : ReminderTrigger {
-        init { require(minutes >= 0) { "minutes must be >= 0" } }
+    data class BeforeEnd(
+        val minutes: Int,
+    ) : ReminderTrigger {
+        init {
+            require(minutes >= 0) { "minutes must be >= 0" }
+        }
     }
 }
 
@@ -47,8 +57,9 @@ enum class AdhanSound {
     }
 }
 
-/** One prayer's reminder settings (FR-ADH-01). Fajr plays the Fajr version of the chosen adhan. */
 /**
+ * One prayer's reminder settings (FR-ADH-01). Fajr plays the Fajr version of the chosen adhan.
+ *
  * @property preReminderMinutes early heads-up this many minutes before the prayer starts, or
  *   `null` for none (FR-ADH-05).
  * @property playOnSilent per-prayer override of "Play adhan when phone is on silent"; `null`
@@ -63,7 +74,9 @@ data class ReminderRule(
     val playOnSilent: Boolean? = null,
 ) {
     init {
-        require(preReminderMinutes == null || preReminderMinutes in PRE_REMINDER_RANGE) { "pre-reminder must be in $PRE_REMINDER_RANGE" }
+        require(preReminderMinutes == null || preReminderMinutes in PRE_REMINDER_RANGE) {
+            "pre-reminder must be in $PRE_REMINDER_RANGE"
+        }
     }
 
     companion object {
@@ -87,14 +100,15 @@ data class ResolvedReminder(
 
 /** Reminder defaults after setup (FR-ADH-14): five prayers on, at start, Makkah adhan; Sunrise off. */
 object DefaultReminderRules {
-    val all: List<ReminderRule> = Prayer.entries.map { prayer ->
-        ReminderRule(
-            prayer = prayer,
-            enabled = prayer.isObligatory,
-            trigger = ReminderTrigger.AtStart,
-            sound = if (prayer.isObligatory) AdhanSound.MAKKAH else AdhanSound.SILENT,
-        )
-    }
+    val all: List<ReminderRule> =
+        Prayer.entries.map { prayer ->
+            ReminderRule(
+                prayer = prayer,
+                enabled = prayer.isObligatory,
+                trigger = ReminderTrigger.AtStart,
+                sound = if (prayer.isObligatory) AdhanSound.MAKKAH else AdhanSound.SILENT,
+            )
+        }
 
     fun forPrayer(prayer: Prayer): ReminderRule = all[prayer.ordinal]
 }

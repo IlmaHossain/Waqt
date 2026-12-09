@@ -35,7 +35,11 @@ import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.feature.reminder.R
 
 @Composable
-fun SoundIcon(background: Color, tint: Color, icon: ImageVector) {
+fun SoundIcon(
+    background: Color,
+    tint: Color,
+    icon: ImageVector,
+) {
     Box(Modifier.size(36.dp).background(background, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
@@ -60,14 +64,25 @@ fun MinutesStepper(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(start = 16.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f).padding(start = 16.dp),
+        )
         OutlinedIconButton(
             onClick = { onChange((minutes - step).coerceAtLeast(min)) },
             enabled = minutes > min,
             modifier = Modifier.size(48.dp),
             shape = RoundedCornerShape(10.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) { Icon(WaqtIcons.Minus, contentDescription = stringResource(R.string.editor_minutes_less), modifier = Modifier.size(18.dp)) }
+        ) {
+            Icon(
+                WaqtIcons.Minus,
+                contentDescription = stringResource(R.string.editor_minutes_less),
+                modifier = Modifier.size(18.dp),
+            )
+        }
         Text(
             stringResource(R.string.editor_minutes_value, formatter.number(minutes)),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -80,6 +95,12 @@ fun MinutesStepper(
             modifier = Modifier.size(48.dp),
             shape = RoundedCornerShape(10.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) { Icon(WaqtIcons.Plus, contentDescription = stringResource(R.string.editor_minutes_more), modifier = Modifier.size(18.dp)) }
+        ) {
+            Icon(
+                WaqtIcons.Plus,
+                contentDescription = stringResource(R.string.editor_minutes_more),
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }

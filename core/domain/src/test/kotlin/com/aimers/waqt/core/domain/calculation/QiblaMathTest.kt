@@ -18,7 +18,6 @@ import org.junit.jupiter.params.provider.CsvSource
 import kotlin.math.abs
 
 class QiblaMathTest {
-
     @ParameterizedTest(name = "{0}")
     @CsvSource(
         // From tools/qibla.py: place, lat, lon, bearing°, distance km
@@ -30,7 +29,13 @@ class QiblaMathTest {
         "Cape Town, -33.9249, 18.4241, 23.35, 6558",
         "Jakarta, -6.2088, 106.8456, 295.15, 7920",
     )
-    fun `FR-QIB-01 NFR-02 bearing within 0,5 degree and distance within 1 km`(place: String, lat: Double, lon: Double, bearing: Double, km: Double) {
+    fun `FR-QIB-01 NFR-02 bearing within 0,5 degree and distance within 1 km`(
+        place: String,
+        lat: Double,
+        lon: Double,
+        bearing: Double,
+        km: Double,
+    ) {
         val q = QiblaMath.qibla(lat, lon)
         assertTrue(abs(q.bearingDegrees!! - bearing) <= 0.5, "$place bearing ${q.bearingDegrees}")
         assertTrue(abs(q.distanceKm - km) <= 1.0, "$place distance ${q.distanceKm}")
@@ -102,7 +107,11 @@ class QiblaMathTest {
         "100, E, S",
         "190, S, W",
     )
-    fun `bearings in compass words`(bearing: Double, main: CompassPoint, lean: CompassPoint?) {
+    fun `bearings in compass words`(
+        bearing: Double,
+        main: CompassPoint,
+        lean: CompassPoint?,
+    ) {
         assertEquals(DirectionDescription(main, lean), QiblaMath.describe(bearing))
     }
 

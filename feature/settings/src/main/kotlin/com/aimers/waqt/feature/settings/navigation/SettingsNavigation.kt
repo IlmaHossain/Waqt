@@ -19,14 +19,21 @@ import kotlinx.serialization.Serializable
 @Serializable data object SettingsDestination
 
 /** @property fromOnboarding true when opened from onboarding step 2 (then continues to step 3). */
-@Serializable data class CitySearchDestination(val fromOnboarding: Boolean = false)
+@Serializable data class CitySearchDestination(
+    val fromOnboarding: Boolean = false,
+)
 
 @Serializable data object MethodPickerDestination
+
 @Serializable data object HighLatitudeDestination
+
 @Serializable data object AdjustmentsDestination
 
 /** @property fromOnboarding opened as the last setup step; "Done for now" then goes Home. */
-@Serializable data class ReliabilityDestination(val fromOnboarding: Boolean = false)
+@Serializable data class ReliabilityDestination(
+    val fromOnboarding: Boolean = false,
+)
+
 @Serializable data object DiagnosticsDestination
 
 fun NavGraphBuilder.settingsScreens(

@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ExplicitItLambdaMultipleParameters:MonthlyTableScreen.kt:{ i, it -&gt; Text( it, style = style, color = if (i == Prayer.ASR.ordinal ) { asrColor } else { color }, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f), ) }</ID>
+    <ID>MaxLineLength:HomeScreen.kt:// banner when notifications are denied (FR-ADH-16), today's prayers card below. Scrolls, so it still works at 200% font size (NFR-12).</ID>
+  </CurrentIssues>
+</SmellBaseline>

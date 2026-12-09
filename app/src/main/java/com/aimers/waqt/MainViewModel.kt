@@ -16,14 +16,20 @@ import javax.inject.Inject
 
 sealed interface MainUiState {
     data object Loading : MainUiState
-    data class Ready(val preferences: AppPreferences) : MainUiState
+
+    data class Ready(
+        val preferences: AppPreferences,
+    ) : MainUiState
 }
 
 @HiltViewModel
-class MainViewModel @Inject constructor(
-    observeAppPreferences: ObserveAppPreferencesUseCase,
-) : ViewModel() {
-    val uiState: StateFlow<MainUiState> = observeAppPreferences()
-        .map<AppPreferences, MainUiState> { MainUiState.Ready(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState.Loading)
-}
+class MainViewModel
+    @Inject
+    constructor(
+        observeAppPreferences: ObserveAppPreferencesUseCase,
+    ) : ViewModel() {
+        val uiState: StateFlow<MainUiState> =
+            observeAppPreferences()
+                .map<AppPreferences, MainUiState> { MainUiState.Ready(it) }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, MainUiState.Loading)
+    }

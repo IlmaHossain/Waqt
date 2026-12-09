@@ -13,7 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
 class AudioPolicyTest {
-
     @ParameterizedTest(name = "{0}: sound={1} ringer={2} dnd={3} onSilent={4} duringDnd={5} → {6}")
     @CsvSource(
         // case,                         sound,        ringer,  dnd,   onSilent, duringDnd, expected
@@ -48,7 +47,14 @@ class AudioPolicyTest {
         RingerMode.entries.forEach { ringer ->
             assertEquals(
                 PlaybackMode.SILENT,
-                AudioPolicy.decide(AdhanSound.MAKKAH, ringer, dndActive = false, playOnSilent = true, playDuringDnd = true, notificationsAllowed = false),
+                AudioPolicy.decide(
+                    AdhanSound.MAKKAH,
+                    ringer,
+                    dndActive = false,
+                    playOnSilent = true,
+                    playDuringDnd = true,
+                    notificationsAllowed = false,
+                ),
             )
         }
     }

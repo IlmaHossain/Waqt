@@ -9,7 +9,6 @@ import com.aimers.waqt.core.domain.model.PlaybackMode
 import com.aimers.waqt.core.domain.model.RingerMode
 
 object AudioPolicy {
-
     /**
      * @param playOnSilent the effective setting: the prayer's override, else the global one.
      *
@@ -31,11 +30,18 @@ object AudioPolicy {
         if (!notificationsAllowed) return PlaybackMode.SILENT
         if (sound == AdhanSound.SILENT) return PlaybackMode.SILENT
         if (dndActive && !playDuringDnd) return PlaybackMode.SILENT
-        val byRinger = when (ringerMode) {
-            RingerMode.NORMAL -> PlaybackMode.AUDIO
-            RingerMode.VIBRATE -> if (playOnSilent) PlaybackMode.AUDIO else PlaybackMode.VIBRATE
-            RingerMode.SILENT -> if (playOnSilent) PlaybackMode.AUDIO else PlaybackMode.SILENT
+        val byRinger =
+            when (ringerMode) {
+                RingerMode.NORMAL -> PlaybackMode.AUDIO
+                RingerMode.VIBRATE -> if (playOnSilent) PlaybackMode.AUDIO else PlaybackMode.VIBRATE
+                RingerMode.SILENT -> if (playOnSilent) PlaybackMode.AUDIO else PlaybackMode.SILENT
+            }
+        return if (sound == AdhanSound.VIBRATE_ONLY &&
+            byRinger == PlaybackMode.AUDIO
+        ) {
+            PlaybackMode.VIBRATE
+        } else {
+            byRinger
         }
-        return if (sound == AdhanSound.VIBRATE_ONLY && byRinger == PlaybackMode.AUDIO) PlaybackMode.VIBRATE else byRinger
     }
 }

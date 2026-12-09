@@ -13,10 +13,11 @@ data class LocalizedName(
     val en: String,
     val bn: String? = null,
 ) {
-    fun forLanguage(language: AppLanguage): String = when (language) {
-        AppLanguage.ENGLISH -> en
-        AppLanguage.BANGLA -> bn ?: en
-    }
+    fun forLanguage(language: AppLanguage): String =
+        when (language) {
+            AppLanguage.ENGLISH -> en
+            AppLanguage.BANGLA -> bn ?: en
+        }
 }
 
 /**

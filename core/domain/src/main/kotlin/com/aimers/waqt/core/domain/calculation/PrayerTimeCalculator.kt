@@ -15,11 +15,18 @@ interface PrayerTimeCalculator {
      * @return a start instant for every [Prayer], rounded to the minute.
      * @throws PrayerTimesUnavailableException if the sun never reaches the needed angle (polar day/night).
      */
-    fun calculate(date: LocalDate, location: GeoLocation, settings: CalculationSettings): Map<Prayer, Instant>
+    fun calculate(
+        date: LocalDate,
+        location: GeoLocation,
+        settings: CalculationSettings,
+    ): Map<Prayer, Instant>
 }
 
 class PrayerTimesUnavailableException(
     val date: LocalDate,
     val location: GeoLocation,
     cause: Throwable? = null,
-) : IllegalStateException("Prayer times cannot be calculated for $date at (${location.latitude}, ${location.longitude})", cause)
+) : IllegalStateException(
+        "Prayer times cannot be calculated for $date at (${location.latitude}, ${location.longitude})",
+        cause,
+    )

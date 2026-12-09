@@ -36,7 +36,10 @@ import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.settings.R
 
 @Composable
-fun HighLatitudeRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hiltViewModel()) {
+fun HighLatitudeRoute(
+    onBack: () -> Unit,
+    viewModel: CalculationViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val options: List<HighLatitudeRule?> = listOf(null) + HighLatitudeRule.entries
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -62,8 +65,16 @@ fun HighLatitudeRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hilt
                     ) {
                         RadioIndicator(selected)
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(rule.titleRes()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(stringResource(rule.detailRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(rule.titleRes()),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                stringResource(rule.detailRes()),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                     if (index != options.lastIndex) RowDivider()
@@ -73,9 +84,10 @@ fun HighLatitudeRoute(onBack: () -> Unit, viewModel: CalculationViewModel = hilt
     }
 }
 
-private fun HighLatitudeRule?.detailRes(): Int = when (this) {
-    null -> R.string.high_latitude_auto_detail
-    HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.high_latitude_middle_detail
-    HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.high_latitude_seventh_detail
-    HighLatitudeRule.TWILIGHT_ANGLE -> R.string.high_latitude_twilight_detail
-}
+private fun HighLatitudeRule?.detailRes(): Int =
+    when (this) {
+        null -> R.string.high_latitude_auto_detail
+        HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.high_latitude_middle_detail
+        HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.high_latitude_seventh_detail
+        HighLatitudeRule.TWILIGHT_ANGLE -> R.string.high_latitude_twilight_detail
+    }

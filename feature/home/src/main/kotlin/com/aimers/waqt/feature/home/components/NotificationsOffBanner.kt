@@ -27,7 +27,10 @@ import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.feature.home.R
 
 @Composable
-fun NotificationsOffBanner(onAllow: () -> Unit, modifier: Modifier = Modifier) {
+fun NotificationsOffBanner(
+    onAllow: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
     Row(
         modifier
@@ -39,10 +42,23 @@ fun NotificationsOffBanner(onAllow: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(WaqtIcons.BellOff, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(20.dp))
+        Icon(
+            WaqtIcons.BellOff,
+            contentDescription = null,
+            tint = colors.onAccentContainer,
+            modifier = Modifier.size(20.dp),
+        )
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_adhan_off), style = MaterialTheme.typography.titleSmall, color = colors.onWarningContainer)
-            Text(stringResource(R.string.home_adhan_off_detail), style = MaterialTheme.typography.bodyMedium, color = colors.onWarningContainer)
+            Text(
+                stringResource(R.string.home_adhan_off),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onWarningContainer,
+            )
+            Text(
+                stringResource(R.string.home_adhan_off_detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onWarningContainer,
+            )
         }
     }
 }

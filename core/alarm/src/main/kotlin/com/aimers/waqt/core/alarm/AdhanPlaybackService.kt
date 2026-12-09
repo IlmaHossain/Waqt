@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioFocusRequest
-import android.media.AudioAttributes as PlatformAudioAttributes
 import android.media.AudioManager
 import android.os.Build
 import android.os.VibrationAttributes
@@ -46,16 +45,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Clock
 import javax.inject.Inject
+import android.media.AudioAttributes as PlatformAudioAttributes
 
 @AndroidEntryPoint
 class AdhanPlaybackService : LifecycleService() {
-
     @Inject lateinit var decidePlayback: DecidePlaybackUseCase
+
     @Inject lateinit var recordOutcome: RecordAdhanOutcomeUseCase
+
     @Inject lateinit var snoozeAdhan: SnoozeAdhanUseCase
+
     @Inject lateinit var playbackState: AdhanPlaybackState
+
     @Inject lateinit var deviceStatus: AndroidDeviceStatusProvider
+
     @Inject lateinit var scheduler: AndroidAlarmScheduler
+
     @Inject lateinit var clock: Clock
 
     private var player: ExoPlayer? = null
@@ -63,7 +68,11 @@ class AdhanPlaybackService : LifecycleService() {
     private var progressJob: Job? = null
     private var timeoutJob: Job? = null
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
         super.onStartCommand(intent, flags, startId)
         when (intent?.action) {
             ACTION_PLAY -> intent.alarmOrNull()?.let(::deliver) ?: stopSelf()
@@ -76,79 +85,103 @@ class AdhanPlaybackService : LifecycleService() {
 
     private fun deliver(alarm: ScheduledAlarm) {
         // A new alarm replaces one still playing; the old one counts as played.
-        current?.let { previous -> release(); record(previous, AdhanOutcome.PLAYED_FULLY) }
+        current?.let { previous ->
+            release()
+            record(previous, AdhanOutcome.PLAYED_FULLY)
+        }
         current = alarm
         // Must reach startForeground within seconds of the start request.
         ServiceCompat.startForeground(
             this,
             AdhanNotifications.ADHAN_NOTIFICATION_ID,
             AdhanNotifications.adhan(this, alarm, playing = true),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
+            if (Build.VERSION.SDK_INT >=
+                Build.VERSION_CODES.Q
+            ) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            } else {
+                0
+            },
         )
         lifecycleScope.launch {
             when (decide(alarm)) {
                 PlaybackMode.AUDIO -> play(alarm)
-                PlaybackMode.VIBRATE -> { vibrate(); notifyOnly(alarm) }
+                PlaybackMode.VIBRATE -> {
+                    vibrate()
+                    notifyOnly(alarm)
+                }
                 PlaybackMode.SILENT -> notifyOnly(alarm)
             }
         }
     }
 
     /** Before the first unlock settings are unreadable: apply the defaults (play on silent, not in DND). */
-    private suspend fun decide(alarm: ScheduledAlarm): PlaybackMode = if (DirectBootStore.isUserUnlocked(this)) {
-        decidePlayback(alarm)
-    } else {
-        val status = deviceStatus.current()
-        AudioPolicy.decide(
-            alarm.sound,
-            status.ringerMode,
-            status.dndActive,
-            playOnSilent = alarm.playOnSilent ?: true,
-            playDuringDnd = false,
-            notificationsAllowed = status.notificationsAllowed,
-        )
-    }
+    private suspend fun decide(alarm: ScheduledAlarm): PlaybackMode =
+        if (DirectBootStore.isUserUnlocked(this)) {
+            decidePlayback(alarm)
+        } else {
+            val status = deviceStatus.current()
+            AudioPolicy.decide(
+                alarm.sound,
+                status.ringerMode,
+                status.dndActive,
+                playOnSilent = alarm.playOnSilent ?: true,
+                playDuringDnd = false,
+                notificationsAllowed = status.notificationsAllowed,
+            )
+        }
 
     private fun play(alarm: ScheduledAlarm) {
         val resource = SoundRegistry.resourceFor(alarm.sound, alarm.fajrVersion) ?: return notifyOnly(alarm)
         requestAudioFocus()
-        val exo = ExoPlayer.Builder(this).build().apply {
-            // Media3 only manages focus for media/game usage; for the alarm stream focus is
-            // requested by hand (requestAudioFocus), so other audio ducks while the adhan plays.
-            setAudioAttributes(
-                AudioAttributes.Builder().setUsage(C.USAGE_ALARM).setContentType(C.AUDIO_CONTENT_TYPE_SONIFICATION).build(),
-                /* handleAudioFocus = */ false,
-            )
-            setWakeMode(C.WAKE_MODE_LOCAL)
-            setMediaItem(MediaItem.fromUri("android.resource://$packageName/$resource"))
-            addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(state: Int) {
-                    if (state == Player.STATE_ENDED) finish(AdhanOutcome.PLAYED_FULLY)
-                }
+        val exo =
+            ExoPlayer.Builder(this).build().apply {
+                // Media3 only manages focus for media/game usage; for the alarm stream focus is
+                // requested by hand (requestAudioFocus), so other audio ducks while the adhan plays.
+                setAudioAttributes(
+                    AudioAttributes
+                        .Builder()
+                        .setUsage(
+                            C.USAGE_ALARM,
+                        ).setContentType(C.AUDIO_CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                    // handleAudioFocus =
+                    false,
+                )
+                setWakeMode(C.WAKE_MODE_LOCAL)
+                setMediaItem(MediaItem.fromUri("android.resource://$packageName/$resource"))
+                addListener(
+                    object : Player.Listener {
+                        override fun onPlaybackStateChanged(state: Int) {
+                            if (state == Player.STATE_ENDED) finish(AdhanOutcome.PLAYED_FULLY)
+                        }
 
-                override fun onPlayerError(error: PlaybackException) {
-                    // Never fail silently: vibrate and leave the notification (FR-ADH-12).
-                    Log.e(TAG, "Adhan playback failed", error)
-                    release()
-                    vibrate()
-                    notifyOnly(alarm)
-                }
-            })
-            prepare()
-            play()
-        }
+                        override fun onPlayerError(error: PlaybackException) {
+                            // Never fail silently: vibrate and leave the notification (FR-ADH-12).
+                            Log.e(TAG, "Adhan playback failed", error)
+                            release()
+                            vibrate()
+                            notifyOnly(alarm)
+                        }
+                    },
+                )
+                prepare()
+                play()
+            }
         player = exo
         playbackState.set(AdhanPlayback(alarm))
-        progressJob = lifecycleScope.launch {
-            while (isActive) {
-                playbackState.set(AdhanPlayback(alarm, exo.currentPosition, exo.duration.coerceAtLeast(0)))
-                delay(PROGRESS_INTERVAL_MS)
+        progressJob =
+            lifecycleScope.launch {
+                while (isActive) {
+                    playbackState.set(AdhanPlayback(alarm, exo.currentPosition, exo.duration.coerceAtLeast(0)))
+                    delay(PROGRESS_INTERVAL_MS)
+                }
             }
-        }
-        timeoutJob = lifecycleScope.launch {
-            delay(MAX_PLAY_MS)
-            finish(AdhanOutcome.PLAYED_FULLY)
-        }
+        timeoutJob =
+            lifecycleScope.launch {
+                delay(MAX_PLAY_MS)
+                finish(AdhanOutcome.PLAYED_FULLY)
+            }
     }
 
     /** No audio: keep the notification (no longer ongoing) and end the service. */
@@ -168,7 +201,13 @@ class AdhanPlaybackService : LifecycleService() {
             } else {
                 // Before the first unlock the database is encrypted: book the snooze directly.
                 val at = clock.instant().plus(SnoozeAdhanUseCase.SNOOZE)
-                scheduler.scheduleOneOff(alarm.copy(id = ScheduledAlarm.idFor(AlarmKind.SNOOZE, alarm.prayer, at), kind = AlarmKind.SNOOZE, triggerAt = at))
+                scheduler.scheduleOneOff(
+                    alarm.copy(
+                        id = ScheduledAlarm.idFor(AlarmKind.SNOOZE, alarm.prayer, at),
+                        kind = AlarmKind.SNOOZE,
+                        triggerAt = at,
+                    ),
+                )
             }
             finish(AdhanOutcome.SNOOZED)
         }
@@ -195,14 +234,16 @@ class AdhanPlaybackService : LifecycleService() {
     private var focusRequest: AudioFocusRequest? = null
 
     private fun requestAudioFocus() {
-        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(
-                PlatformAudioAttributes.Builder()
-                    .setUsage(PlatformAudioAttributes.USAGE_ALARM)
-                    .setContentType(PlatformAudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
-            .build()
+        val request =
+            AudioFocusRequest
+                .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(
+                    PlatformAudioAttributes
+                        .Builder()
+                        .setUsage(PlatformAudioAttributes.USAGE_ALARM)
+                        .setContentType(PlatformAudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                ).build()
         getSystemService(AudioManager::class.java).requestAudioFocus(request)
         focusRequest = request
     }
@@ -212,18 +253,22 @@ class AdhanPlaybackService : LifecycleService() {
         focusRequest = null
     }
 
-    private fun record(alarm: ScheduledAlarm, outcome: AdhanOutcome) {
+    private fun record(
+        alarm: ScheduledAlarm,
+        outcome: AdhanOutcome,
+    ) {
         if (!DirectBootStore.isUserUnlocked(this)) return // the log is encrypted until unlock
         lifecycleScope.launch { withContext(NonCancellable) { recordOutcome(alarm, outcome) } }
     }
 
     private fun vibrate() {
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            getSystemService(VibratorManager::class.java).defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(Vibrator::class.java)
-        }
+        val vibrator =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(VibratorManager::class.java).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(Vibrator::class.java)
+            }
         val effect = VibrationEffect.createWaveform(VIBRATION_PATTERN, -1)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
@@ -244,19 +289,26 @@ class AdhanPlaybackService : LifecycleService() {
 
         private const val TAG = "AdhanPlaybackService"
         private const val PROGRESS_INTERVAL_MS = 500L
+
         /** Safety stop if the player never reports the end. */
         private const val MAX_PLAY_MS = 6 * 60_000L
         private val VIBRATION_PATTERN = longArrayOf(0, 600, 400, 600, 400, 600)
 
-        fun playIntent(context: Context, alarm: ScheduledAlarm): Intent =
-            Intent(context, AdhanPlaybackService::class.java).setAction(ACTION_PLAY).putAlarm(alarm)
+        fun playIntent(
+            context: Context,
+            alarm: ScheduledAlarm,
+        ): Intent = Intent(context, AdhanPlaybackService::class.java).setAction(ACTION_PLAY).putAlarm(alarm)
 
-        fun actionIntent(context: Context, action: String): PendingIntent = PendingIntent.getService(
-            context,
-            action.hashCode(),
-            Intent(context, AdhanPlaybackService::class.java).setAction(action),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        fun actionIntent(
+            context: Context,
+            action: String,
+        ): PendingIntent =
+            PendingIntent.getService(
+                context,
+                action.hashCode(),
+                Intent(context, AdhanPlaybackService::class.java).setAction(action),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
 
         /** Stop from the adhan screen (button or volume key, FR-ADH-10). */
         fun stop(context: Context) {

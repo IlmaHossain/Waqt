@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SwallowedException:RoomCityRepository.kt:e: DateTimeException</ID>
+    <ID>SwallowedException:SettingsMappers.kt:e: DateTimeException</ID>
+    <ID>SwallowedException:SettingsMappers.kt:e: IllegalArgumentException</ID>
+  </CurrentIssues>
+</SmellBaseline>

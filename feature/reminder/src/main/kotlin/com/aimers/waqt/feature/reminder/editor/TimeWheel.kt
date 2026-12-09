@@ -44,8 +44,8 @@ import com.aimers.waqt.core.ui.WaqtFormatter
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.time.Instant
-import kotlin.math.abs
 import java.time.ZoneId
+import kotlin.math.abs
 
 private val ROW_HEIGHT = 44.dp
 
@@ -65,7 +65,8 @@ fun TimeWheel(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceIn(0, (times.size - 1).coerceAtLeast(0)))
+    val listState =
+        rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceIn(0, (times.size - 1).coerceAtLeast(0)))
     val scope = rememberCoroutineScope()
     // The item nearest the middle of the wheel (the highlighted row) is the selection.
     val centered by remember {
@@ -79,10 +80,22 @@ fun TimeWheel(
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress to centered }
             .distinctUntilChanged()
-            .collect { (scrolling, index) -> if (!scrolling && index in times.indices && index != selected) onSelect(index) }
+            .collect { (scrolling, index) ->
+                if (!scrolling &&
+                    index in times.indices &&
+                    index != selected
+                ) {
+                    onSelect(index)
+                }
+            }
     }
     LaunchedEffect(selected) {
-        if (!listState.isScrollInProgress && selected != centered && selected in times.indices) listState.scrollToItem(selected)
+        if (!listState.isScrollInProgress &&
+            selected != centered &&
+            selected in times.indices
+        ) {
+            listState.scrollToItem(selected)
+        }
     }
 
     fun move(by: Int): Boolean {
@@ -101,10 +114,11 @@ fun TimeWheel(
             .clearAndSetSemantics {
                 contentDescription = label
                 stateDescription = current?.let { formatter.time(it, zone) }.orEmpty()
-                customActions = listOf(
-                    CustomAccessibilityAction(earlierLabel) { move(-STEP_FOR_ACCESSIBILITY) },
-                    CustomAccessibilityAction(laterLabel) { move(STEP_FOR_ACCESSIBILITY) },
-                )
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(earlierLabel) { move(-STEP_FOR_ACCESSIBILITY) },
+                        CustomAccessibilityAction(laterLabel) { move(STEP_FOR_ACCESSIBILITY) },
+                    )
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -125,10 +139,17 @@ fun TimeWheel(
                 val local = times[index].atZone(zone).toLocalTime()
                 val isCenter = index == centered
                 val hour = (local.hour % 12).let { if (it == 0) 12 else it }
-                val dayPart = formatter.time(local).let { full ->
-                    // English "4:30 PM" → "PM"; Bangla "বিকাল ৪:৩০" → "বিকাল".
-                    if (formatter.language == AppLanguage.ENGLISH) full.substringAfter(' ') else full.substringBefore(' ')
-                }
+                val dayPart =
+                    formatter.time(local).let { full ->
+                        // English "4:30 PM" → "PM"; Bangla "বিকাল ৪:৩০" → "বিকাল".
+                        if (formatter.language ==
+                            AppLanguage.ENGLISH
+                        ) {
+                            full.substringAfter(' ')
+                        } else {
+                            full.substringBefore(' ')
+                        }
+                    }
                 val big = if (isCenter) 26.sp else 16.sp
                 val color = if (isCenter) MaterialTheme.colorScheme.onSurface else WaqtTheme.colors.disabled
                 val weight = if (isCenter) FontWeight.Bold else FontWeight.Normal
@@ -139,10 +160,36 @@ fun TimeWheel(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(formatter.number(hour), fontSize = big, fontWeight = weight, color = color, textAlign = TextAlign.Center, modifier = Modifier.width(64.dp))
-                    Text(":", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = if (isCenter) color else Color.Transparent)
-                    Text(formatter.digits("%02d".format(local.minute)), fontSize = big, fontWeight = weight, color = color, textAlign = TextAlign.Center, modifier = Modifier.width(64.dp))
-                    Text(dayPart, fontSize = if (isCenter) 20.sp else 16.sp, fontWeight = weight, color = color, textAlign = TextAlign.Center, modifier = Modifier.width(72.dp))
+                    Text(
+                        formatter.number(hour),
+                        fontSize = big,
+                        fontWeight = weight,
+                        color = color,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(64.dp),
+                    )
+                    Text(
+                        ":",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isCenter) color else Color.Transparent,
+                    )
+                    Text(
+                        formatter.digits("%02d".format(local.minute)),
+                        fontSize = big,
+                        fontWeight = weight,
+                        color = color,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(64.dp),
+                    )
+                    Text(
+                        dayPart,
+                        fontSize = if (isCenter) 20.sp else 16.sp,
+                        fontWeight = weight,
+                        color = color,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(72.dp),
+                    )
                 }
             }
         }

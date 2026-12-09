@@ -15,7 +15,6 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class WaqtDatabaseMigrationTest {
-
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), WaqtDatabase::class.java)
 
@@ -29,13 +28,16 @@ class WaqtDatabaseMigrationTest {
         }
 
         helper.runMigrationsAndValidate(DB, 2, true, WaqtDatabase.MIGRATION_1_2).use { db ->
-            db.query("SELECT trigger_value, sound, pre_reminder_min, play_on_silent FROM reminder_rule WHERE prayer = 'ASR'").use { c ->
-                assertTrue(c.moveToFirst())
-                assertEquals(990, c.getInt(0))
-                assertEquals("MADINAH", c.getString(1))
-                assertEquals(10, c.getInt(2))
-                assertTrue(c.isNull(3))
-            }
+            db
+                .query(
+                    "SELECT trigger_value, sound, pre_reminder_min, play_on_silent FROM reminder_rule WHERE prayer = 'ASR'",
+                ).use { c ->
+                    assertTrue(c.moveToFirst())
+                    assertEquals(990, c.getInt(0))
+                    assertEquals("MADINAH", c.getString(1))
+                    assertEquals(10, c.getInt(2))
+                    assertTrue(c.isNull(3))
+                }
         }
     }
 

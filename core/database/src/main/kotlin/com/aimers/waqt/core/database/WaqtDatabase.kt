@@ -18,11 +18,12 @@ abstract class WaqtDatabase : RoomDatabase() {
         const val NAME = "waqt.db"
 
         /** v2 adds the per-prayer "play on silent" override (FR-ADH-17). Existing rules keep following the global setting. */
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE `reminder_rule` ADD COLUMN `play_on_silent` INTEGER DEFAULT NULL")
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `reminder_rule` ADD COLUMN `play_on_silent` INTEGER DEFAULT NULL")
+                }
             }
-        }
 
         val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2)
     }

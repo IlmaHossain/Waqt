@@ -82,7 +82,11 @@ fun NextPrayerHero(
                 )
                 Text(
                     formatter.hijriDate(today.hijriDate),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize * 0.94f),
+                    style =
+                        MaterialTheme.typography.bodyLarge.copy(
+                            fontSize =
+                                MaterialTheme.typography.titleSmall.fontSize * 0.94f,
+                        ),
                     color = colors.accentOnDark,
                     modifier = Modifier.padding(top = 2.dp),
                 )
@@ -110,7 +114,11 @@ private fun HeroChips(
     val chipBackground = Color.White.copy(alpha = 0.10f)
     val name = today.location.name?.forLanguage(formatter.language)
     val country = today.location.countryCode?.let(formatter::countryName)
-    val place = listOfNotNull(name, country).joinToString(", ").ifEmpty { stringResource(R.string.home_unnamed_location) }
+    val place =
+        listOfNotNull(
+            name,
+            country,
+        ).joinToString(", ").ifEmpty { stringResource(R.string.home_unnamed_location) }
     // FlowRow: at large font sizes the language and bell chips move to a second line instead
     // of squeezing the place name until words break (NFR-12).
     FlowRow(
@@ -125,13 +133,25 @@ private fun HeroChips(
             Modifier
                 .heightIn(min = 48.dp)
                 .background(chipBackground, CircleShape)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_change_location), onClick = onOpenLocation)
-                .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.home_change_location),
+                    onClick = onOpenLocation,
+                ).padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(WaqtIcons.Location, contentDescription = null, tint = WaqtTheme.colors.accentOnDark, modifier = Modifier.size(18.dp))
-            Text(place, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = Color.White)
+            Icon(
+                WaqtIcons.Location,
+                contentDescription = null,
+                tint = WaqtTheme.colors.accentOnDark,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                place,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = Color.White,
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val switchLabel = stringResource(R.string.home_switch_language)
@@ -144,7 +164,11 @@ private fun HeroChips(
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.home_language_chip), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
+                Text(
+                    stringResource(R.string.home_language_chip),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = Color.White,
+                )
             }
             Box(
                 Modifier
@@ -153,14 +177,22 @@ private fun HeroChips(
                     .clickable(role = Role.Button, onClick = onOpenNotifications),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(WaqtIcons.Bell, contentDescription = stringResource(R.string.home_notifications), tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(
+                    WaqtIcons.Bell,
+                    contentDescription = stringResource(R.string.home_notifications),
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun RingForMoment(today: TodayState, formatter: WaqtFormatter) {
+private fun RingForMoment(
+    today: TodayState,
+    formatter: WaqtFormatter,
+) {
     val moment = today.moment
     val periodStart = moment.current?.start ?: today.times[Prayer.SUNRISE].start
     val periodLength = Duration.between(periodStart, moment.next.start).seconds.coerceAtLeast(1)
@@ -178,24 +210,54 @@ private fun RingForMoment(today: TodayState, formatter: WaqtFormatter) {
 }
 
 @Composable
-private fun NowBlock(today: TodayState, formatter: WaqtFormatter, modifier: Modifier = Modifier) {
+private fun NowBlock(
+    today: TodayState,
+    formatter: WaqtFormatter,
+    modifier: Modifier = Modifier,
+) {
     val zone = today.location.zoneId
     val current = today.moment.current
     val next = today.moment.next
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column {
             Text(
-                stringResource(R.string.home_now).let { if (formatter.language == AppLanguage.ENGLISH) it.uppercase() else it },
+                stringResource(R.string.home_now).let {
+                    if (formatter.language ==
+                        AppLanguage.ENGLISH
+                    ) {
+                        it.uppercase()
+                    } else {
+                        it
+                    }
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.65f),
             )
             if (current != null) {
-                Text(current.prayer.label(current.prayer == Prayer.DHUHR && today.isJumuah), style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                Text(stringResource(R.string.home_ends_at, formatter.time(current.end, zone)), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.75f))
-            } else {
-                Text(stringResource(R.string.home_no_prayer_now), style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
-                    stringResource(R.string.home_next_at, next.prayer.label(next.prayer == Prayer.DHUHR && today.isJumuah), formatter.time(next.start, zone)),
+                    current.prayer.label(current.prayer == Prayer.DHUHR && today.isJumuah),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White,
+                )
+                Text(
+                    stringResource(R.string.home_ends_at, formatter.time(current.end, zone)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.75f),
+                )
+            } else {
+                Text(
+                    stringResource(R.string.home_no_prayer_now),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                )
+                Text(
+                    stringResource(
+                        R.string.home_next_at,
+                        next.prayer.label(
+                            next.prayer == Prayer.DHUHR && today.isJumuah,
+                        ),
+                        formatter.time(next.start, zone),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.75f),
                 )
@@ -211,10 +273,18 @@ private fun NowBlock(today: TodayState, formatter: WaqtFormatter, modifier: Modi
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(WaqtIcons.Alarm, contentDescription = null, tint = WaqtTheme.colors.accentOnDark, modifier = Modifier.size(14.dp))
+                Icon(
+                    WaqtIcons.Alarm,
+                    contentDescription = null,
+                    tint = WaqtTheme.colors.accentOnDark,
+                    modifier = Modifier.size(14.dp),
+                )
                 Text(
                     stringResource(R.string.home_reminder_at, formatter.time(reminder.triggerAt, zone)),
-                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing),
+                    style =
+                        MaterialTheme.typography.labelMedium.copy(
+                            letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
+                        ),
                     color = WaqtTheme.colors.accentPaleText,
                 )
             }
@@ -229,18 +299,24 @@ private fun GirihPattern(modifier: Modifier = Modifier) {
         val scale = size.width / 390f
         val stroke = Stroke(width = 1.dp.toPx())
         val color = Color.White.copy(alpha = 0.07f)
-        fun star(cx: Float, cy: Float, r: Float) {
+
+        fun star(
+            cx: Float,
+            cy: Float,
+            r: Float,
+        ) {
             val inner = r * 0.43f
-            val path = Path().apply {
-                for (i in 0 until 8) {
-                    val angle = Math.toRadians(i * 45.0 - 90)
-                    val radius = if (i % 2 == 0) r else inner
-                    val x = (cx + radius * kotlin.math.cos(angle)).toFloat() * scale
-                    val y = (cy + radius * kotlin.math.sin(angle)).toFloat() * scale
-                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+            val path =
+                Path().apply {
+                    for (i in 0 until 8) {
+                        val angle = Math.toRadians(i * 45.0 - 90)
+                        val radius = if (i % 2 == 0) r else inner
+                        val x = (cx + radius * kotlin.math.cos(angle)).toFloat() * scale
+                        val y = (cy + radius * kotlin.math.sin(angle)).toFloat() * scale
+                        if (i == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                    close()
                 }
-                close()
-            }
             drawPath(path, color, style = stroke)
         }
         star(350f, 40f, 20f)

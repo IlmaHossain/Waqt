@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.aimers.waqt.core.designsystem.theme.WaqtSpacing
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 
@@ -49,18 +48,36 @@ fun CountdownRing(
         Canvas(Modifier.fillMaxSize()) {
             val stroke = WaqtSpacing.countdownRingStroke.toPx()
             val inset = stroke / 2
-            val arcSize = androidx.compose.ui.geometry.Size(size.minDimension - stroke, size.minDimension - stroke)
-            val topLeft = androidx.compose.ui.geometry.Offset(
-                (size.width - size.minDimension) / 2 + inset,
-                (size.height - size.minDimension) / 2 + inset,
-            )
+            val arcSize =
+                androidx.compose.ui.geometry
+                    .Size(size.minDimension - stroke, size.minDimension - stroke)
+            val topLeft =
+                androidx.compose.ui.geometry.Offset(
+                    (size.width - size.minDimension) / 2 + inset,
+                    (size.height - size.minDimension) / 2 + inset,
+                )
             drawArc(Color.White.copy(alpha = 0.12f), 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
             drawArc(gold, -90f, 360f * animated, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(topLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize), color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center)
+            Text(
+                topLabel,
+                style =
+                    MaterialTheme.typography.labelSmall.copy(
+                        fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                    ),
+                color = Color.White.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center,
+            )
             Text(countdown, style = WaqtTheme.textStyles.countdown, color = Color.White, maxLines = 1, softWrap = false)
-            Text(bottomLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize), color = Color.White.copy(alpha = 0.75f))
+            Text(
+                bottomLabel,
+                style =
+                    MaterialTheme.typography.labelSmall.copy(
+                        fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                    ),
+                color = Color.White.copy(alpha = 0.75f),
+            )
         }
     }
 }

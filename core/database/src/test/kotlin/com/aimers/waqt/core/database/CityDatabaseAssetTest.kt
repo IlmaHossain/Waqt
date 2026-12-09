@@ -19,42 +19,61 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class CityDatabaseAssetTest {
-
     private lateinit var database: CityDatabase
 
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        database = Room.databaseBuilder(context, CityDatabase::class.java, "test-cities.db")
-            .createFromAsset(CityDatabase.ASSET)
-            .allowMainThreadQueries()
-            .build()
+        database =
+            Room
+                .databaseBuilder(context, CityDatabase::class.java, "test-cities.db")
+                .createFromAsset(CityDatabase.ASSET)
+                .allowMainThreadQueries()
+                .build()
     }
 
     @After
     fun tearDown() = database.close()
 
     @Test
-    fun assetOpensWithMatchingSchema() = runTest {
-        assertTrue(database.cityDao().count() > 30_000)
-    }
+    fun assetOpensWithMatchingSchema() =
+        runTest {
+            assertTrue(database.cityDao().count() > 30_000)
+        }
 
     @Test
-    fun englishPrefixFindsChattogramFirst() = runTest {
-        val results = database.cityDao().search("chatt*", 5)
-        assertEquals("Chattogram", results.first().name)
-        assertEquals("চট্টগ্রাম", results.first().nameBn)
-    }
+    fun englishPrefixFindsChattogramFirst() =
+        runTest {
+            val results = database.cityDao().search("chatt*", 5)
+            assertEquals("Chattogram", results.first().name)
+            assertEquals("চট্টগ্রাম", results.first().nameBn)
+        }
 
     @Test
-    fun banglaPrefixFindsCities() = runTest {
-        assertEquals("Chattogram", database.cityDao().search("চট্ট*", 5).first().name)
-        assertEquals("Dhaka", database.cityDao().search("ঢাকা*", 5).first().name)
-    }
+    fun banglaPrefixFindsCities() =
+        runTest {
+            assertEquals(
+                "Chattogram",
+                database
+                    .cityDao()
+                    .search("চট্ট*", 5)
+                    .first()
+                    .name,
+            )
+            assertEquals(
+                "Dhaka",
+                database
+                    .cityDao()
+                    .search("ঢাকা*", 5)
+                    .first()
+                    .name,
+            )
+        }
 
     @Test
-    fun boundingBoxAroundDhakaContainsDhaka() = runTest {
-        val names = database.cityDao().inBox(23.3, 24.3, 89.9, 90.9).map { it.name }
-        assertTrue("Dhaka" in names)
-    }
+    fun boundingBoxAroundDhakaContainsDhaka() =
+        runTest {
+            val names = database.cityDao().inBox(23.3, 24.3, 89.9, 90.9).map { it.name }
+            assertTrue("Dhaka" in names)
+        }
 }

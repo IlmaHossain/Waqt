@@ -10,4 +10,6 @@ enum class WaqtDispatcher { Default, IO }
 
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
-annotation class Dispatcher(val dispatcher: WaqtDispatcher)
+annotation class Dispatcher(
+    val dispatcher: WaqtDispatcher,
+)

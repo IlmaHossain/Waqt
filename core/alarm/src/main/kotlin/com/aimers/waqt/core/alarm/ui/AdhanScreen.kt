@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,14 +112,29 @@ fun AdhanScreen(
                 modifier = Modifier.padding(top = 28.dp),
             )
             Text(
-                if (prayer != null) prayer.label(isJumuah = prayer == Prayer.DHUHR && today?.isJumuah == true) else stringResource(R.string.adhan_test_title),
+                if (prayer !=
+                    null
+                ) {
+                    prayer.label(isJumuah = prayer == Prayer.DHUHR && today?.isJumuah == true)
+                } else {
+                    stringResource(R.string.adhan_test_title)
+                },
                 style = MaterialTheme.typography.displayMedium,
                 color = Color.White,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
             )
-            Text(stringResource(R.string.adhan_arabic_line), style = WaqtTheme.textStyles.arabic.copy(fontSize = 30.sp), color = colors.accentPaleText)
-            Text(stringResource(R.string.adhan_arabic_meaning), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.adhan_arabic_line),
+                style = WaqtTheme.textStyles.arabic.copy(fontSize = 30.sp),
+                color = colors.accentPaleText,
+            )
+            Text(
+                stringResource(R.string.adhan_arabic_meaning),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+            )
 
             if (alarm != null) PlayerCard(alarm, playback, formatter, Modifier.padding(top = 28.dp))
 
@@ -132,13 +146,29 @@ fun AdhanScreen(
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                ) { Text(stringResource(R.string.adhan_snooze_long), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }
+                ) {
+                    Text(
+                        stringResource(R.string.adhan_snooze_long),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Button(
                     onClick = onStop,
                     modifier = Modifier.weight(0.55f).heightIn(min = 56.dp),
                     shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentOnDark, contentColor = colors.heroDeep),
-                ) { Text(stringResource(R.string.adhan_stop_long), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) }
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = colors.accentOnDark,
+                            contentColor = colors.heroDeep,
+                        ),
+                ) {
+                    Text(
+                        stringResource(R.string.adhan_stop_long),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
             Text(
                 stringResource(R.string.adhan_volume_hint),
@@ -151,9 +181,21 @@ fun AdhanScreen(
 }
 
 @Composable
-private fun PlayerCard(alarm: ScheduledAlarm, playback: AdhanPlayback?, formatter: WaqtFormatter, modifier: Modifier = Modifier) {
+private fun PlayerCard(
+    alarm: ScheduledAlarm,
+    playback: AdhanPlayback?,
+    formatter: WaqtFormatter,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
-    val fraction = if (playback != null && playback.durationMs > 0) playback.positionMs.toFloat() / playback.durationMs else 0f
+    val fraction =
+        if (playback != null &&
+            playback.durationMs > 0
+        ) {
+            playback.positionMs.toFloat() / playback.durationMs
+        } else {
+            0f
+        }
     Column(
         modifier
             .fillMaxWidth()
@@ -216,18 +258,23 @@ private fun MosqueMark(modifier: Modifier = Modifier) {
         Canvas(Modifier.size(48.dp)) {
             val s = size.width / 48f
             val stroke = Stroke(2.2f * s, cap = StrokeCap.Round)
-            val dome = Path().apply {
-                moveTo(8 * s, 42 * s); lineTo(8 * s, 26 * s)
-                cubicTo(8 * s, 16 * s, 18 * s, 12 * s, 24 * s, 8 * s)
-                cubicTo(30 * s, 12 * s, 40 * s, 16 * s, 40 * s, 26 * s)
-                lineTo(40 * s, 42 * s)
-            }
+            val dome =
+                Path().apply {
+                    moveTo(8 * s, 42 * s)
+                    lineTo(8 * s, 26 * s)
+                    cubicTo(8 * s, 16 * s, 18 * s, 12 * s, 24 * s, 8 * s)
+                    cubicTo(30 * s, 12 * s, 40 * s, 16 * s, 40 * s, 26 * s)
+                    lineTo(40 * s, 42 * s)
+                }
             drawPath(dome, gold, style = stroke)
             drawLine(gold, Offset(4 * s, 42 * s), Offset(44 * s, 42 * s), 2.2f * s, StrokeCap.Round)
-            val door = Path().apply {
-                moveTo(20 * s, 42 * s); lineTo(20 * s, 33 * s)
-                cubicTo(20 * s, 29 * s, 28 * s, 29 * s, 28 * s, 33 * s); lineTo(28 * s, 42 * s)
-            }
+            val door =
+                Path().apply {
+                    moveTo(20 * s, 42 * s)
+                    lineTo(20 * s, 33 * s)
+                    cubicTo(20 * s, 29 * s, 28 * s, 29 * s, 28 * s, 33 * s)
+                    lineTo(28 * s, 42 * s)
+                }
             drawPath(door, gold, style = stroke)
             drawCircle(gold, 1.8f * s, Offset(24 * s, 5 * s), style = stroke)
         }

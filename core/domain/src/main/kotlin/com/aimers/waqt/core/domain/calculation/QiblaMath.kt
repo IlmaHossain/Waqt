@@ -24,14 +24,29 @@ object QiblaMath {
     /** Closer than this, the bearing is meaningless. */
     private const val AT_KAABA_KM = 1.0
 
-    fun qibla(latitude: Double, longitude: Double): QiblaDirection {
+    fun qibla(
+        latitude: Double,
+        longitude: Double,
+    ): QiblaDirection {
         val distance = distanceKm(latitude, longitude, Kaaba.LATITUDE, Kaaba.LONGITUDE)
-        val bearing = if (distance < AT_KAABA_KM) null else initialBearing(latitude, longitude, Kaaba.LATITUDE, Kaaba.LONGITUDE)
+        val bearing =
+            if (distance <
+                AT_KAABA_KM
+            ) {
+                null
+            } else {
+                initialBearing(latitude, longitude, Kaaba.LATITUDE, Kaaba.LONGITUDE)
+            }
         return QiblaDirection(bearing, distance)
     }
 
     /** θ = atan2(sin Δλ · cos φ2, cos φ1 · sin φ2 − sin φ1 · cos φ2 · cos Δλ), in [0, 360). */
-    fun initialBearing(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    fun initialBearing(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double,
+    ): Double {
         val phi1 = Math.toRadians(lat1)
         val phi2 = Math.toRadians(lat2)
         val dLambda = Math.toRadians(lon2 - lon1)
@@ -41,7 +56,12 @@ object QiblaMath {
     }
 
     /** Haversine great-circle distance. */
-    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    fun distanceKm(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double,
+    ): Double {
         val dPhi = Math.toRadians(lat2 - lat1)
         val dLambda = Math.toRadians(lon2 - lon1)
         val a = sin(dPhi / 2).pow(2) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLambda / 2).pow(2)
@@ -53,14 +73,20 @@ object QiblaMath {
     fun normalize(degrees: Float): Float = ((degrees % 360) + 360) % 360
 
     /** Shortest signed turn from [from] to [to], in (−180, 180]. */
-    fun delta(from: Float, to: Float): Float {
+    fun delta(
+        from: Float,
+        to: Float,
+    ): Float {
         val d = normalize(to - from)
         return if (d > 180f) d - 360f else d
     }
 
     /** Low-pass filter on the wrap-safe delta (PLAN: α ≈ 0.15), so 359° → 1° moves 2°, not 358°. */
-    fun smooth(previous: Float?, next: Float, alpha: Float = SMOOTHING_ALPHA): Float =
-        if (previous == null) normalize(next) else normalize(previous + alpha * delta(previous, next))
+    fun smooth(
+        previous: Float?,
+        next: Float,
+        alpha: Float = SMOOTHING_ALPHA,
+    ): Float = if (previous == null) normalize(next) else normalize(previous + alpha * delta(previous, next))
 
     const val SMOOTHING_ALPHA = 0.15f
 
@@ -70,7 +96,14 @@ object QiblaMath {
      */
     fun describe(bearing: Double): DirectionDescription {
         val b = normalize(bearing)
-        val cardinals = listOf(0.0 to CompassPoint.N, 90.0 to CompassPoint.E, 180.0 to CompassPoint.S, 270.0 to CompassPoint.W, 360.0 to CompassPoint.N)
+        val cardinals =
+            listOf(
+                0.0 to CompassPoint.N,
+                90.0 to CompassPoint.E,
+                180.0 to CompassPoint.S,
+                270.0 to CompassPoint.W,
+                360.0 to CompassPoint.N,
+            )
         val (center, cardinal) = cardinals.minBy { abs(b - it.first) }
         val off = b - center
         return when {
@@ -102,7 +135,11 @@ class AlignmentTracker(
         private set
 
     /** @return true if the state changed on this reading. */
-    fun update(heading: Float, bearing: Float, accuracy: CompassAccuracy = CompassAccuracy.HIGH): Boolean {
+    fun update(
+        heading: Float,
+        bearing: Float,
+        accuracy: CompassAccuracy = CompassAccuracy.HIGH,
+    ): Boolean {
         val off = abs(QiblaMath.delta(heading, bearing))
         val reliable = accuracy == CompassAccuracy.HIGH || accuracy == CompassAccuracy.MEDIUM
         val next = reliable && off <= if (aligned) exitDegrees else enterDegrees

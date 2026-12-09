@@ -29,26 +29,31 @@ fun rememberWaqtFormatter(): WaqtFormatter {
 }
 
 /** Non-Compose version for notifications and services, using [context]'s resources. */
-fun waqtFormatter(context: Context, language: AppLanguage = context.appLanguage()): WaqtFormatter {
+fun waqtFormatter(
+    context: Context,
+    language: AppLanguage = context.appLanguage(),
+): WaqtFormatter {
     val resources = context.resources
     return WaqtFormatter(
         language = language,
-        labels = FormatterLabels(
-            am = resources.getString(R.string.time_am),
-            pm = resources.getString(R.string.time_pm),
-            dayParts = DayPartLabels(
-                dawn = resources.getString(R.string.day_part_dawn),
-                morning = resources.getString(R.string.day_part_morning),
-                noon = resources.getString(R.string.day_part_noon),
-                afternoon = resources.getString(R.string.day_part_afternoon),
-                evening = resources.getString(R.string.day_part_evening),
-                night = resources.getString(R.string.day_part_night),
+        labels =
+            FormatterLabels(
+                am = resources.getString(R.string.time_am),
+                pm = resources.getString(R.string.time_pm),
+                dayParts =
+                    DayPartLabels(
+                        dawn = resources.getString(R.string.day_part_dawn),
+                        morning = resources.getString(R.string.day_part_morning),
+                        noon = resources.getString(R.string.day_part_noon),
+                        afternoon = resources.getString(R.string.day_part_afternoon),
+                        evening = resources.getString(R.string.day_part_evening),
+                        night = resources.getString(R.string.day_part_night),
+                    ),
+                gregorianMonths = resources.getStringArray(R.array.gregorian_months).toList(),
+                weekdays = resources.getStringArray(R.array.weekdays).toList(),
+                hijriMonths = resources.getStringArray(R.array.hijri_months).toList(),
+                hijriEra = resources.getString(R.string.hijri_era),
             ),
-            gregorianMonths = resources.getStringArray(R.array.gregorian_months).toList(),
-            weekdays = resources.getStringArray(R.array.weekdays).toList(),
-            hijriMonths = resources.getStringArray(R.array.hijri_months).toList(),
-            hijriEra = resources.getString(R.string.hijri_era),
-        ),
     )
 }
 

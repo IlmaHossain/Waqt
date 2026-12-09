@@ -47,52 +47,65 @@ data class SettingsUiState(
 )
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
-    observeLocation: ObserveLocationUseCase,
-    observeCalculationSettings: ObserveCalculationSettingsUseCase,
-    observeAppPreferences: ObserveAppPreferencesUseCase,
-    private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
-    private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
-    private val updateAppPreferences: UpdateAppPreferencesUseCase,
-    private val appLanguage: AppLanguageUseCase,
-    observeRules: ObserveReminderRulesUseCase,
-    private val getChecklist: GetReliabilityChecklistUseCase,
-) : ViewModel() {
+class SettingsViewModel
+    @Inject
+    constructor(
+        observeLocation: ObserveLocationUseCase,
+        observeCalculationSettings: ObserveCalculationSettingsUseCase,
+        observeAppPreferences: ObserveAppPreferencesUseCase,
+        private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
+        private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
+        private val updateAppPreferences: UpdateAppPreferencesUseCase,
+        private val appLanguage: AppLanguageUseCase,
+        observeRules: ObserveReminderRulesUseCase,
+        private val getChecklist: GetReliabilityChecklistUseCase,
+    ) : ViewModel() {
+        private val failing = MutableStateFlow<List<ReliabilityCheck>>(emptyList())
 
-    private val failing = MutableStateFlow<List<ReliabilityCheck>>(emptyList())
+        val uiState: StateFlow<SettingsUiState> =
+            combine(
+                combine(observeLocation.location, observeLocation.mode, ::Pair),
+                observeCalculationSettings(),
+                observeAppPreferences(),
+                observeRules(),
+                failing,
+            ) { (location, mode), settings, preferences, rules, failingChecks ->
+                SettingsUiState(
+                    location,
+                    mode,
+                    settings,
+                    preferences,
+                    location?.let {
+                        getTodayPrayerTimes(it, settings)
+                    },
+                    rules,
+                    failingChecks,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
-    val uiState: StateFlow<SettingsUiState> = combine(
-        combine(observeLocation.location, observeLocation.mode, ::Pair),
-        observeCalculationSettings(),
-        observeAppPreferences(),
-        observeRules(),
-        failing,
-    ) { (location, mode), settings, preferences, rules, failingChecks ->
-        SettingsUiState(location, mode, settings, preferences, location?.let { getTodayPrayerTimes(it, settings) }, rules, failingChecks)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
+        /** Re-reads the reliability checks; the fixes happen in system settings, so call on resume. */
+        fun refreshChecks() = launch { failing.value = getChecklist().filterNot { it.passed }.map { it.check } }
 
-    /** Re-reads the reliability checks; the fixes happen in system settings, so call on resume. */
-    fun refreshChecks() = launch { failing.value = getChecklist().filterNot { it.passed }.map { it.check } }
+        fun setMadhab(madhab: Madhab) = launch { updateCalculationSettings { it.copy(madhab = madhab) } }
 
-    fun setMadhab(madhab: Madhab) = launch { updateCalculationSettings { it.copy(madhab = madhab) } }
+        fun setLanguage(language: AppLanguage) = appLanguage.set(language)
 
-    fun setLanguage(language: AppLanguage) = appLanguage.set(language)
+        fun changeHijriOffset(delta: Int) =
+            launch {
+                updateAppPreferences {
+                    it.copy(hijriOffsetDays = (it.hijriOffsetDays + delta).coerceIn(AppPreferences.HIJRI_OFFSET_RANGE))
+                }
+            }
 
-    fun changeHijriOffset(delta: Int) = launch {
-        updateAppPreferences {
-            it.copy(hijriOffsetDays = (it.hijriOffsetDays + delta).coerceIn(AppPreferences.HIJRI_OFFSET_RANGE))
+        fun setThemeMode(mode: ThemeMode) = launch { updateAppPreferences { it.copy(themeMode = mode) } }
+
+        fun setDynamicColor(enabled: Boolean) = launch { updateAppPreferences { it.copy(useDynamicColor = enabled) } }
+
+        private fun launch(block: suspend () -> Unit) {
+            viewModelScope.launch { block() }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
         }
     }
-
-    fun setThemeMode(mode: ThemeMode) = launch { updateAppPreferences { it.copy(themeMode = mode) } }
-
-    fun setDynamicColor(enabled: Boolean) = launch { updateAppPreferences { it.copy(useDynamicColor = enabled) } }
-
-    private fun launch(block: suspend () -> Unit) {
-        viewModelScope.launch { block() }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
-}

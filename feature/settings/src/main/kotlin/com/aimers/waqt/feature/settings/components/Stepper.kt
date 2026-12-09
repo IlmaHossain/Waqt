@@ -42,16 +42,22 @@ fun Stepper(
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .widthIn(min = 56.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier =
+                Modifier
+                    .widthIn(min = 56.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
         )
         StepButton(WaqtIcons.Plus, increaseLabel, canIncrease, onIncrease)
     }
 }
 
 @Composable
-private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun StepButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     OutlinedIconButton(
         onClick = onClick,
         enabled = enabled,

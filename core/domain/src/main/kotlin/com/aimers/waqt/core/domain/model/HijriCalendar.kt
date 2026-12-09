@@ -14,7 +14,10 @@ import java.time.YearMonth
  * doesn't say which Gregorian evening to mark; they follow the design's labelling (Miraj on
  * 27 Rajab) on the Hijri day named.
  */
-enum class IslamicEvent(val hijriMonth: Int, val hijriDay: Int) {
+enum class IslamicEvent(
+    val hijriMonth: Int,
+    val hijriDay: Int,
+) {
     ISLAMIC_NEW_YEAR(1, 1),
     ASHURA(1, 10),
     MAWLID(3, 12),
@@ -29,7 +32,11 @@ enum class IslamicEvent(val hijriMonth: Int, val hijriDay: Int) {
     ;
 
     companion object {
-        fun on(date: HijriDate): List<IslamicEvent> = entries.filter { it.hijriMonth == date.month && it.hijriDay == date.day }
+        fun on(date: HijriDate): List<IslamicEvent> =
+            entries.filter {
+                it.hijriMonth == date.month &&
+                    it.hijriDay == date.day
+            }
     }
 }
 

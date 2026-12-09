@@ -17,7 +17,10 @@ android {
 // Exported schemas are test assets, so MigrationTestHelper can open the old versions. Configured
 // through the new DSL type: under AGP 9 the `android { sourceSets }` accessor fails a cast.
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
-    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
+    sourceSets
+        .getByName("test")
+        .assets.directories
+        .add("$projectDir/schemas")
 }
 
 dependencies {

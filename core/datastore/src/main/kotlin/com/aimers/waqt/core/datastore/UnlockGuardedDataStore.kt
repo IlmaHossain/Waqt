@@ -17,11 +17,11 @@ internal class UnlockGuardedDataStore<T>(
     private val context: Context,
     private val delegate: DataStore<T>,
 ) : DataStore<T> {
-
-    override val data: Flow<T> = flow {
-        checkUnlocked()
-        emitAll(delegate.data)
-    }
+    override val data: Flow<T> =
+        flow {
+            checkUnlocked()
+            emitAll(delegate.data)
+        }
 
     override suspend fun updateData(transform: suspend (t: T) -> T): T {
         checkUnlocked()

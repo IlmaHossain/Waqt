@@ -17,11 +17,12 @@ data class City(
     val longitude: Double,
     val zoneId: ZoneId,
 ) {
-    fun toGeoLocation(): GeoLocation = GeoLocation(
-        latitude = latitude,
-        longitude = longitude,
-        zoneId = zoneId,
-        name = name,
-        countryCode = countryCode,
-    )
+    fun toGeoLocation(): GeoLocation =
+        GeoLocation(
+            latitude = latitude,
+            longitude = longitude,
+            zoneId = zoneId,
+            name = name,
+            countryCode = countryCode,
+        )
 }

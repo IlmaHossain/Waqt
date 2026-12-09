@@ -60,19 +60,23 @@ import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 @HiltViewModel
-class SoundPickerViewModel @Inject constructor(
-    private val preview: PreviewSoundUseCase,
-) : ViewModel() {
-    val previewing: StateFlow<AdhanSound?> = preview.playing
+class SoundPickerViewModel
+    @Inject
+    constructor(
+        private val preview: PreviewSoundUseCase,
+    ) : ViewModel() {
+        val previewing: StateFlow<AdhanSound?> = preview.playing
 
-    /** Fajr previews its own version (FR-ADH-07, FR-ADH-08). */
-    fun togglePreview(sound: AdhanSound, prayer: Prayer) =
-        if (previewing.value == sound) preview.stop() else preview.play(sound, fajrVersion = prayer == Prayer.FAJR)
+        /** Fajr previews its own version (FR-ADH-07, FR-ADH-08). */
+        fun togglePreview(
+            sound: AdhanSound,
+            prayer: Prayer,
+        ) = if (previewing.value == sound) preview.stop() else preview.play(sound, fajrVersion = prayer == Prayer.FAJR)
 
-    fun stopPreview() = preview.stop()
+        fun stopPreview() = preview.stop()
 
-    override fun onCleared() = preview.stop()
-}
+        override fun onCleared() = preview.stop()
+    }
 
 @Composable
 fun SoundPickerRoute(
@@ -93,10 +97,27 @@ fun SoundPickerRoute(
     ) {
         WaqtTopBar(stringResource(R.string.sound_title, prayer.label()), onBack, stringResource(R.string.reminder_back))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            SectionLabel(stringResource(R.string.sound_section_full), Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp))
-            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, { viewModel.togglePreview(it, prayer) }, withPreview = true)
-            SectionLabel(stringResource(R.string.sound_section_short), Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
-            SoundGroup(AdhanSound.entries.filterNot { it.isFullAdhan }, current, previewing, onPick, { viewModel.togglePreview(it, prayer) }, withPreview = false)
+            SectionLabel(
+                stringResource(R.string.sound_section_full),
+                Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp),
+            )
+            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, {
+                viewModel.togglePreview(it, prayer)
+            }, withPreview = true)
+            SectionLabel(
+                stringResource(R.string.sound_section_short),
+                Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
+            )
+            SoundGroup(
+                AdhanSound.entries.filterNot {
+                    it.isFullAdhan
+                },
+                current,
+                previewing,
+                onPick,
+                { viewModel.togglePreview(it, prayer) },
+                withPreview = false,
+            )
             Row(
                 Modifier
                     .padding(top = 20.dp, bottom = 12.dp)
@@ -105,8 +126,17 @@ fun SoundPickerRoute(
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.sound_fajr_note), style = MaterialTheme.typography.bodyMedium, color = colors.onWarningContainer)
+                Icon(
+                    WaqtIcons.Warning,
+                    contentDescription = null,
+                    tint = colors.onAccentContainer,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    stringResource(R.string.sound_fajr_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onWarningContainer,
+                )
             }
             // Attribution required by the Fajr recording's CC BY 3.0 licence.
             Text(
@@ -155,22 +185,54 @@ private fun SoundGroup(
                 ) {
                     RadioIndicator(selected)
                     Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                        Text(stringResource(sound.titleRes()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                        if (withPreview) Text(stringResource(sound.detailRes()), style = MaterialTheme.typography.labelSmall.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(sound.titleRes()),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (withPreview) {
+                            Text(
+                                stringResource(sound.detailRes()),
+                                style =
+                                    MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                    ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    if (!withPreview) Text(stringResource(sound.detailRes()), style = MaterialTheme.typography.labelSmall.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!withPreview) {
+                        Text(
+                            stringResource(sound.detailRes()),
+                            style =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 if (withPreview) {
                     val playing = previewing == sound
                     val name = stringResource(sound.titleRes())
                     IconButton(onClick = { onPreview(sound) }, modifier = Modifier.size(48.dp)) {
                         Box(
-                            Modifier.size(40.dp).background(if (playing) MaterialTheme.colorScheme.primary else colors.surfaceVariant, CircleShape),
+                            Modifier
+                                .size(
+                                    40.dp,
+                                ).background(
+                                    if (playing) MaterialTheme.colorScheme.primary else colors.surfaceVariant,
+                                    CircleShape,
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 if (playing) PauseIcon else PlayIcon,
-                                contentDescription = stringResource(if (playing) R.string.sound_stop_preview else R.string.sound_play_preview, name),
+                                contentDescription =
+                                    stringResource(
+                                        if (playing) R.string.sound_stop_preview else R.string.sound_play_preview,
+                                        name,
+                                    ),
                                 tint = if (playing) MaterialTheme.colorScheme.onPrimary else colors.primaryText,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -186,6 +248,11 @@ private fun SoundGroup(
 private val PlayIcon: ImageVector by lazy { filledIcon("play", "M7 4.5v15l12-7.5z") }
 private val PauseIcon: ImageVector by lazy { filledIcon("pause", "M6 4h4v16H6zM14 4h4v16h-4z") }
 
-private fun filledIcon(name: String, d: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-    addPath(PathParser().parsePathString(d).toNodes(), fill = SolidColor(Color.Black))
-}.build()
+private fun filledIcon(
+    name: String,
+    d: String,
+) = ImageVector
+    .Builder(name, 24.dp, 24.dp, 24f, 24f)
+    .apply {
+        addPath(PathParser().parsePathString(d).toNodes(), fill = SolidColor(Color.Black))
+    }.build()

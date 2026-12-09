@@ -26,14 +26,25 @@ import java.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidAlarmSchedulerTest {
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
     private val scheduler = AndroidAlarmScheduler(context)
     private val base = Instant.parse("2026-12-03T09:36:00Z")
 
-    private fun alarm(prayer: Prayer, minutes: Long, kind: AlarmKind = AlarmKind.ADHAN) = base.plusSeconds(minutes * 60).let {
-        ScheduledAlarm(ScheduledAlarm.idFor(kind, prayer, it), kind, prayer, it, AdhanSound.MAKKAH, prayer == Prayer.FAJR, null)
+    private fun alarm(
+        prayer: Prayer,
+        minutes: Long,
+        kind: AlarmKind = AlarmKind.ADHAN,
+    ) = base.plusSeconds(minutes * 60).let {
+        ScheduledAlarm(
+            ScheduledAlarm.idFor(kind, prayer, it),
+            kind,
+            prayer,
+            it,
+            AdhanSound.MAKKAH,
+            prayer == Prayer.FAJR,
+            null,
+        )
     }
 
     @After
@@ -84,7 +95,10 @@ class AndroidAlarmSchedulerTest {
         assertEquals(3, shadowOf(alarmManager).scheduledAlarms.size)
 
         scheduler.cancelOneOff(AlarmKind.TEST)
-        val kinds = shadowOf(alarmManager).scheduledAlarms.map { shadowOf(it.operation).savedIntent.alarmOrNull()?.kind }
+        val kinds =
+            shadowOf(
+                alarmManager,
+            ).scheduledAlarms.map { shadowOf(it.operation).savedIntent.alarmOrNull()?.kind }
         assertEquals(setOf(AlarmKind.ADHAN, AlarmKind.SNOOZE), kinds.toSet())
         assertNotNull(kinds)
     }

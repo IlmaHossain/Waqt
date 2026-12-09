@@ -53,102 +53,105 @@ data class OnboardingUiState(
 sealed interface OnboardingEvent {
     /** A location was found or chosen; go to step 3. */
     data object LocationReady : OnboardingEvent
+
     data object Finished : OnboardingEvent
 }
 
 @HiltViewModel
-class OnboardingViewModel @Inject constructor(
-    private val savedState: SavedStateHandle,
-    private val appLanguage: AppLanguageUseCase,
-    private val detectCurrentLocation: DetectCurrentLocationUseCase,
-    private val setLocation: SetLocationUseCase,
-    private val applyRecommendedCalculation: ApplyRecommendedCalculationUseCase,
-    private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
-    private val completeOnboarding: CompleteOnboardingUseCase,
-    private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
-    observeLocation: ObserveLocationUseCase,
-    observeCalculationSettings: ObserveCalculationSettingsUseCase,
-) : ViewModel() {
+class OnboardingViewModel
+    @Inject
+    constructor(
+        private val savedState: SavedStateHandle,
+        private val appLanguage: AppLanguageUseCase,
+        private val detectCurrentLocation: DetectCurrentLocationUseCase,
+        private val setLocation: SetLocationUseCase,
+        private val applyRecommendedCalculation: ApplyRecommendedCalculationUseCase,
+        private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
+        private val completeOnboarding: CompleteOnboardingUseCase,
+        private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
+        observeLocation: ObserveLocationUseCase,
+        observeCalculationSettings: ObserveCalculationSettingsUseCase,
+    ) : ViewModel() {
+        private val selectedLanguage = MutableStateFlow(appLanguage.current())
+        private val locationStatus = MutableStateFlow(LocationStatus.IDLE)
 
-    private val selectedLanguage = MutableStateFlow(appLanguage.current())
-    private val locationStatus = MutableStateFlow(LocationStatus.IDLE)
+        private val events = Channel<OnboardingEvent>(Channel.BUFFERED)
+        val eventFlow: Flow<OnboardingEvent> = events.receiveAsFlow()
 
-    private val events = Channel<OnboardingEvent>(Channel.BUFFERED)
-    val eventFlow: Flow<OnboardingEvent> = events.receiveAsFlow()
+        val uiState: StateFlow<OnboardingUiState> =
+            combine(
+                selectedLanguage,
+                locationStatus,
+                observeLocation.location,
+                observeCalculationSettings(),
+            ) { language, status, location, settings ->
+                OnboardingUiState(
+                    selectedLanguage = language,
+                    locationStatus = status,
+                    location = location,
+                    settings = settings,
+                    recommended = location?.let { RecommendedCalculation.forCountry(it.countryCode) },
+                    preview = location?.let { getTodayPrayerTimes(it, settings) },
+                )
+            }.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                OnboardingUiState(selectedLanguage = selectedLanguage.value),
+            )
 
-    val uiState: StateFlow<OnboardingUiState> = combine(
-        selectedLanguage,
-        locationStatus,
-        observeLocation.location,
-        observeCalculationSettings(),
-    ) { language, status, location, settings ->
-        OnboardingUiState(
-            selectedLanguage = language,
-            locationStatus = status,
-            location = location,
-            settings = settings,
-            recommended = location?.let { RecommendedCalculation.forCountry(it.countryCode) },
-            preview = location?.let { getTodayPrayerTimes(it, settings) },
-        )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        OnboardingUiState(selectedLanguage = selectedLanguage.value),
-    )
+        fun selectLanguage(language: AppLanguage) {
+            selectedLanguage.value = language
+        }
 
-    fun selectLanguage(language: AppLanguage) {
-        selectedLanguage.value = language
-    }
+        /** Applies the language. The activity is recreated; this ViewModel and the back stack survive. */
+        fun confirmLanguage() = appLanguage.set(selectedLanguage.value)
 
-    /** Applies the language. The activity is recreated; this ViewModel and the back stack survive. */
-    fun confirmLanguage() = appLanguage.set(selectedLanguage.value)
+        fun onLocationPermissionResult(granted: Boolean) {
+            if (granted) detectLocation() else locationStatus.value = LocationStatus.NO_PERMISSION
+        }
 
-    fun onLocationPermissionResult(granted: Boolean) {
-        if (granted) detectLocation() else locationStatus.value = LocationStatus.NO_PERMISSION
-    }
-
-    fun detectLocation() {
-        if (locationStatus.value == LocationStatus.DETECTING) return
-        locationStatus.value = LocationStatus.DETECTING
-        viewModelScope.launch {
-            when (val result = detectCurrentLocation()) {
-                is DetectLocationResult.Found -> {
-                    setLocation(result.location, LocationMode.GPS)
-                    locationStatus.value = LocationStatus.IDLE
-                    events.send(OnboardingEvent.LocationReady)
+        fun detectLocation() {
+            if (locationStatus.value == LocationStatus.DETECTING) return
+            locationStatus.value = LocationStatus.DETECTING
+            viewModelScope.launch {
+                when (val result = detectCurrentLocation()) {
+                    is DetectLocationResult.Found -> {
+                        setLocation(result.location, LocationMode.GPS)
+                        locationStatus.value = LocationStatus.IDLE
+                        events.send(OnboardingEvent.LocationReady)
+                    }
+                    DetectLocationResult.NoPermission -> locationStatus.value = LocationStatus.NO_PERMISSION
+                    DetectLocationResult.Unavailable -> locationStatus.value = LocationStatus.UNAVAILABLE
                 }
-                DetectLocationResult.NoPermission -> locationStatus.value = LocationStatus.NO_PERMISSION
-                DetectLocationResult.Unavailable -> locationStatus.value = LocationStatus.UNAVAILABLE
             }
         }
-    }
 
-    /**
-     * Pre-selects method and madhab for the location's country (FR-ONB-03), once per country,
-     * so coming back to step 3 doesn't undo the user's own choice.
-     */
-    fun onMethodStepShown() {
-        viewModelScope.launch {
-            val location = uiState.first { it.location != null }.location ?: return@launch
-            val country = location.countryCode.orEmpty()
-            if (savedState.get<String>(KEY_RECOMMENDED_FOR) == country) return@launch
-            savedState[KEY_RECOMMENDED_FOR] = country
-            applyRecommendedCalculation(location)
+        /**
+         * Pre-selects method and madhab for the location's country (FR-ONB-03), once per country,
+         * so coming back to step 3 doesn't undo the user's own choice.
+         */
+        fun onMethodStepShown() {
+            viewModelScope.launch {
+                val location = uiState.first { it.location != null }.location ?: return@launch
+                val country = location.countryCode.orEmpty()
+                if (savedState.get<String>(KEY_RECOMMENDED_FOR) == country) return@launch
+                savedState[KEY_RECOMMENDED_FOR] = country
+                applyRecommendedCalculation(location)
+            }
+        }
+
+        fun selectMadhab(madhab: Madhab) {
+            viewModelScope.launch { updateCalculationSettings { it.copy(madhab = madhab) } }
+        }
+
+        fun finish() {
+            viewModelScope.launch {
+                if (completeOnboarding()) events.send(OnboardingEvent.Finished)
+            }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+            const val KEY_RECOMMENDED_FOR = "recommended_for_country"
         }
     }
-
-    fun selectMadhab(madhab: Madhab) {
-        viewModelScope.launch { updateCalculationSettings { it.copy(madhab = madhab) } }
-    }
-
-    fun finish() {
-        viewModelScope.launch {
-            if (completeOnboarding()) events.send(OnboardingEvent.Finished)
-        }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-        const val KEY_RECOMMENDED_FOR = "recommended_for_country"
-    }
-}

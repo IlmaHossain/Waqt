@@ -8,7 +8,12 @@ import com.aimers.waqt.core.domain.repository.DeclinationProvider
 import java.time.Instant
 import javax.inject.Inject
 
-class GeomagneticDeclinationProvider @Inject constructor() : DeclinationProvider {
-    override fun declinationDegrees(latitude: Double, longitude: Double, at: Instant): Float =
-        GeomagneticField(latitude.toFloat(), longitude.toFloat(), 0f, at.toEpochMilli()).declination
-}
+class GeomagneticDeclinationProvider
+    @Inject
+    constructor() : DeclinationProvider {
+        override fun declinationDegrees(
+            latitude: Double,
+            longitude: Double,
+            at: Instant,
+        ): Float = GeomagneticField(latitude.toFloat(), longitude.toFloat(), 0f, at.toEpochMilli()).declination
+    }

@@ -12,13 +12,14 @@ import androidx.compose.ui.unit.dp
  * extraSmall 10 = icon tile · small 14 = segmented track · medium 16 = primary button ·
  * large 24 = cards / grouped lists · extraLarge 28 = bottom sheet.
  */
-val WaqtShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
-)
+val WaqtShapes =
+    Shapes(
+        extraSmall = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(24.dp),
+        extraLarge = RoundedCornerShape(28.dp),
+    )
 
 /** Shapes with no M3 slot. */
 object WaqtExtraShapes {

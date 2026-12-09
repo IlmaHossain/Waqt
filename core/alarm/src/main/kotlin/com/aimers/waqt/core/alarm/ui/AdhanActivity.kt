@@ -27,7 +27,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class AdhanActivity : ComponentActivity() {
-
     private val viewModel: AdhanViewModel by viewModels()
 
     /** API 27+ has setters; on API 26 (minSdk) the same effect needs the deprecated window flags. */
@@ -56,7 +55,11 @@ class AdhanActivity : ComponentActivity() {
                 val today by viewModel.today.collectAsStateWithLifecycle()
                 var seenPlaying by remember { mutableStateOf(false) }
                 LaunchedEffect(playback) {
-                    if (playback != null) seenPlaying = true else if (seenPlaying) finish()
+                    if (playback != null) {
+                        seenPlaying = true
+                    } else if (seenPlaying) {
+                        finish()
+                    }
                 }
                 AdhanScreen(
                     alarm = playback?.alarm ?: launchedFor,
@@ -72,7 +75,10 @@ class AdhanActivity : ComponentActivity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent?,
+    ): Boolean {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             stopAdhan()
             return true

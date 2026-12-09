@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:WaqtDatabase.kt:WaqtDatabase.Companion$/** v2 adds the per-prayer "play on silent" override (FR-ADH-17). Existing rules keep following the global setting. */</ID>
+    <ID>MaxLineLength:WaqtDatabaseMigrationTest.kt:WaqtDatabaseMigrationTest$"SELECT trigger_value, sound, pre_reminder_min, play_on_silent FROM reminder_rule WHERE prayer = 'ASR'"</ID>
+  </CurrentIssues>
+</SmellBaseline>

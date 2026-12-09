@@ -38,34 +38,40 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     when (state) {
-        HomeUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-        }
-        HomeUiState.NoLocation -> Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.home_no_location), style = MaterialTheme.typography.bodyLarge)
-        }
-        is HomeUiState.Ready -> Column(
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            NextPrayerHero(
-                today = state.today,
-                onOpenLocation = onOpenLocation,
-                onToggleLanguage = onToggleLanguage,
-                onOpenNotifications = onOpenNotifications,
-            )
-            if (!notificationsOn) {
-                NotificationsOffBanner(onAllowNotifications, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
+        HomeUiState.Loading ->
+            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
-            TodayPrayersCard(
-                today = state.today,
-                onBellToggle = onBellToggle,
-                onEditReminder = onEditReminder,
-                onOpenMonthlyTable = onOpenMonthlyTable,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            )
-            Spacer(Modifier.height(16.dp))
-        }
+        HomeUiState.NoLocation ->
+            Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.home_no_location), style = MaterialTheme.typography.bodyLarge)
+            }
+        is HomeUiState.Ready ->
+            Column(
+                modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                NextPrayerHero(
+                    today = state.today,
+                    onOpenLocation = onOpenLocation,
+                    onToggleLanguage = onToggleLanguage,
+                    onOpenNotifications = onOpenNotifications,
+                )
+                if (!notificationsOn) {
+                    NotificationsOffBanner(
+                        onAllowNotifications,
+                        Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    )
+                }
+                TodayPrayersCard(
+                    today = state.today,
+                    onBellToggle = onBellToggle,
+                    onEditReminder = onEditReminder,
+                    onOpenMonthlyTable = onOpenMonthlyTable,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                )
+                Spacer(Modifier.height(16.dp))
+            }
     }
 }

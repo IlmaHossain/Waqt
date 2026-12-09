@@ -91,7 +91,13 @@ fun MethodStepScreen(
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    if (country != null) stringResource(R.string.onboarding_method_body, country) else stringResource(R.string.onboarding_method_body_generic),
+                    if (country !=
+                        null
+                    ) {
+                        stringResource(R.string.onboarding_method_body, country)
+                    } else {
+                        stringResource(R.string.onboarding_method_body_generic)
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -109,12 +115,25 @@ fun MethodStepScreen(
                 Column(Modifier.weight(1f)) {
                     if (state.recommended?.method == state.settings.method) {
                         Text(
-                            stringResource(R.string.onboarding_recommended).let { if (formatter.language == AppLanguage.ENGLISH) it.uppercase() else it },
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
+                            stringResource(R.string.onboarding_recommended).let {
+                                if (formatter.language ==
+                                    AppLanguage.ENGLISH
+                                ) {
+                                    it.uppercase()
+                                } else {
+                                    it
+                                }
+                            },
+                            style =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp,
+                                ),
                             color = colors.onAccentContainer,
-                            modifier = Modifier
-                                .background(colors.accentContainer, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                            modifier =
+                                Modifier
+                                    .background(colors.accentContainer, RoundedCornerShape(6.dp))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
                     Text(
@@ -130,16 +149,21 @@ fun MethodStepScreen(
                     )
                 }
                 TextButton(onClick = onChangeMethod, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.onboarding_change), style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
+                    Text(
+                        stringResource(R.string.onboarding_change),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.primaryText,
+                    )
                 }
             }
             Text(
                 stringResource(R.string.onboarding_madhab_title),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .padding(start = 24.dp, end = 24.dp, top = 20.dp)
-                    .semantics { heading() },
+                modifier =
+                    Modifier
+                        .padding(start = 24.dp, end = 24.dp, top = 20.dp)
+                        .semantics { heading() },
             )
             Row(
                 Modifier
@@ -153,9 +177,10 @@ fun MethodStepScreen(
                         madhab = madhab,
                         selected = state.settings.madhab == madhab,
                         onClick = { onSelectMadhab(madhab) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
                     )
                 }
             }
@@ -169,7 +194,13 @@ fun MethodStepScreen(
                 ) {
                     val city = state.location?.name?.forLanguage(formatter.language)
                     Text(
-                        if (city != null) stringResource(R.string.onboarding_preview_title, city) else stringResource(R.string.onboarding_preview_title_generic),
+                        if (city !=
+                            null
+                        ) {
+                            stringResource(R.string.onboarding_preview_title, city)
+                        } else {
+                            stringResource(R.string.onboarding_preview_title_generic)
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = Color.White.copy(alpha = 0.7f),
                     )
@@ -179,14 +210,21 @@ fun MethodStepScreen(
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     prayer.label(),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal),
+                                    style =
+                                        MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal,
+                                        ),
                                     color = if (highlight) colors.accentOnDark else Color.White.copy(alpha = 0.65f),
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                 )
                                 Text(
                                     formatter.timeShort(preview[prayer].start, preview.zoneId),
-                                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold),
+                                    style =
+                                        MaterialTheme.typography.titleSmall.copy(
+                                            fontSize = 14.sp,
+                                            fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold,
+                                        ),
                                     color = if (highlight) colors.accentOnDark else Color.White,
                                 )
                             }
@@ -206,7 +244,12 @@ fun MethodStepScreen(
 }
 
 @Composable
-private fun MadhabCard(madhab: Madhab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun MadhabCard(
+    madhab: Madhab,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = WaqtTheme.colors
     val shape = RoundedCornerShape(20.dp)
     Column(
@@ -219,10 +262,27 @@ private fun MadhabCard(madhab: Madhab, selected: Boolean, onClick: () -> Unit, m
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ShadowIllustration(longShadow = madhab == Madhab.HANAFI)
-        Text(stringResource(madhab.titleRes()), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp), color = MaterialTheme.colorScheme.onSurface)
         Text(
-            stringResource(if (madhab == Madhab.HANAFI) R.string.onboarding_hanafi_detail else R.string.onboarding_shafi_detail),
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal),
+            stringResource(madhab.titleRes()),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            stringResource(
+                if (madhab ==
+                    Madhab.HANAFI
+                ) {
+                    R.string.onboarding_hanafi_detail
+                } else {
+                    R.string.onboarding_shafi_detail
+                },
+            ),
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Normal,
+                ),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -236,7 +296,13 @@ private fun ShadowIllustration(longShadow: Boolean) {
         val s = size.width / 64f
         drawLine(colors.outline, Offset(4 * s, 36 * s), Offset(60 * s, 36 * s), 2 * s)
         drawLine(colors.primaryText, Offset(12 * s, 36 * s), Offset(12 * s, 14 * s), 3 * s, StrokeCap.Round)
-        drawLine(colors.accent, Offset(12 * s, 36 * s), Offset((if (longShadow) 56 else 34) * s, 36 * s), 4 * s, StrokeCap.Round)
+        drawLine(
+            colors.accent,
+            Offset(12 * s, 36 * s),
+            Offset((if (longShadow) 56 else 34) * s, 36 * s),
+            4 * s,
+            StrokeCap.Round,
+        )
         drawCircle(colors.accentOnDark, 5 * s, Offset(56 * s, 8 * s))
     }
 }

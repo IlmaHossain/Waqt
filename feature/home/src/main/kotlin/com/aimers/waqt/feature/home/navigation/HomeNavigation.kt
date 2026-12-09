@@ -15,7 +15,9 @@ data object HomeDestination
 
 /** @property epochDay the day to show; the default means today. */
 @Serializable
-data class MonthlyTableDestination(val epochDay: Long = MonthlyTableViewModel.NO_DATE)
+data class MonthlyTableDestination(
+    val epochDay: Long = MonthlyTableViewModel.NO_DATE,
+)
 
 fun NavGraphBuilder.monthlyTableScreen(onBack: () -> Unit) {
     composable<MonthlyTableDestination> { MonthlyTableRoute(onBack) }
@@ -28,6 +30,11 @@ fun NavGraphBuilder.homeScreen(
     onOpenMonthlyTable: () -> Unit,
 ) {
     composable<HomeDestination> {
-        HomeRoute(onOpenLocation = onOpenLocation, onOpenNotifications = onOpenNotifications, onEditReminder = onEditReminder, onOpenMonthlyTable = onOpenMonthlyTable)
+        HomeRoute(
+            onOpenLocation = onOpenLocation,
+            onOpenNotifications = onOpenNotifications,
+            onEditReminder = onEditReminder,
+            onOpenMonthlyTable = onOpenMonthlyTable,
+        )
     }
 }

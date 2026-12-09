@@ -36,34 +36,43 @@ data class QiblaUiState(
 )
 
 @HiltViewModel
-class QiblaViewModel @Inject constructor(
-    observeLocation: ObserveLocationUseCase,
-    private val getQiblaDirection: GetQiblaDirectionUseCase,
-    private val observeCompass: ObserveCompassUseCase,
-) : ViewModel() {
+class QiblaViewModel
+    @Inject
+    constructor(
+        observeLocation: ObserveLocationUseCase,
+        private val getQiblaDirection: GetQiblaDirectionUseCase,
+        private val observeCompass: ObserveCompassUseCase,
+    ) : ViewModel() {
+        private val tracker = AlignmentTracker()
+        private val haptics = Channel<Unit>(Channel.CONFLATED)
 
-    private val tracker = AlignmentTracker()
-    private val haptics = Channel<Unit>(Channel.CONFLATED)
+        /** Fires when the phone comes into line with the Qibla (FR-QIB-03). */
+        val alignedEvents: Flow<Unit> = haptics.receiveAsFlow()
 
-    /** Fires when the phone comes into line with the Qibla (FR-QIB-03). */
-    val alignedEvents: Flow<Unit> = haptics.receiveAsFlow()
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val uiState: StateFlow<QiblaUiState> =
+            observeLocation.location
+                .flatMapLatest { location ->
+                    if (location == null) return@flatMapLatest flowOf(QiblaUiState())
+                    val direction = getQiblaDirection(location)
+                    val base = QiblaUiState(location, direction, compassAvailable = observeCompass.isAvailable())
+                    if (!base.compassAvailable) return@flatMapLatest flowOf(base)
+                    observeCompass(location)
+                        .map { heading ->
+                            val bearing = direction.bearingDegrees?.toFloat()
+                            if (bearing != null &&
+                                tracker.update(heading.trueDegrees, bearing, heading.accuracy) &&
+                                tracker.aligned
+                            ) {
+                                haptics.trySend(Unit)
+                            }
+                            base.copy(heading = heading, aligned = tracker.aligned)
+                        }.onStart { emit(base) }
+                }
+                // The sensor stops a second after the screen is no longer visible (NFR-09).
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QiblaUiState())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<QiblaUiState> = observeLocation.location.flatMapLatest { location ->
-        if (location == null) return@flatMapLatest flowOf(QiblaUiState())
-        val direction = getQiblaDirection(location)
-        val base = QiblaUiState(location, direction, compassAvailable = observeCompass.isAvailable())
-        if (!base.compassAvailable) return@flatMapLatest flowOf(base)
-        observeCompass(location).map { heading ->
-            val bearing = direction.bearingDegrees?.toFloat()
-            if (bearing != null && tracker.update(heading.trueDegrees, bearing, heading.accuracy) && tracker.aligned) haptics.trySend(Unit)
-            base.copy(heading = heading, aligned = tracker.aligned)
-        }.onStart { emit(base) }
+        private companion object {
+            const val STOP_TIMEOUT_MS = 1_000L
+        }
     }
-        // The sensor stops a second after the screen is no longer visible (NFR-09).
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), QiblaUiState())
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 1_000L
-    }
-}

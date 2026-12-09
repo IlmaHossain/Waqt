@@ -20,26 +20,34 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
-    fun provideWaqtDatabase(@ApplicationContext context: Context): WaqtDatabase =
-        Room.databaseBuilder(context, WaqtDatabase::class.java, WaqtDatabase.NAME)
+    fun provideWaqtDatabase(
+        @ApplicationContext context: Context,
+    ): WaqtDatabase =
+        Room
+            .databaseBuilder(context, WaqtDatabase::class.java, WaqtDatabase.NAME)
             .addMigrations(*WaqtDatabase.ALL_MIGRATIONS)
             .build()
 
     @Provides
     @Singleton
-    fun provideCityDatabase(@ApplicationContext context: Context): CityDatabase =
-        Room.databaseBuilder(context, CityDatabase::class.java, CityDatabase.NAME)
+    fun provideCityDatabase(
+        @ApplicationContext context: Context,
+    ): CityDatabase =
+        Room
+            .databaseBuilder(context, CityDatabase::class.java, CityDatabase.NAME)
             .createFromAsset(CityDatabase.ASSET)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Provides
     @Singleton
-    fun provideAlarmDatabase(@ApplicationContext context: Context): AlarmDatabase =
-        Room.databaseBuilder(context, AlarmDatabase::class.java, AlarmDatabase.NAME)
+    fun provideAlarmDatabase(
+        @ApplicationContext context: Context,
+    ): AlarmDatabase =
+        Room
+            .databaseBuilder(context, AlarmDatabase::class.java, AlarmDatabase.NAME)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

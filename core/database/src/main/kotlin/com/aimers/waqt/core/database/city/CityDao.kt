@@ -8,7 +8,6 @@ import androidx.room.Query
 
 @Dao
 interface CityDao {
-
     /** @param match an FTS4 MATCH expression, e.g. `chatt*` or `চট্ট*`. Biggest cities first. */
     @Query(
         """
@@ -19,7 +18,10 @@ interface CityDao {
         LIMIT :limit
         """,
     )
-    suspend fun search(match: String, limit: Int): List<CityEntity>
+    suspend fun search(
+        match: String,
+        limit: Int,
+    ): List<CityEntity>
 
     /** Candidates inside a lat/lon box; the caller picks the closest by great-circle distance. */
     @Query(
@@ -28,7 +30,12 @@ interface CityDao {
         WHERE latitude BETWEEN :minLat AND :maxLat AND longitude BETWEEN :minLon AND :maxLon
         """,
     )
-    suspend fun inBox(minLat: Double, maxLat: Double, minLon: Double, maxLon: Double): List<CityEntity>
+    suspend fun inBox(
+        minLat: Double,
+        maxLat: Double,
+        minLon: Double,
+        maxLon: Double,
+    ): List<CityEntity>
 
     @Query("SELECT COUNT(*) FROM city")
     suspend fun count(): Int

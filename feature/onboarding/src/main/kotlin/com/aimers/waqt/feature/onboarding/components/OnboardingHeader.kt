@@ -32,9 +32,14 @@ import com.aimers.waqt.feature.onboarding.R
 
 /** @param step 0-based. */
 @Composable
-fun OnboardingHeader(step: Int, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun OnboardingHeader(
+    step: Int,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
-    val stepLabel = stringResource(R.string.onboarding_step_a11y, formatter.number(step + 1), formatter.number(TOTAL_STEPS))
+    val stepLabel =
+        stringResource(R.string.onboarding_step_a11y, formatter.number(step + 1), formatter.number(TOTAL_STEPS))
     Row(
         modifier
             .fillMaxWidth()
@@ -43,7 +48,12 @@ fun OnboardingHeader(step: Int, onBack: () -> Unit, modifier: Modifier = Modifie
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(WaqtIcons.Back, stringResource(R.string.onboarding_back), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+            Icon(
+                WaqtIcons.Back,
+                stringResource(R.string.onboarding_back),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             StepDots(

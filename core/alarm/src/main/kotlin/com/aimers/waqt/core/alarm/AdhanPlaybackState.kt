@@ -17,13 +17,15 @@ data class AdhanPlayback(
 )
 
 @Singleton
-class AdhanPlaybackState @Inject constructor() {
-    private val state = MutableStateFlow<AdhanPlayback?>(null)
+class AdhanPlaybackState
+    @Inject
+    constructor() {
+        private val state = MutableStateFlow<AdhanPlayback?>(null)
 
-    /** The adhan now playing, or `null` when nothing is. */
-    val current: StateFlow<AdhanPlayback?> = state.asStateFlow()
+        /** The adhan now playing, or `null` when nothing is. */
+        val current: StateFlow<AdhanPlayback?> = state.asStateFlow()
 
-    internal fun set(value: AdhanPlayback?) {
-        state.value = value
+        internal fun set(value: AdhanPlayback?) {
+            state.value = value
+        }
     }
-}

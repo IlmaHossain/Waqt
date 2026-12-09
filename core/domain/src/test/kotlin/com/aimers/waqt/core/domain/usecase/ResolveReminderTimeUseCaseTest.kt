@@ -17,17 +17,19 @@ import org.junit.jupiter.api.Test
 import java.time.LocalTime
 
 class ResolveReminderTimeUseCaseTest {
-
     private val resolve = ResolveReminderTimeUseCase()
 
     // Asr 16:00–17:00, the example from the plan.
     private val asr = PrayerWindow(Prayer.ASR, dhakaInstant("2026-12-03", "16:00"), dhakaInstant("2026-12-03", "17:00"))
 
     // Isha crosses midnight.
-    private val isha = PrayerWindow(Prayer.ISHA, dhakaInstant("2026-12-03", "18:31"), dhakaInstant("2026-12-04", "05:05"))
+    private val isha =
+        PrayerWindow(Prayer.ISHA, dhakaInstant("2026-12-03", "18:31"), dhakaInstant("2026-12-04", "05:05"))
 
-    private fun rule(trigger: ReminderTrigger, prayer: Prayer = Prayer.ASR) =
-        ReminderRule(prayer, enabled = true, trigger = trigger, sound = AdhanSound.MAKKAH)
+    private fun rule(
+        trigger: ReminderTrigger,
+        prayer: Prayer = Prayer.ASR,
+    ) = ReminderRule(prayer, enabled = true, trigger = trigger, sound = AdhanSound.MAKKAH)
 
     @Test
     fun `FR-ADH-02 at start fires at window start`() {

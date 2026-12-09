@@ -34,11 +34,12 @@ fun HomeRoute(
         viewModel.refreshPermissions()
         onPauseOrDispose { }
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // Denied again (or "don't ask again"): the dialog won't show, so open settings instead.
-        if (!granted) SystemSettingsIntents.openNotificationSettings(context)
-        viewModel.refreshPermissions()
-    }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            // Denied again (or "don't ask again"): the dialog won't show, so open settings instead.
+            if (!granted) SystemSettingsIntents.openNotificationSettings(context)
+            viewModel.refreshPermissions()
+        }
     HomeScreen(
         state = state,
         notificationsOn = notificationsOn,

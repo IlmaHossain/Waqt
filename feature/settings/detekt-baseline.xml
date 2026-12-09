@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:DiagnosticsScreen.kt:"Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}"</ID>
+    <ID>MaxLineLength:DiagnosticsScreen.kt:"Do Not Disturb: ${status.dndActive} · Ringer: ${status.ringerMode} · Alarm volume: ${status.alarmVolumePercent}%"</ID>
+  </CurrentIssues>
+</SmellBaseline>

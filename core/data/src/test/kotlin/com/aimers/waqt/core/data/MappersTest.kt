@@ -36,15 +36,15 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 class MappersTest {
-
     @Test
     fun `calculation settings round trip`() {
-        val settings = CalculationSettings(
-            method = CalculationMethod.MUSLIM_WORLD_LEAGUE,
-            madhab = Madhab.SHAFI,
-            highLatitudeRule = HighLatitudeRule.TWILIGHT_ANGLE,
-            adjustmentsMinutes = mapOf(Prayer.ISHA to 2),
-        )
+        val settings =
+            CalculationSettings(
+                method = CalculationMethod.MUSLIM_WORLD_LEAGUE,
+                madhab = Madhab.SHAFI,
+                highLatitudeRule = HighLatitudeRule.TWILIGHT_ANGLE,
+                adjustmentsMinutes = mapOf(Prayer.ISHA to 2),
+            )
         assertEquals(settings, UserSettings().withCalculationSettings(settings).toCalculationSettings())
     }
 
@@ -82,7 +82,15 @@ class MappersTest {
             ReminderTrigger.BeforeEnd(10),
             ReminderTrigger.ExactTime(LocalTime.of(16, 30)),
         ).forEach { trigger ->
-            val rule = ReminderRule(Prayer.ASR, true, trigger, AdhanSound.MADINAH, preReminderMinutes = 10, playOnSilent = false)
+            val rule =
+                ReminderRule(
+                    Prayer.ASR,
+                    true,
+                    trigger,
+                    AdhanSound.MADINAH,
+                    preReminderMinutes = 10,
+                    playOnSilent = false,
+                )
             assertEquals(rule, rule.toEntity().toDomain())
         }
     }
@@ -90,8 +98,25 @@ class MappersTest {
     @Test
     fun `scheduled alarms round trip, including a test alarm with no prayer`() {
         listOf(
-            ScheduledAlarm("ADHAN:ASR:1", AlarmKind.ADHAN, Prayer.ASR, Instant.ofEpochSecond(1_800_000_000), AdhanSound.MAKKAH, false, false, clamped = true),
-            ScheduledAlarm("TEST:-:2", AlarmKind.TEST, null, Instant.ofEpochSecond(1_800_000_060), AdhanSound.MAKKAH, false, null),
+            ScheduledAlarm(
+                "ADHAN:ASR:1",
+                AlarmKind.ADHAN,
+                Prayer.ASR,
+                Instant.ofEpochSecond(1_800_000_000),
+                AdhanSound.MAKKAH,
+                false,
+                false,
+                clamped = true,
+            ),
+            ScheduledAlarm(
+                "TEST:-:2",
+                AlarmKind.TEST,
+                null,
+                Instant.ofEpochSecond(1_800_000_060),
+                AdhanSound.MAKKAH,
+                false,
+                null,
+            ),
         ).forEach { assertEquals(it, it.toEntity().toDomain()) }
     }
 

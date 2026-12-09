@@ -15,8 +15,15 @@ import com.aimers.waqt.feature.reminder.list.RemindersRoute
 import com.aimers.waqt.feature.reminder.sound.SoundPickerRoute
 import kotlinx.serialization.Serializable
 
-@Serializable data class ReminderEditorDestination(val prayer: Prayer)
-@Serializable data class SoundPickerDestination(val prayer: Prayer, val current: String)
+@Serializable data class ReminderEditorDestination(
+    val prayer: Prayer,
+)
+
+@Serializable data class SoundPickerDestination(
+    val prayer: Prayer,
+    val current: String,
+)
+
 @Serializable data object RemindersDestination
 
 fun NavGraphBuilder.reminderScreens(navController: NavController) {
@@ -33,7 +40,10 @@ fun NavGraphBuilder.reminderScreens(navController: NavController) {
             prayer = route.prayer,
             current = AdhanSound.entries.firstOrNull { it.name == route.current } ?: AdhanSound.MAKKAH,
             onPick = { sound ->
-                navController.previousBackStackEntry?.savedStateHandle?.set(ReminderEditorViewModel.KEY_PICKED_SOUND, sound.name)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    ReminderEditorViewModel.KEY_PICKED_SOUND,
+                    sound.name,
+                )
                 navController.popBackStack()
             },
             onBack = navController::popBackStack,

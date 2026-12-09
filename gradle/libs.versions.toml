@@ -12,6 +12,10 @@ targetSdk = "37"
 minSdk = "26"
 jvmTarget = "17"
 
+# Static analysis
+detekt = "2.0.0-alpha.7"
+ktlintGradle = "14.2.0"
+
 # Kotlin / domain
 coroutines = "1.11.0"
 adhan2 = "0.0.7"
@@ -114,6 +118,8 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 room = { id = "androidx.room", version.ref = "room" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 
 # Convention plugins from build-logic/
 waqt-android-application = { id = "waqt.android.application" }

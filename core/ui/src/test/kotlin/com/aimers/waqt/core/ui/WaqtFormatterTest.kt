@@ -14,31 +14,47 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class WaqtFormatterTest {
+    private val english =
+        WaqtFormatter(
+            AppLanguage.ENGLISH,
+            FormatterLabels(
+                am = "AM",
+                pm = "PM",
+                dayParts = DayPartLabels("", "", "", "", "", ""),
+                gregorianMonths =
+                    listOf(
+                        "January",
+                        "February",
+                        "March",
+                        "April",
+                        "May",
+                        "June",
+                        "July",
+                        "August",
+                        "September",
+                        "October",
+                        "November",
+                        "December",
+                    ),
+                weekdays = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+                hijriMonths = (1..12).map { if (it == 6) "Jumada al-Akhirah" else "M$it" },
+                hijriEra = "AH",
+            ),
+        )
 
-    private val english = WaqtFormatter(
-        AppLanguage.ENGLISH,
-        FormatterLabels(
-            am = "AM", pm = "PM",
-            dayParts = DayPartLabels("", "", "", "", "", ""),
-            gregorianMonths = listOf("January", "February", "March", "April", "May", "June", "July", "August",
-                "September", "October", "November", "December"),
-            weekdays = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
-            hijriMonths = (1..12).map { if (it == 6) "Jumada al-Akhirah" else "M$it" },
-            hijriEra = "AH",
-        ),
-    )
-
-    private val bangla = WaqtFormatter(
-        AppLanguage.BANGLA,
-        FormatterLabels(
-            am = "", pm = "",
-            dayParts = DayPartLabels("ভোর", "সকাল", "দুপুর", "বিকাল", "সন্ধ্যা", "রাত"),
-            gregorianMonths = (1..12).map { if (it == 12) "ডিসেম্বর" else "m$it" },
-            weekdays = listOf("সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার"),
-            hijriMonths = (1..12).map { if (it == 6) "জমাদিউস সানি" else "h$it" },
-            hijriEra = "হিজরি",
-        ),
-    )
+    private val bangla =
+        WaqtFormatter(
+            AppLanguage.BANGLA,
+            FormatterLabels(
+                am = "",
+                pm = "",
+                dayParts = DayPartLabels("ভোর", "সকাল", "দুপুর", "বিকাল", "সন্ধ্যা", "রাত"),
+                gregorianMonths = (1..12).map { if (it == 12) "ডিসেম্বর" else "m$it" },
+                weekdays = listOf("সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার"),
+                hijriMonths = (1..12).map { if (it == 6) "জমাদিউস সানি" else "h$it" },
+                hijriEra = "হিজরি",
+            ),
+        )
 
     @ParameterizedTest(name = "{0} → {1}")
     @CsvSource(
@@ -55,13 +71,19 @@ class WaqtFormatterTest {
         "20:15, রাত ৮:১৫",
         "00:30, রাত ১২:৩০",
     )
-    fun `FR-LANG-03 Bangla times use day-part words and Bangla digits`(time: String, expected: String) {
+    fun `FR-LANG-03 Bangla times use day-part words and Bangla digits`(
+        time: String,
+        expected: String,
+    ) {
         assertEquals(expected, bangla.time(LocalTime.parse(time)))
     }
 
     @ParameterizedTest(name = "{0} → {1}")
     @CsvSource("05:03, 5:03 AM", "11:50, 11:50 AM", "12:05, 12:05 PM", "15:36, 3:36 PM", "00:30, 12:30 AM")
-    fun `English times use 12-hour clock with AM and PM`(time: String, expected: String) {
+    fun `English times use 12-hour clock with AM and PM`(
+        time: String,
+        expected: String,
+    ) {
         assertEquals(expected, english.time(LocalTime.parse(time)))
     }
 

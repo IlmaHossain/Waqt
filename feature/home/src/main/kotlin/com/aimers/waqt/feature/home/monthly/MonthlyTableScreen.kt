@@ -51,13 +51,20 @@ import com.aimers.waqt.core.ui.shortTitleRes
 import com.aimers.waqt.feature.home.R
 
 @Composable
-fun MonthlyTableRoute(onBack: () -> Unit, viewModel: MonthlyTableViewModel = hiltViewModel()) {
+fun MonthlyTableRoute(
+    onBack: () -> Unit,
+    viewModel: MonthlyTableViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     MonthlyTableScreen(state, onBack)
 }
 
 @Composable
-fun MonthlyTableScreen(state: MonthlyTableUiState?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun MonthlyTableScreen(
+    state: MonthlyTableUiState?,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         WaqtTopBar(
@@ -67,13 +74,28 @@ fun MonthlyTableScreen(state: MonthlyTableUiState?, onBack: () -> Unit, modifier
         )
         if (state == null) return@Column
         Column(Modifier.verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
-            val madhab = stringResource(if (state.settings.madhab == Madhab.HANAFI) R.string.home_madhab_hanafi else R.string.home_madhab_shafi)
-            val subtitle = listOfNotNull(
-                state.location.name?.forLanguage(formatter.language),
-                stringResource(R.string.home_method, stringResource(state.settings.method.shortTitleRes())),
-                madhab,
-            ).joinToString(" · ")
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 68.dp, end = 20.dp))
+            val madhab =
+                stringResource(
+                    if (state.settings.madhab ==
+                        Madhab.HANAFI
+                    ) {
+                        R.string.home_madhab_hanafi
+                    } else {
+                        R.string.home_madhab_shafi
+                    },
+                )
+            val subtitle =
+                listOfNotNull(
+                    state.location.name?.forLanguage(formatter.language),
+                    stringResource(R.string.home_method, stringResource(state.settings.method.shortTitleRes())),
+                    madhab,
+                ).joinToString(" · ")
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 68.dp, end = 20.dp),
+            )
             Table(state, formatter)
             Text(
                 stringResource(R.string.home_table_footnote),
@@ -86,7 +108,10 @@ fun MonthlyTableScreen(state: MonthlyTableUiState?, onBack: () -> Unit, modifier
 }
 
 @Composable
-private fun Table(state: MonthlyTableUiState, formatter: WaqtFormatter) {
+private fun Table(
+    state: MonthlyTableUiState,
+    formatter: WaqtFormatter,
+) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(
         Modifier
@@ -117,34 +142,49 @@ private fun Table(state: MonthlyTableUiState, formatter: WaqtFormatter) {
 }
 
 @Composable
-private fun DayRow(day: DailyPrayerTimes, state: MonthlyTableUiState, formatter: WaqtFormatter, weekday: String, names: List<String>) {
+private fun DayRow(
+    day: DailyPrayerTimes,
+    state: MonthlyTableUiState,
+    formatter: WaqtFormatter,
+    weekday: String,
+    names: List<String>,
+) {
     val today = day.date == state.today
     val shape = RoundedCornerShape(6.dp)
     val times = Prayer.entries.map { formatter.timeShort(day[it].start, state.location.zoneId) }
-    val spoken = formatter.gregorianDate(day.date) + ", " + names.zip(times).joinToString(", ") { (name, time) -> "$name $time" }
+    val spoken =
+        formatter.gregorianDate(day.date) + ", " + names.zip(times).joinToString(", ") { (name, time) -> "$name $time" }
     TableRow(
         date = formatter.number(day.date.dayOfMonth),
         day = weekday,
         times = times,
         bold = today,
         color = if (today) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        dayColor = when {
-            today -> WaqtTheme.colors.accentPaleText
-            day.isFriday -> WaqtTheme.colors.primaryText
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        modifier = Modifier
-            .heightIn(min = 22.dp)
-            .background(
-                when {
-                    today -> MaterialTheme.colorScheme.primary
-                    day.isFriday -> WaqtTheme.colors.primaryContainer.copy(alpha = 0.4f)
-                    else -> Color.Transparent
-                },
-                shape,
-            )
-            .then(if (day.date == state.focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
-            .semantics(mergeDescendants = true) { contentDescription = spoken },
+        dayColor =
+            when {
+                today -> WaqtTheme.colors.accentPaleText
+                day.isFriday -> WaqtTheme.colors.primaryText
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        modifier =
+            Modifier
+                .heightIn(min = 22.dp)
+                .background(
+                    when {
+                        today -> MaterialTheme.colorScheme.primary
+                        day.isFriday -> WaqtTheme.colors.primaryContainer.copy(alpha = 0.4f)
+                        else -> Color.Transparent
+                    },
+                    shape,
+                ).then(
+                    if (day.date ==
+                        state.focused
+                    ) {
+                        Modifier.border(1.dp, MaterialTheme.colorScheme.primary, shape)
+                    } else {
+                        Modifier
+                    },
+                ).semantics(mergeDescendants = true) { contentDescription = spoken },
     )
 }
 
@@ -159,17 +199,35 @@ private fun TableRow(
     dayColor: Color = color,
     asrColor: Color = color,
 ) {
-    val style = MaterialTheme.typography.bodySmall.copy(
-        fontSize = if (day.isEmpty()) 11.sp else 12.sp,
-        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-        fontFeatureSettings = "tnum",
-    )
+    val style =
+        MaterialTheme.typography.bodySmall.copy(
+            fontSize = if (day.isEmpty()) 11.sp else 12.sp,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+            fontFeatureSettings = "tnum",
+        )
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(DATE_WEIGHT).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(date, style = style, color = color, maxLines = 1)
             if (day.isNotEmpty()) Text(" $day", style = style.copy(fontSize = 10.sp), color = dayColor, maxLines = 1)
         }
-        times.forEachIndexed { i, it -> Text(it, style = style, color = if (i == Prayer.ASR.ordinal) asrColor else color, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f)) }
+        times.forEachIndexed { i, it ->
+            Text(
+                it,
+                style = style,
+                color =
+                    if (i ==
+                        Prayer.ASR.ordinal
+                    ) {
+                        asrColor
+                    } else {
+                        color
+                    },
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

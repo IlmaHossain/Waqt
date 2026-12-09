@@ -66,7 +66,10 @@ import com.aimers.waqt.feature.settings.R
 import java.time.ZoneId
 
 @Composable
-fun DiagnosticsRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltViewModel()) {
+fun DiagnosticsRoute(
+    onBack: () -> Unit,
+    viewModel: ReliabilityViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val formatter = rememberWaqtFormatter()
@@ -76,25 +79,67 @@ fun DiagnosticsRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltV
         viewModel.refresh()
         onPauseOrDispose { }
     }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.navigationBars)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(
+                MaterialTheme.colorScheme.background,
+            ).windowInsetsPadding(WindowInsets.navigationBars),
+    ) {
         WaqtTopBar(stringResource(R.string.diagnostics_title), onBack, stringResource(R.string.settings_back))
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             TestCard(state, formatter, onTest = viewModel::scheduleTest, onCancel = viewModel::cancelTest)
 
             SectionLabel(stringResource(R.string.diagnostics_status), Modifier.padding(top = 12.dp))
             val status = state.status
             WaqtCard {
-                StatusRow(stringResource(R.string.check_notifications), status?.notificationsAllowed, onFix = { SystemSettingsIntents.openNotificationSettings(context) })
+                StatusRow(stringResource(R.string.check_notifications), status?.notificationsAllowed, onFix = {
+                    SystemSettingsIntents.openNotificationSettings(context)
+                })
                 RowDivider()
-                StatusRow(stringResource(R.string.diagnostics_exact), status?.exactAlarmsAllowed, onFix = { SystemSettingsIntents.openExactAlarmSettings(context) })
+                StatusRow(stringResource(R.string.diagnostics_exact), status?.exactAlarmsAllowed, onFix = {
+                    SystemSettingsIntents.openExactAlarmSettings(context)
+                })
                 RowDivider()
-                StatusRow(stringResource(R.string.diagnostics_full_screen), status?.fullScreenAllowed, onFix = { SystemSettingsIntents.openFullScreenSettings(context) })
+                StatusRow(stringResource(R.string.diagnostics_full_screen), status?.fullScreenAllowed, onFix = {
+                    SystemSettingsIntents.openFullScreenSettings(context)
+                })
                 RowDivider()
-                StatusRow(stringResource(R.string.check_battery), status?.batteryUnrestricted, okText = R.string.diagnostics_unrestricted, badText = R.string.diagnostics_restricted, onFix = { SystemSettingsIntents.openBatterySettings(context) })
+                StatusRow(
+                    stringResource(
+                        R.string.check_battery,
+                    ),
+                    status?.batteryUnrestricted,
+                    okText = R.string.diagnostics_unrestricted,
+                    badText = R.string.diagnostics_restricted,
+                    onFix = {
+                        SystemSettingsIntents.openBatterySettings(context)
+                    },
+                )
                 RowDivider()
-                ValueRow(stringResource(R.string.diagnostics_dnd), stringResource(if (status?.dndActive == true) R.string.diagnostics_on else R.string.diagnostics_off))
+                ValueRow(
+                    stringResource(R.string.diagnostics_dnd),
+                    stringResource(
+                        if (status?.dndActive ==
+                            true
+                        ) {
+                            R.string.diagnostics_on
+                        } else {
+                            R.string.diagnostics_off
+                        },
+                    ),
+                )
                 RowDivider()
-                ValueRow(stringResource(R.string.diagnostics_alarm_volume), status?.let { formatter.digits("${it.alarmVolumePercent}%") }.orEmpty())
+                ValueRow(
+                    stringResource(R.string.diagnostics_alarm_volume),
+                    status
+                        ?.let {
+                            formatter.digits("${it.alarmVolumePercent}%")
+                        }.orEmpty(),
+                )
             }
 
             SectionLabel(stringResource(R.string.diagnostics_scheduled), Modifier.padding(top = 12.dp))
@@ -107,16 +152,30 @@ fun DiagnosticsRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltV
                     if (index != state.prayerAlarms.lastIndex || state.lastOutcome != null) RowDivider()
                 }
                 state.lastOutcome?.let { last ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                stringResource(R.string.diagnostics_last, last.prayer?.label() ?: stringResource(R.string.diagnostics_test_name)),
+                                stringResource(
+                                    R.string.diagnostics_last,
+                                    last.prayer?.label() ?: stringResource(R.string.diagnostics_test_name),
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            Text(stringResource(outcomeText(last.outcome)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(outcomeText(last.outcome)),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        Text(formatter.time(last.scheduledAt, zone), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            formatter.time(last.scheduledAt, zone),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
@@ -125,13 +184,24 @@ fun DiagnosticsRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltV
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp),
                 shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(1.dp, colors.outline),
-            ) { Text(stringResource(R.string.diagnostics_share), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
+            ) {
+                Text(
+                    stringResource(R.string.diagnostics_share),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun TestCard(state: ReliabilityUiState, formatter: WaqtFormatter, onTest: () -> Unit, onCancel: () -> Unit) {
+private fun TestCard(
+    state: ReliabilityUiState,
+    formatter: WaqtFormatter,
+    onTest: () -> Unit,
+    onCancel: () -> Unit,
+) {
     val colors = WaqtTheme.colors
     val remaining = state.testRemaining
     Column {
@@ -148,27 +218,71 @@ private fun TestCard(state: ReliabilityUiState, formatter: WaqtFormatter, onTest
                     val arc = Size(size.width - stroke, size.height - stroke)
                     val topLeft = Offset(stroke / 2, stroke / 2)
                     drawArc(Color.White.copy(alpha = 0.15f), 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
-                    drawArc(gold, -90f, 360f * seconds / 60f, false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
+                    drawArc(
+                        gold,
+                        -90f,
+                        360f * seconds / 60f,
+                        false,
+                        topLeft,
+                        arc,
+                        style = Stroke(stroke, cap = StrokeCap.Round),
+                    )
                 }
-                Text(formatter.digits("%d:%02d".format(seconds / 60, seconds % 60)), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                Text(
+                    formatter.digits("%d:%02d".format(seconds / 60, seconds % 60)),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White,
+                )
             }
             Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
                 Text(
-                    stringResource(if (remaining != null) R.string.diagnostics_test_scheduled else R.string.diagnostics_test_title),
+                    stringResource(
+                        if (remaining !=
+                            null
+                        ) {
+                            R.string.diagnostics_test_scheduled
+                        } else {
+                            R.string.diagnostics_test_title
+                        },
+                    ),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = Color.White,
                 )
                 Text(
-                    if (remaining != null) stringResource(R.string.diagnostics_test_detail, formatter.number(seconds.toInt())) else stringResource(R.string.diagnostics_test_hint),
+                    if (remaining !=
+                        null
+                    ) {
+                        stringResource(R.string.diagnostics_test_detail, formatter.number(seconds.toInt()))
+                    } else {
+                        stringResource(R.string.diagnostics_test_hint)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.75f),
                 )
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = if (remaining != null) onCancel else onTest, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick =
+                    if (remaining !=
+                        null
+                    ) {
+                        onCancel
+                    } else {
+                        onTest
+                    },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Text(
-                    stringResource(if (remaining != null) R.string.diagnostics_cancel_test else R.string.reliability_test),
+                    stringResource(
+                        if (remaining !=
+                            null
+                        ) {
+                            R.string.diagnostics_cancel_test
+                        } else {
+                            R.string.reliability_test
+                        },
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                     color = colors.primaryText,
                 )
@@ -178,31 +292,74 @@ private fun TestCard(state: ReliabilityUiState, formatter: WaqtFormatter, onTest
 }
 
 @Composable
-private fun StatusRow(title: String, ok: Boolean?, onFix: () -> Unit, okText: Int = R.string.diagnostics_allowed, badText: Int = R.string.diagnostics_blocked) {
+private fun StatusRow(
+    title: String,
+    ok: Boolean?,
+    onFix: () -> Unit,
+    okText: Int = R.string.diagnostics_allowed,
+    badText: Int = R.string.diagnostics_blocked,
+) {
     val colors = WaqtTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
         when (ok) {
             null -> Unit
-            true -> Text(stringResource(okText), style = MaterialTheme.typography.titleSmall, color = colors.primaryText)
-            false -> TextButton(onClick = onFix, modifier = Modifier.heightIn(min = 48.dp).background(colors.accentContainer, RoundedCornerShape(14.dp))) {
-                Text(stringResource(R.string.diagnostics_fix, stringResource(badText)), style = MaterialTheme.typography.titleSmall, color = colors.onAccentContainer)
-            }
+            true ->
+                Text(
+                    stringResource(okText),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.primaryText,
+                )
+            false ->
+                TextButton(
+                    onClick = onFix,
+                    modifier =
+                        Modifier
+                            .heightIn(
+                                min = 48.dp,
+                            ).background(colors.accentContainer, RoundedCornerShape(14.dp)),
+                ) {
+                    Text(
+                        stringResource(R.string.diagnostics_fix, stringResource(badText)),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.onAccentContainer,
+                    )
+                }
         }
     }
 }
 
 @Composable
-private fun ValueRow(title: String, value: String) {
+private fun ValueRow(
+    title: String,
+    value: String,
+) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
         Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun BookedRow(alarm: ScheduledAlarm, formatter: WaqtFormatter, zone: ZoneId) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun BookedRow(
+    alarm: ScheduledAlarm,
+    formatter: WaqtFormatter,
+    zone: ZoneId,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f)) {
             val name = alarm.prayer?.label() ?: stringResource(R.string.diagnostics_test_name)
             Text(
@@ -217,38 +374,60 @@ private fun BookedRow(alarm: ScheduledAlarm, formatter: WaqtFormatter, zone: Zon
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(stringResource(alarm.sound.titleRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(alarm.sound.titleRes()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(formatter.time(alarm.triggerAt, zone), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            formatter.time(alarm.triggerAt, zone),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
-private fun outcomeText(outcome: AdhanOutcome): Int = when (outcome) {
-    AdhanOutcome.PLAYED_FULLY -> R.string.outcome_played
-    AdhanOutcome.STOPPED -> R.string.outcome_stopped
-    AdhanOutcome.SNOOZED -> R.string.outcome_snoozed
-    AdhanOutcome.NOTIFIED_ONLY -> R.string.outcome_notified
-    AdhanOutcome.MISSED -> R.string.outcome_missed
-}
+private fun outcomeText(outcome: AdhanOutcome): Int =
+    when (outcome) {
+        AdhanOutcome.PLAYED_FULLY -> R.string.outcome_played
+        AdhanOutcome.STOPPED -> R.string.outcome_stopped
+        AdhanOutcome.SNOOZED -> R.string.outcome_snoozed
+        AdhanOutcome.NOTIFIED_ONLY -> R.string.outcome_notified
+        AdhanOutcome.MISSED -> R.string.outcome_missed
+    }
 
 /** Plain-text report for support (FR-REL-06). No coordinates or place names are included. */
-private fun shareReport(context: Context, state: ReliabilityUiState, formatter: WaqtFormatter, zone: ZoneId) {
+private fun shareReport(
+    context: Context,
+    state: ReliabilityUiState,
+    formatter: WaqtFormatter,
+    zone: ZoneId,
+) {
     val status = state.status
-    val report = buildString {
-        appendLine("Waqt diagnostics")
-        appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
-        if (status != null) {
-            appendLine("Notifications: ${status.notificationsAllowed}")
-            appendLine("Exact alarms: ${status.exactAlarmsAllowed}")
-            appendLine("Full-screen: ${status.fullScreenAllowed}")
-            appendLine("Battery unrestricted: ${status.batteryUnrestricted}")
-            appendLine("Do Not Disturb: ${status.dndActive} · Ringer: ${status.ringerMode} · Alarm volume: ${status.alarmVolumePercent}%")
+    val report =
+        buildString {
+            appendLine("Waqt diagnostics")
+            appendLine(
+                "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}",
+            )
+            if (status != null) {
+                appendLine("Notifications: ${status.notificationsAllowed}")
+                appendLine("Exact alarms: ${status.exactAlarmsAllowed}")
+                appendLine("Full-screen: ${status.fullScreenAllowed}")
+                appendLine("Battery unrestricted: ${status.batteryUnrestricted}")
+                appendLine(
+                    "Do Not Disturb: ${status.dndActive} · Ringer: ${status.ringerMode} · Alarm volume: ${status.alarmVolumePercent}%",
+                )
+            }
+            state.checklist.forEach { appendLine("Check ${it.check}: ${if (it.passed) "ok" else "failing"}") }
+            state.booked.forEach { appendLine("Booked ${it.kind} ${it.prayer ?: "-"} at ${it.triggerAt.atZone(zone)}") }
+            state.lastOutcome?.let {
+                appendLine(
+                    "Last: ${it.kind} ${it.prayer ?: "-"} scheduled ${it.scheduledAt.atZone(zone)} → ${it.outcome}",
+                )
+            }
         }
-        state.checklist.forEach { appendLine("Check ${it.check}: ${if (it.passed) "ok" else "failing"}") }
-        state.booked.forEach { appendLine("Booked ${it.kind} ${it.prayer ?: "-"} at ${it.triggerAt.atZone(zone)}") }
-        state.lastOutcome?.let { appendLine("Last: ${it.kind} ${it.prayer ?: "-"} scheduled ${it.scheduledAt.atZone(zone)} → ${it.outcome}") }
-    }
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-
 }

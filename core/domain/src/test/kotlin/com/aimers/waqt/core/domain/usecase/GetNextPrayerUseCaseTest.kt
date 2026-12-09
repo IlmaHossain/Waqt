@@ -18,15 +18,13 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class GetNextPrayerUseCaseTest {
-
     private val getPrayerTimes = getPrayerTimesForDate()
     private val dec3 = getPrayerTimes(LocalDate.of(2026, 12, 3), DHAKA, KARACHI_HANAFI)
     private val dec2 = getPrayerTimes(LocalDate.of(2026, 12, 2), DHAKA, KARACHI_HANAFI)
     private val dec4 = getPrayerTimes(LocalDate.of(2026, 12, 4), DHAKA, KARACHI_HANAFI)
 
     // The fixed clock is in UTC on purpose: "today" must come from the location's zone.
-    private fun useCaseAt(instant: Instant) =
-        GetNextPrayerUseCase(getPrayerTimes, Clock.fixed(instant, ZoneOffset.UTC))
+    private fun useCaseAt(instant: Instant) = GetNextPrayerUseCase(getPrayerTimes, Clock.fixed(instant, ZoneOffset.UTC))
 
     @Test
     fun `between Dhuhr and Asr, current is Dhuhr and next is Asr`() {

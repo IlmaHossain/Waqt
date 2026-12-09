@@ -122,9 +122,10 @@ fun ReminderEditorScreen(
             times?.let { formatter.gregorianDate(it.date) }.orEmpty(),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Normal),
             color = Color.White.copy(alpha = 0.35f),
-            modifier = Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 24.dp, top = 20.dp, bottom = 20.dp),
+            modifier =
+                Modifier
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(start = 24.dp, top = 20.dp, bottom = 20.dp),
         )
         Column(
             Modifier
@@ -133,7 +134,13 @@ fun ReminderEditorScreen(
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp),
         ) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 4.dp).background(colors.outline, RoundedCornerShape(4.dp)))
+            Box(
+                Modifier
+                    .align(
+                        Alignment.CenterHorizontally,
+                    ).size(width = 36.dp, height = 4.dp)
+                    .background(colors.outline, RoundedCornerShape(4.dp)),
+            )
             Column(
                 Modifier
                     .weight(1f)
@@ -143,10 +150,26 @@ fun ReminderEditorScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.editor_title, name), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+                        Text(
+                            stringResource(
+                                R.string.editor_title,
+                                name,
+                            ),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier =
+                                Modifier
+                                    .semantics {
+                                        heading()
+                                    },
+                        )
                         if (window != null && times != null) {
                             Text(
-                                stringResource(R.string.editor_window, formatter.time(window.start, times.zoneId), formatter.time(window.end, times.zoneId)),
+                                stringResource(
+                                    R.string.editor_window,
+                                    formatter.time(window.start, times.zoneId),
+                                    formatter.time(window.end, times.zoneId),
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -161,14 +184,20 @@ fun ReminderEditorScreen(
                 if (rule != null && window != null && times != null) {
                     WindowBar(state, formatter)
                     Column {
-                        Text(stringResource(R.string.editor_when), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+                        Text(
+                            stringResource(R.string.editor_when),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
                         WaqtSegmentedControl(
-                            options = listOf(
-                                stringResource(R.string.editor_mode_at_start),
-                                stringResource(R.string.editor_mode_after_start),
-                                stringResource(R.string.editor_mode_exact),
-                                stringResource(R.string.editor_mode_before_end),
-                            ),
+                            options =
+                                listOf(
+                                    stringResource(R.string.editor_mode_at_start),
+                                    stringResource(R.string.editor_mode_after_start),
+                                    stringResource(R.string.editor_mode_exact),
+                                    stringResource(R.string.editor_mode_before_end),
+                                ),
                             selectedIndex = state.mode.ordinal,
                             onSelect = { onMode(TriggerMode.entries[it]) },
                             groupLabel = stringResource(R.string.editor_when),
@@ -187,14 +216,30 @@ fun ReminderEditorScreen(
                         ) {
                             SoundIcon(colors.primaryContainer, colors.primaryText, WaqtIcons.Bell)
                             Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.editor_sound), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
-                                    stringResource(if (rule.sound.isFullAdhan) R.string.editor_sound_full else R.string.editor_sound_short, stringResource(rule.sound.titleRes())),
+                                    stringResource(R.string.editor_sound),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    stringResource(
+                                        if (rule.sound.isFullAdhan) {
+                                            R.string.editor_sound_full
+                                        } else {
+                                            R.string.editor_sound_short
+                                        },
+                                        stringResource(rule.sound.titleRes()),
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Icon(WaqtIcons.Chevron, contentDescription = null, tint = colors.iconMuted, modifier = Modifier.size(18.dp))
+                            Icon(
+                                WaqtIcons.Chevron,
+                                contentDescription = null,
+                                tint = colors.iconMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                         RowDivider(Modifier.padding(start = 48.dp))
                         HeadsUpRow(rule, name, formatter, onHeadsUp, onHeadsUpMinutes)
@@ -210,29 +255,53 @@ fun ReminderEditorScreen(
                     modifier = Modifier.weight(0.42f).heightIn(min = 56.dp),
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, colors.outline),
-                ) { Text(stringResource(R.string.editor_cancel), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
-                PrimaryButton(stringResource(R.string.editor_save), onSave, Modifier.weight(0.58f), enabled = rule != null)
+                ) {
+                    Text(
+                        stringResource(R.string.editor_cancel),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                PrimaryButton(
+                    stringResource(R.string.editor_save),
+                    onSave,
+                    Modifier.weight(0.58f),
+                    enabled =
+                        rule != null,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun switchColors() = SwitchDefaults.colors(
-    checkedTrackColor = MaterialTheme.colorScheme.primary,
-    uncheckedTrackColor = MaterialTheme.colorScheme.surface,
-    uncheckedBorderColor = WaqtTheme.colors.disabled,
-    uncheckedThumbColor = WaqtTheme.colors.disabled,
-)
+private fun switchColors() =
+    SwitchDefaults.colors(
+        checkedTrackColor = MaterialTheme.colorScheme.primary,
+        uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+        uncheckedBorderColor = WaqtTheme.colors.disabled,
+        uncheckedThumbColor = WaqtTheme.colors.disabled,
+    )
 
 /** Start → reminder → end bar (FR-ADH-03). */
 @Composable
-private fun WindowBar(state: ReminderEditorUiState, formatter: WaqtFormatter) {
+private fun WindowBar(
+    state: ReminderEditorUiState,
+    formatter: WaqtFormatter,
+) {
     val window = state.window ?: return
     val zone = state.times?.zoneId ?: return
     val colors = WaqtTheme.colors
     val at = state.resolved?.triggerAt ?: window.start
-    val fraction = (Duration.between(window.start, at).seconds.toFloat() / window.duration.seconds.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val fraction =
+        (
+            Duration
+                .between(
+                    window.start,
+                    at,
+                ).seconds
+                .toFloat() / window.duration.seconds.coerceAtLeast(1)
+        ).coerceIn(0f, 1f)
     Column(
         Modifier
             .fillMaxWidth()
@@ -254,11 +323,24 @@ private fun WindowBar(state: ReminderEditorUiState, formatter: WaqtFormatter) {
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             val small = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal)
-            Text(stringResource(R.string.editor_starts, formatter.time(window.start, zone)), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.editor_starts, formatter.time(window.start, zone)),
+                style = small,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (state.rule?.enabled == true) {
-                Text(stringResource(R.string.editor_remind, formatter.time(at, zone)), style = small.copy(fontWeight = FontWeight.Bold), color = colors.onAccentContainer, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.editor_remind, formatter.time(at, zone)),
+                    style = small.copy(fontWeight = FontWeight.Bold),
+                    color = colors.onAccentContainer,
+                    textAlign = TextAlign.Center,
+                )
             }
-            Text(stringResource(R.string.editor_ends, formatter.time(window.end, zone)), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.editor_ends, formatter.time(window.end, zone)),
+                style = small,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -275,23 +357,29 @@ private fun TriggerDetail(
     val zone = state.times?.zoneId ?: return
     when (val trigger = rule.trigger) {
         ReminderTrigger.AtStart -> Unit
-        is ReminderTrigger.AfterStart -> MinutesStepper(
-            label = stringResource(R.string.editor_minutes_after),
-            minutes = trigger.minutes,
-            max = state.maxMinutes,
-            formatter = formatter,
-            onChange = onMinutes,
-        )
-        is ReminderTrigger.BeforeEnd -> MinutesStepper(
-            label = stringResource(R.string.editor_minutes_before),
-            minutes = trigger.minutes,
-            max = state.maxMinutes,
-            formatter = formatter,
-            onChange = onMinutes,
-        )
+        is ReminderTrigger.AfterStart ->
+            MinutesStepper(
+                label = stringResource(R.string.editor_minutes_after),
+                minutes = trigger.minutes,
+                max = state.maxMinutes,
+                formatter = formatter,
+                onChange = onMinutes,
+            )
+        is ReminderTrigger.BeforeEnd ->
+            MinutesStepper(
+                label = stringResource(R.string.editor_minutes_before),
+                minutes = trigger.minutes,
+                max = state.maxMinutes,
+                formatter = formatter,
+                onChange = onMinutes,
+            )
         is ReminderTrigger.ExactTime -> {
             // Every whole minute from the start to one minute before the end (FR-ADH-04 bound).
-            val first = window.start.plusSeconds(59).let { it.minusSeconds(it.epochSecond % 60).minusNanos(it.nano.toLong()) }
+            val first =
+                window.start
+                    .plusSeconds(
+                        59,
+                    ).let { it.minusSeconds(it.epochSecond % 60).minusNanos(it.nano.toLong()) }
             val count = ((window.end.epochSecond - 60 - first.epochSecond) / 60 + 1).toInt().coerceAtLeast(1)
             val choices = remember(first, count) { List(count) { first.plusSeconds(it * 60L) } }
             val resolved = state.resolved?.triggerAt ?: first
@@ -331,9 +419,17 @@ private fun HeadsUpRow(
         ) {
             SoundIcon(colors.accentContainer, colors.onAccentContainer, WaqtIcons.Clock)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.editor_heads_up), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    stringResource(R.string.editor_heads_up_detail, formatter.number(minutes ?: DEFAULT_HEADS_UP), prayerName),
+                    stringResource(R.string.editor_heads_up),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(
+                        R.string.editor_heads_up_detail,
+                        formatter.number(minutes ?: DEFAULT_HEADS_UP),
+                        prayerName,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -360,17 +456,38 @@ private fun HeadsUpRow(
  * TODO(SRS-question): FR-ADH-17's per-prayer override is "not drawn yet" in Reminder.png.
  */
 @Composable
-private fun SilentOverride(rule: ReminderRule, onPlayOnSilent: (Boolean?) -> Unit) {
+private fun SilentOverride(
+    rule: ReminderRule,
+    onPlayOnSilent: (Boolean?) -> Unit,
+) {
     Column(Modifier.padding(vertical = 12.dp)) {
-        Text(stringResource(R.string.editor_silent_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            stringResource(R.string.editor_silent_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         WaqtSegmentedControl(
-            options = listOf(
-                stringResource(R.string.editor_silent_follow),
-                stringResource(R.string.editor_silent_play),
-                stringResource(R.string.editor_silent_quiet),
-            ),
-            selectedIndex = when (rule.playOnSilent) { null -> 0; true -> 1; false -> 2 },
-            onSelect = { onPlayOnSilent(when (it) { 1 -> true; 2 -> false; else -> null }) },
+            options =
+                listOf(
+                    stringResource(R.string.editor_silent_follow),
+                    stringResource(R.string.editor_silent_play),
+                    stringResource(R.string.editor_silent_quiet),
+                ),
+            selectedIndex =
+                when (rule.playOnSilent) {
+                    null -> 0
+                    true -> 1
+                    false -> 2
+                },
+            onSelect = {
+                onPlayOnSilent(
+                    when (it) {
+                        1 -> true
+                        2 -> false
+                        else -> null
+                    },
+                )
+            },
             groupLabel = stringResource(R.string.editor_silent_title),
             optionStyles = List(3) { MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp) },
             modifier = Modifier.padding(top = 8.dp),
@@ -380,19 +497,28 @@ private fun SilentOverride(rule: ReminderRule, onPlayOnSilent: (Boolean?) -> Uni
 
 /** Explains the clamp for exact times, and warns when it applies today (FR-ADH-04, AT-03). */
 @Composable
-private fun ClampNote(state: ReminderEditorUiState, formatter: WaqtFormatter) {
+private fun ClampNote(
+    state: ReminderEditorUiState,
+    formatter: WaqtFormatter,
+) {
     val rule = state.rule ?: return
     val zone = state.times?.zoneId ?: return
     val resolved = state.resolved
-    val text = when {
-        resolved?.wasClamped == true -> stringResource(R.string.editor_clamped_today, formatter.time(resolved.triggerAt, zone))
-        rule.trigger is ReminderTrigger.ExactTime -> stringResource(
-            R.string.editor_clamp_info,
-            state.prayer.label(),
-            formatter.time((rule.trigger as ReminderTrigger.ExactTime).time),
-        )
-        else -> return
-    }
+    val text =
+        when {
+            resolved?.wasClamped == true ->
+                stringResource(
+                    R.string.editor_clamped_today,
+                    formatter.time(resolved.triggerAt, zone),
+                )
+            rule.trigger is ReminderTrigger.ExactTime ->
+                stringResource(
+                    R.string.editor_clamp_info,
+                    state.prayer.label(),
+                    formatter.time((rule.trigger as ReminderTrigger.ExactTime).time),
+                )
+            else -> return
+        }
     val colors = WaqtTheme.colors
     Row(
         Modifier
@@ -401,10 +527,14 @@ private fun ClampNote(state: ReminderEditorUiState, formatter: WaqtFormatter) {
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(18.dp))
+        Icon(
+            WaqtIcons.Warning,
+            contentDescription = null,
+            tint = colors.onAccentContainer,
+            modifier = Modifier.size(18.dp),
+        )
         Text(text, style = MaterialTheme.typography.bodyMedium, color = colors.onWarningContainer)
     }
 }
 
 private const val DEFAULT_HEADS_UP = 10
-

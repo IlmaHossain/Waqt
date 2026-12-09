@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AlarmDao {
-
     @Query("SELECT * FROM scheduled_alarm ORDER BY trigger_at")
     fun observeBooked(): Flow<List<ScheduledAlarmEntity>>
 
@@ -26,7 +25,10 @@ interface AlarmDao {
     suspend fun insertAll(alarms: List<ScheduledAlarmEntity>)
 
     @Transaction
-    suspend fun replace(kinds: List<String>, alarms: List<ScheduledAlarmEntity>) {
+    suspend fun replace(
+        kinds: List<String>,
+        alarms: List<ScheduledAlarmEntity>,
+    ) {
         deleteKinds(kinds)
         insertAll(alarms)
     }

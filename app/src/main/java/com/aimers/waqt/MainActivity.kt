@@ -26,7 +26,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,11 +34,12 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val preferences = (state as? MainUiState.Ready)?.preferences
-            val darkTheme = when (preferences?.themeMode) {
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-                else -> isSystemInDarkTheme()
-            }
+            val darkTheme =
+                when (preferences?.themeMode) {
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                    else -> isSystemInDarkTheme()
+                }
             WaqtTheme(
                 darkTheme = darkTheme,
                 dynamicColor = preferences?.useDynamicColor == true,

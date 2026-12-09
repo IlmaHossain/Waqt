@@ -104,7 +104,12 @@ fun CalendarScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onPreviousMonth, modifier = Modifier.size(48.dp)) {
-                Icon(WaqtIcons.Back, stringResource(R.string.calendar_previous_month), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurface)
+                Icon(
+                    WaqtIcons.Back,
+                    stringResource(R.string.calendar_previous_month),
+                    Modifier.size(20.dp),
+                    MaterialTheme.colorScheme.onSurface,
+                )
             }
             Text(
                 formatter.monthYear(state.calendar.month),
@@ -114,7 +119,12 @@ fun CalendarScreen(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onNextMonth, modifier = Modifier.size(48.dp)) {
-                Icon(WaqtIcons.Chevron, stringResource(R.string.calendar_next_month), Modifier.size(20.dp), MaterialTheme.colorScheme.onSurface)
+                Icon(
+                    WaqtIcons.Chevron,
+                    stringResource(R.string.calendar_next_month),
+                    Modifier.size(20.dp),
+                    MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
         MonthGrid(state, formatter, onSelect)
@@ -125,7 +135,11 @@ fun CalendarScreen(
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Header(state: CalendarUiState?, formatter: WaqtFormatter, onToggleHijriFirst: () -> Unit) {
+private fun Header(
+    state: CalendarUiState?,
+    formatter: WaqtFormatter,
+    onToggleHijriFirst: () -> Unit,
+) {
     FlowRow(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 24.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -139,7 +153,11 @@ private fun Header(state: CalendarUiState?, formatter: WaqtFormatter, onToggleHi
                 modifier = Modifier.semantics { heading() },
             )
             state?.calendar?.let { calendar ->
-                Text(hijriRange(calendar, formatter), style = MaterialTheme.typography.bodyMedium, color = WaqtTheme.colors.onAccentContainer)
+                Text(
+                    hijriRange(calendar, formatter),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = WaqtTheme.colors.onAccentContainer,
+                )
             }
         }
         if (state != null) {
@@ -151,13 +169,16 @@ private fun Header(state: CalendarUiState?, formatter: WaqtFormatter, onToggleHi
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(if (state.hijriFirst) R.string.calendar_gregorian_first else R.string.calendar_hijri_first),
+                    stringResource(
+                        if (state.hijriFirst) R.string.calendar_gregorian_first else R.string.calendar_hijri_first,
+                    ),
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
                     color = WaqtTheme.colors.primaryText,
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
-                        .border(BorderStroke(1.dp, WaqtTheme.colors.outline), CircleShape)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier =
+                        Modifier
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .border(BorderStroke(1.dp, WaqtTheme.colors.outline), CircleShape)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }
@@ -165,7 +186,10 @@ private fun Header(state: CalendarUiState?, formatter: WaqtFormatter, onToggleHi
 }
 
 /** "Jumada al-Akhirah – Rajab 1448 AH", with both years when the month spans a new year. */
-private fun hijriRange(calendar: MonthCalendar, formatter: WaqtFormatter): String {
+private fun hijriRange(
+    calendar: MonthCalendar,
+    formatter: WaqtFormatter,
+): String {
     val first = calendar.firstHijri ?: return ""
     val last = calendar.lastHijri ?: return ""
     val firstYear = if (first.year == last.year) "" else " ${first.year}"
@@ -174,7 +198,11 @@ private fun hijriRange(calendar: MonthCalendar, formatter: WaqtFormatter): Strin
 }
 
 @Composable
-private fun MonthGrid(state: CalendarUiState, formatter: WaqtFormatter, onSelect: (LocalDate) -> Unit) {
+private fun MonthGrid(
+    state: CalendarUiState,
+    formatter: WaqtFormatter,
+    onSelect: (LocalDate) -> Unit,
+) {
     val calendar = state.calendar
     val weekdays = stringArrayResource(R.array.calendar_weekdays_short)
     Column(
@@ -187,10 +215,22 @@ private fun MonthGrid(state: CalendarUiState, formatter: WaqtFormatter, onSelect
         Row(Modifier.fillMaxWidth().heightIn(min = 28.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(DAYS_PER_WEEK) { column ->
                 val day = calendar.weekStart.plus(column.toLong())
-                val color = if (day == DayOfWeek.FRIDAY) WaqtTheme.colors.primaryText else MaterialTheme.colorScheme.onSurfaceVariant
+                val color =
+                    if (day ==
+                        DayOfWeek.FRIDAY
+                    ) {
+                        WaqtTheme.colors.primaryText
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 BasicText(
                     weekdays[day.value - 1],
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, color = color, textAlign = TextAlign.Center),
+                    style =
+                        MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = color,
+                            textAlign = TextAlign.Center,
+                        ),
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp),
                     modifier = Modifier.weight(1f),
@@ -201,7 +241,13 @@ private fun MonthGrid(state: CalendarUiState, formatter: WaqtFormatter, onSelect
         cells.chunked(DAYS_PER_WEEK).forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 week.forEach { day ->
-                    if (day == null) Spacer(Modifier.weight(1f)) else DayCell(day, state, formatter, onSelect, Modifier.weight(1f))
+                    if (day ==
+                        null
+                    ) {
+                        Spacer(Modifier.weight(1f))
+                    } else {
+                        DayCell(day, state, formatter, onSelect, Modifier.weight(1f))
+                    }
                 }
                 repeat(DAYS_PER_WEEK - week.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -222,7 +268,11 @@ private fun DayCell(
     val gregorian = formatter.number(day.date.dayOfMonth)
     val hijri = day.hijri?.let { formatter.number(it.day) }.orEmpty()
     val events = day.events.map { stringResource(it.nameRes()) }
-    val description = (listOf(formatter.gregorianDate(day.date)) + listOfNotNull(day.hijri?.let(formatter::hijriDate)) + events).joinToString(", ")
+    val description =
+        (
+            listOf(formatter.gregorianDate(day.date)) + listOfNotNull(day.hijri?.let(formatter::hijriDate)) +
+                events
+        ).joinToString(", ")
     Box(
         modifier
             .heightIn(min = 48.dp)
@@ -233,26 +283,28 @@ private fun DayCell(
         Column(
             Modifier
                 .widthIn(min = 42.dp)
-                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(14.dp))
-                .then(
+                .background(
+                    if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                    RoundedCornerShape(14.dp),
+                ).then(
                     if (!selected && day.date == state.today) {
                         Modifier.border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
                     } else {
                         Modifier
                     },
-                )
-                .padding(vertical = 4.dp)
+                ).padding(vertical = 4.dp)
                 .semantics(mergeDescendants = true) { contentDescription = description },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 if (state.hijriFirst) hijri else gregorian,
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
-                color = when {
-                    selected -> MaterialTheme.colorScheme.onPrimary
-                    day.isFriday -> colors.primaryText
-                    else -> MaterialTheme.colorScheme.onSurface
-                },
+                color =
+                    when {
+                        selected -> MaterialTheme.colorScheme.onPrimary
+                        day.isFriday -> colors.primaryText
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 maxLines = 1,
             )
             Text(
@@ -273,7 +325,11 @@ private fun DayCell(
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun SelectedDay(state: CalendarUiState, formatter: WaqtFormatter, onOpenPrayerTimes: (LocalDate) -> Unit) {
+private fun SelectedDay(
+    state: CalendarUiState,
+    formatter: WaqtFormatter,
+    onOpenPrayerTimes: (LocalDate) -> Unit,
+) {
     val colors = WaqtTheme.colors
     FlowRow(
         Modifier
@@ -286,7 +342,11 @@ private fun SelectedDay(state: CalendarUiState, formatter: WaqtFormatter, onOpen
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Column {
-            Text(formatter.gregorianDate(state.selected), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), color = Color.White)
+            Text(
+                formatter.gregorianDate(state.selected),
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+                color = Color.White,
+            )
             state.selectedHijri?.let {
                 Text(formatter.hijriDate(it), style = MaterialTheme.typography.bodyMedium, color = colors.accentOnDark)
             }
@@ -302,16 +362,20 @@ private fun SelectedDay(state: CalendarUiState, formatter: WaqtFormatter, onOpen
                 stringResource(R.string.calendar_prayer_times),
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
                 color = Color.White,
-                modifier = Modifier
-                    .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
     }
 }
 
 @Composable
-private fun Upcoming(events: List<UpcomingEvent>, formatter: WaqtFormatter) {
+private fun Upcoming(
+    events: List<UpcomingEvent>,
+    formatter: WaqtFormatter,
+) {
     val months = stringArrayResource(R.array.calendar_months_short)
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) {
         Text(
@@ -328,8 +392,16 @@ private fun Upcoming(events: List<UpcomingEvent>, formatter: WaqtFormatter) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.widthIn(min = 44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(formatter.number(upcoming.date.dayOfMonth), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-                    Text(months[upcoming.date.monthValue - 1], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        formatter.number(upcoming.date.dayOfMonth),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        months[upcoming.date.monthValue - 1],
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 val hijri = upcoming.hijri
                 val hijriDay = formatter.digits("${hijri.day} ${formatter.hijriMonthName(hijri.month)} ${hijri.year}")
@@ -341,7 +413,10 @@ private fun Upcoming(events: List<UpcomingEvent>, formatter: WaqtFormatter) {
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        stringResource(R.string.calendar_moon_sighting, if (sacred) stringResource(upcoming.event.nameRes()) else hijriDay),
+                        stringResource(
+                            R.string.calendar_moon_sighting,
+                            if (sacred) stringResource(upcoming.event.nameRes()) else hijriDay,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -351,18 +426,19 @@ private fun Upcoming(events: List<UpcomingEvent>, formatter: WaqtFormatter) {
     }
 }
 
-private fun IslamicEvent.nameRes(): Int = when (this) {
-    IslamicEvent.ISLAMIC_NEW_YEAR -> R.string.event_new_year
-    IslamicEvent.ASHURA -> R.string.event_ashura
-    IslamicEvent.MAWLID -> R.string.event_mawlid
-    IslamicEvent.SACRED_MONTH_RAJAB -> R.string.event_rajab
-    IslamicEvent.SHAB_E_MIRAJ -> R.string.event_miraj
-    IslamicEvent.SHAB_E_BARAT -> R.string.event_barat
-    IslamicEvent.RAMADAN_BEGINS -> R.string.event_ramadan
-    IslamicEvent.SHAB_E_QADR -> R.string.event_qadr
-    IslamicEvent.EID_UL_FITR -> R.string.event_eid_fitr
-    IslamicEvent.DAY_OF_ARAFAH -> R.string.event_arafah
-    IslamicEvent.EID_UL_ADHA -> R.string.event_eid_adha
-}
+private fun IslamicEvent.nameRes(): Int =
+    when (this) {
+        IslamicEvent.ISLAMIC_NEW_YEAR -> R.string.event_new_year
+        IslamicEvent.ASHURA -> R.string.event_ashura
+        IslamicEvent.MAWLID -> R.string.event_mawlid
+        IslamicEvent.SACRED_MONTH_RAJAB -> R.string.event_rajab
+        IslamicEvent.SHAB_E_MIRAJ -> R.string.event_miraj
+        IslamicEvent.SHAB_E_BARAT -> R.string.event_barat
+        IslamicEvent.RAMADAN_BEGINS -> R.string.event_ramadan
+        IslamicEvent.SHAB_E_QADR -> R.string.event_qadr
+        IslamicEvent.EID_UL_FITR -> R.string.event_eid_fitr
+        IslamicEvent.DAY_OF_ARAFAH -> R.string.event_arafah
+        IslamicEvent.EID_UL_ADHA -> R.string.event_eid_adha
+    }
 
 private const val DAYS_PER_WEEK = 7

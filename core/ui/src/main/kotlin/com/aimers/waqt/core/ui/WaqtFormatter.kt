@@ -46,7 +46,10 @@ class WaqtFormatter(
     private val labels: FormatterLabels,
 ) {
     /** "5:03 AM" in English, "ভোর ৫:০৩" in Bangla. */
-    fun time(instant: Instant, zone: ZoneId): String = time(instant.atZone(zone).toLocalTime())
+    fun time(
+        instant: Instant,
+        zone: ZoneId,
+    ): String = time(instant.atZone(zone).toLocalTime())
 
     fun time(time: LocalTime): String {
         val clock = clockDigits(time)
@@ -57,7 +60,10 @@ class WaqtFormatter(
     }
 
     /** "5:03" / "৫:০৩" without AM/PM or day part, for compact tables. */
-    fun timeShort(instant: Instant, zone: ZoneId): String = digits(clockDigits(instant.atZone(zone).toLocalTime()))
+    fun timeShort(
+        instant: Instant,
+        zone: ZoneId,
+    ): String = digits(clockDigits(instant.atZone(zone).toLocalTime()))
 
     /** "Thursday, 3 December 2026" / "বৃহস্পতিবার, ৩ ডিসেম্বর ২০২৬". */
     fun gregorianDate(date: LocalDate): String {
@@ -86,27 +92,36 @@ class WaqtFormatter(
     fun number(value: Int): String = digits(value.toString())
 
     /** Signed number such as "+2" / "−১", using a true minus sign. */
-    fun signedNumber(value: Int): String = when {
-        value > 0 -> "+${number(value)}"
-        value < 0 -> "−${number(-value)}"
-        else -> number(0)
-    }
+    fun signedNumber(value: Int): String =
+        when {
+            value > 0 -> "+${number(value)}"
+            value < 0 -> "−${number(-value)}"
+            else -> number(0)
+        }
 
     /** Replaces ASCII digits with Bangla digits in Bangla mode. */
-    fun digits(text: String): String = when (language) {
-        AppLanguage.ENGLISH -> text
-        AppLanguage.BANGLA -> buildString(text.length) {
-            text.forEach { c -> append(if (c in '0'..'9') BANGLA_DIGITS[c - '0'] else c) }
+    fun digits(text: String): String =
+        when (language) {
+            AppLanguage.ENGLISH -> text
+            AppLanguage.BANGLA ->
+                buildString(text.length) {
+                    text.forEach { c -> append(if (c in '0'..'9') BANGLA_DIGITS[c - '0'] else c) }
+                }
         }
-    }
 
     /** Country name for an ISO code in the UI language ("Bangladesh" / "বাংলাদেশ"). */
     fun countryName(countryCode: String): String {
-        val uiLocale = when (language) {
-            AppLanguage.ENGLISH -> Locale.ENGLISH
-            AppLanguage.BANGLA -> Locale.forLanguageTag("bn")
-        }
-        return Locale.Builder().setRegion(countryCode).build().getDisplayCountry(uiLocale).ifBlank { countryCode }
+        val uiLocale =
+            when (language) {
+                AppLanguage.ENGLISH -> Locale.ENGLISH
+                AppLanguage.BANGLA -> Locale.forLanguageTag("bn")
+            }
+        return Locale
+            .Builder()
+            .setRegion(countryCode)
+            .build()
+            .getDisplayCountry(uiLocale)
+            .ifBlank { countryCode }
     }
 
     private fun clockDigits(time: LocalTime): String {

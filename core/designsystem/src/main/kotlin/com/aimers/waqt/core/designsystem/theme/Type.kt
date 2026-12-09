@@ -14,35 +14,39 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.aimers.waqt.core.designsystem.R
 
-private fun interWeight(weight: FontWeight) = Font(
-    resId = R.font.inter_variable,
-    weight = weight,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-)
+private fun interWeight(weight: FontWeight) =
+    Font(
+        resId = R.font.inter_variable,
+        weight = weight,
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+    )
 
 /** Latin text (English UI). */
-val InterFontFamily = FontFamily(
-    interWeight(FontWeight.Light),
-    interWeight(FontWeight.Normal),
-    interWeight(FontWeight.Medium),
-    interWeight(FontWeight.SemiBold),
-    interWeight(FontWeight.Bold),
-)
+val InterFontFamily =
+    FontFamily(
+        interWeight(FontWeight.Light),
+        interWeight(FontWeight.Normal),
+        interWeight(FontWeight.Medium),
+        interWeight(FontWeight.SemiBold),
+        interWeight(FontWeight.Bold),
+    )
 
 /** Bangla mode uses Hind Siliguri for everything, digits included. */
-val HindSiliguriFontFamily = FontFamily(
-    Font(R.font.hind_siliguri_light, FontWeight.Light),
-    Font(R.font.hind_siliguri_regular, FontWeight.Normal),
-    Font(R.font.hind_siliguri_medium, FontWeight.Medium),
-    Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
-    Font(R.font.hind_siliguri_bold, FontWeight.Bold),
-)
+val HindSiliguriFontFamily =
+    FontFamily(
+        Font(R.font.hind_siliguri_light, FontWeight.Light),
+        Font(R.font.hind_siliguri_regular, FontWeight.Normal),
+        Font(R.font.hind_siliguri_medium, FontWeight.Medium),
+        Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
+        Font(R.font.hind_siliguri_bold, FontWeight.Bold),
+    )
 
 /** Arabic text (adhan alert, welcome line). */
-val AmiriFontFamily = FontFamily(
-    Font(R.font.amiri_regular, FontWeight.Normal),
-    Font(R.font.amiri_bold, FontWeight.Bold),
-)
+val AmiriFontFamily =
+    FontFamily(
+        Font(R.font.amiri_regular, FontWeight.Normal),
+        Font(R.font.amiri_bold, FontWeight.Bold),
+    )
 
 /**
  * Type roles from tokens.md mapped onto Material 3 slots:
@@ -66,7 +70,12 @@ val AmiriFontFamily = FontFamily(
  * | labelSmall     | Caption                            | 11 Medium     |
  */
 fun waqtTypography(fontFamily: FontFamily): Typography {
-    fun style(size: Int, weight: FontWeight, lineHeight: Int? = null, letterSpacing: Double = 0.0) = TextStyle(
+    fun style(
+        size: Int,
+        weight: FontWeight,
+        lineHeight: Int? = null,
+        letterSpacing: Double = 0.0,
+    ) = TextStyle(
         fontFamily = fontFamily,
         fontWeight = weight,
         fontSize = size.sp,
@@ -101,7 +110,14 @@ data class WaqtTextStyles(
     val arabic: TextStyle,
 )
 
-fun waqtTextStyles(typography: Typography) = WaqtTextStyles(
-    countdown = typography.headlineLarge.copy(fontFeatureSettings = "tnum", letterSpacing = 0.em),
-    arabic = TextStyle(fontFamily = AmiriFontFamily, fontWeight = FontWeight.Normal, fontSize = 26.sp, lineHeight = 40.sp),
-)
+fun waqtTextStyles(typography: Typography) =
+    WaqtTextStyles(
+        countdown = typography.headlineLarge.copy(fontFeatureSettings = "tnum", letterSpacing = 0.em),
+        arabic =
+            TextStyle(
+                fontFamily = AmiriFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 26.sp,
+                lineHeight = 40.sp,
+            ),
+    )

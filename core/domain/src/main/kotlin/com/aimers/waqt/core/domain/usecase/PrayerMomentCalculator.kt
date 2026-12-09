@@ -12,7 +12,10 @@ import java.time.Instant
  * @param windows windows covering yesterday, today and tomorrow, in order. Sunrise is ignored:
  *   it is never "current" and never "next".
  */
-internal fun prayerMomentAt(now: Instant, windows: List<PrayerWindow>): PrayerMoment {
+internal fun prayerMomentAt(
+    now: Instant,
+    windows: List<PrayerWindow>,
+): PrayerMoment {
     val obligatory = windows.filter { it.prayer.isObligatory }
     val current = obligatory.lastOrNull { now in it }
     val next = obligatory.first { it.start.isAfter(now) }

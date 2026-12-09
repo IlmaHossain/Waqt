@@ -59,73 +59,146 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class RemindersUiState(val rules: List<ReminderRule> = emptyList(), val preferences: AppPreferences = AppPreferences())
+data class RemindersUiState(
+    val rules: List<ReminderRule> = emptyList(),
+    val preferences: AppPreferences = AppPreferences(),
+)
 
 @HiltViewModel
-class RemindersViewModel @Inject constructor(
-    observeRules: ObserveReminderRulesUseCase,
-    observePreferences: ObserveAppPreferencesUseCase,
-    private val updatePreferences: UpdateAppPreferencesUseCase,
-) : ViewModel() {
-    val uiState: StateFlow<RemindersUiState> = combine(observeRules(), observePreferences(), ::RemindersUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemindersUiState())
+class RemindersViewModel
+    @Inject
+    constructor(
+        observeRules: ObserveReminderRulesUseCase,
+        observePreferences: ObserveAppPreferencesUseCase,
+        private val updatePreferences: UpdateAppPreferencesUseCase,
+    ) : ViewModel() {
+        val uiState: StateFlow<RemindersUiState> =
+            combine(observeRules(), observePreferences(), ::RemindersUiState)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RemindersUiState())
 
-    fun setPlayOnSilent(value: Boolean) = viewModelScope.launch { updatePreferences { it.copy(playOnSilent = value) } }.let { }
+        fun setPlayOnSilent(value: Boolean) =
+            viewModelScope
+                .launch {
+                    updatePreferences { it.copy(playOnSilent = value) }
+                }.let { }
 
-    fun setPlayDuringDnd(value: Boolean) = viewModelScope.launch { updatePreferences { it.copy(playDuringDnd = value) } }.let { }
-}
+        fun setPlayDuringDnd(value: Boolean) =
+            viewModelScope
+                .launch {
+                    updatePreferences { it.copy(playDuringDnd = value) }
+                }.let { }
+    }
 
 @Composable
-fun RemindersRoute(onBack: () -> Unit, onEdit: (Prayer) -> Unit, viewModel: RemindersViewModel = hiltViewModel()) {
+fun RemindersRoute(
+    onBack: () -> Unit,
+    onEdit: (Prayer) -> Unit,
+    viewModel: RemindersViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val formatter = rememberWaqtFormatter()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         WaqtTopBar(stringResource(R.string.reminders_title), onBack, stringResource(R.string.reminder_back))
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             SectionLabel(stringResource(R.string.reminders_section_prayers))
             WaqtCard {
                 state.rules.forEachIndexed { index, rule ->
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { onEdit(rule.prayer) }.padding(vertical = 8.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 60.dp)
+                            .clickable(role = Role.Button) {
+                                onEdit(rule.prayer)
+                            }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(rule.prayer.label(), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                             Text(
-                                if (rule.enabled) "${triggerSummary(rule, formatter)} · ${stringResource(rule.sound.titleRes())}" else stringResource(R.string.reminders_off),
+                                rule.prayer.label(),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                if (rule.enabled) {
+                                    "${triggerSummary(
+                                        rule,
+                                        formatter,
+                                    )} · ${stringResource(
+                                        rule.sound.titleRes(),
+                                    )}"
+                                } else {
+                                    stringResource(R.string.reminders_off)
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Icon(WaqtIcons.Chevron, contentDescription = null, tint = WaqtTheme.colors.iconMuted, modifier = Modifier.size(18.dp))
+                        Icon(
+                            WaqtIcons.Chevron,
+                            contentDescription = null,
+                            tint = WaqtTheme.colors.iconMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                     if (index != state.rules.lastIndex) RowDivider()
                 }
             }
             SectionLabel(stringResource(R.string.reminders_section_sound), Modifier.padding(top = 8.dp))
             WaqtCard {
-                SwitchRow(stringResource(R.string.reminders_on_silent), stringResource(R.string.reminders_on_silent_detail), state.preferences.playOnSilent, viewModel::setPlayOnSilent)
+                SwitchRow(
+                    stringResource(R.string.reminders_on_silent),
+                    stringResource(R.string.reminders_on_silent_detail),
+                    state.preferences.playOnSilent,
+                    viewModel::setPlayOnSilent,
+                )
                 RowDivider()
-                SwitchRow(stringResource(R.string.reminders_dnd), stringResource(R.string.reminders_dnd_detail), state.preferences.playDuringDnd, viewModel::setPlayDuringDnd)
+                SwitchRow(
+                    stringResource(R.string.reminders_dnd),
+                    stringResource(R.string.reminders_dnd_detail),
+                    state.preferences.playDuringDnd,
+                    viewModel::setPlayDuringDnd,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, detail: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    detail: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(
+                min = 64.dp,
+            ).toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Switch(
             checked = checked,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(uncheckedTrackColor = MaterialTheme.colorScheme.surface, uncheckedBorderColor = WaqtTheme.colors.disabled, uncheckedThumbColor = WaqtTheme.colors.disabled),
+            colors =
+                SwitchDefaults.colors(
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                    uncheckedBorderColor = WaqtTheme.colors.disabled,
+                    uncheckedThumbColor = WaqtTheme.colors.disabled,
+                ),
         )
     }
 }

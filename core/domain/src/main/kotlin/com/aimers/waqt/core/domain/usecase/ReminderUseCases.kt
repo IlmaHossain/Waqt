@@ -16,37 +16,48 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
-class ObserveReminderRulesUseCase @Inject constructor(
-    private val reminderRuleRepository: ReminderRuleRepository,
-) {
-    operator fun invoke(): Flow<List<ReminderRule>> = reminderRuleRepository.rules
-}
+class ObserveReminderRulesUseCase
+    @Inject
+    constructor(
+        private val reminderRuleRepository: ReminderRuleRepository,
+    ) {
+        operator fun invoke(): Flow<List<ReminderRule>> = reminderRuleRepository.rules
+    }
 
-class SaveReminderRuleUseCase @Inject constructor(
-    private val reminderRuleRepository: ReminderRuleRepository,
-) {
-    suspend operator fun invoke(rule: ReminderRule) = reminderRuleRepository.save(rule)
-}
+class SaveReminderRuleUseCase
+    @Inject
+    constructor(
+        private val reminderRuleRepository: ReminderRuleRepository,
+    ) {
+        suspend operator fun invoke(rule: ReminderRule) = reminderRuleRepository.save(rule)
+    }
 
 /** Today's windows at the current location, or `null` before a location is set. */
-class ObserveTodayTimesUseCase @Inject constructor(
-    private val locationRepository: LocationRepository,
-    private val calculationSettingsRepository: CalculationSettingsRepository,
-    private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
-) {
-    operator fun invoke(): Flow<DailyPrayerTimes?> =
-        combine(locationRepository.currentLocation, calculationSettingsRepository.settings) { location, settings ->
-            location?.let { getTodayPrayerTimes(it, settings) }
-        }
-}
+class ObserveTodayTimesUseCase
+    @Inject
+    constructor(
+        private val locationRepository: LocationRepository,
+        private val calculationSettingsRepository: CalculationSettingsRepository,
+        private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
+    ) {
+        operator fun invoke(): Flow<DailyPrayerTimes?> =
+            combine(locationRepository.currentLocation, calculationSettingsRepository.settings) { location, settings ->
+                location?.let { getTodayPrayerTimes(it, settings) }
+            }
+    }
 
 /** Sound previews in the sound picker (FR-ADH-08). */
-class PreviewSoundUseCase @Inject constructor(
-    private val player: SoundPreviewPlayer,
-) {
-    val playing: StateFlow<AdhanSound?> get() = player.playing
+class PreviewSoundUseCase
+    @Inject
+    constructor(
+        private val player: SoundPreviewPlayer,
+    ) {
+        val playing: StateFlow<AdhanSound?> get() = player.playing
 
-    fun play(sound: AdhanSound, fajrVersion: Boolean) = player.play(sound, fajrVersion)
+        fun play(
+            sound: AdhanSound,
+            fajrVersion: Boolean,
+        ) = player.play(sound, fajrVersion)
 
-    fun stop() = player.stop()
-}
+        fun stop() = player.stop()
+    }

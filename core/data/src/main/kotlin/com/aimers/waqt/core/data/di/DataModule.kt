@@ -30,12 +30,20 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface DataModule {
     @Binds fun bindPrayerTimeCalculator(impl: AdhanPrayerTimeCalculator): PrayerTimeCalculator
-    @Binds fun bindCalculationSettingsRepository(impl: DataStoreCalculationSettingsRepository): CalculationSettingsRepository
+
+    @Binds fun bindCalcSettingsRepository(impl: DataStoreCalculationSettingsRepository): CalculationSettingsRepository
+
     @Binds fun bindAppPreferencesRepository(impl: DataStoreAppPreferencesRepository): AppPreferencesRepository
+
     @Binds fun bindLocationRepository(impl: DataStoreLocationRepository): LocationRepository
+
     @Binds fun bindReminderRuleRepository(impl: RoomReminderRuleRepository): ReminderRuleRepository
+
     @Binds fun bindCityRepository(impl: RoomCityRepository): CityRepository
+
     @Binds fun bindAppLanguageRepository(impl: AppCompatLanguageRepository): AppLanguageRepository
+
     @Binds fun bindScheduledAlarmRepository(impl: RoomScheduledAlarmRepository): ScheduledAlarmRepository
+
     @Binds fun bindAdhanLogRepository(impl: RoomAdhanLogRepository): AdhanLogRepository
 }

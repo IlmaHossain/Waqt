@@ -11,24 +11,26 @@ import com.aimers.waqt.core.domain.repository.AppLanguageRepository
 import java.util.Locale
 import javax.inject.Inject
 
-class AppCompatLanguageRepository @Inject constructor() : AppLanguageRepository {
-
-    override fun currentLanguage(): AppLanguage {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        val language = if (locales.isEmpty) Locale.getDefault().language else locales[0]?.language
-        return if (language == BANGLA_TAG) AppLanguage.BANGLA else AppLanguage.ENGLISH
-    }
-
-    override fun setLanguage(language: AppLanguage) {
-        val tag = when (language) {
-            AppLanguage.ENGLISH -> ENGLISH_TAG
-            AppLanguage.BANGLA -> BANGLA_TAG
+class AppCompatLanguageRepository
+    @Inject
+    constructor() : AppLanguageRepository {
+        override fun currentLanguage(): AppLanguage {
+            val locales = AppCompatDelegate.getApplicationLocales()
+            val language = if (locales.isEmpty) Locale.getDefault().language else locales[0]?.language
+            return if (language == BANGLA_TAG) AppLanguage.BANGLA else AppLanguage.ENGLISH
         }
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-    }
 
-    private companion object {
-        const val ENGLISH_TAG = "en"
-        const val BANGLA_TAG = "bn"
+        override fun setLanguage(language: AppLanguage) {
+            val tag =
+                when (language) {
+                    AppLanguage.ENGLISH -> ENGLISH_TAG
+                    AppLanguage.BANGLA -> BANGLA_TAG
+                }
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        }
+
+        private companion object {
+            const val ENGLISH_TAG = "en"
+            const val BANGLA_TAG = "bn"
+        }
     }
-}

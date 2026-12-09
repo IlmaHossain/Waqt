@@ -11,5 +11,7 @@ sealed interface HomeUiState {
     /** No location yet (should not happen after onboarding, but handled instead of crashing). */
     data object NoLocation : HomeUiState
 
-    data class Ready(val today: TodayState) : HomeUiState
+    data class Ready(
+        val today: TodayState,
+    ) : HomeUiState
 }

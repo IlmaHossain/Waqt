@@ -47,42 +47,57 @@ data class ReliabilityUiState(
             return Duration.between(current, at).takeIf { !it.isNegative }
         }
 
-    val prayerAlarms: List<ScheduledAlarm> get() = booked.filter { it.kind == AlarmKind.ADHAN || it.kind == AlarmKind.PRE_REMINDER || it.kind == AlarmKind.SNOOZE }
+    val prayerAlarms: List<ScheduledAlarm> get() =
+        booked.filter {
+            it.kind == AlarmKind.ADHAN ||
+                it.kind == AlarmKind.PRE_REMINDER ||
+                it.kind == AlarmKind.SNOOZE
+        }
 }
 
 @HiltViewModel
-class ReliabilityViewModel @Inject constructor(
-    private val getChecklist: GetReliabilityChecklistUseCase,
-    private val getDeviceStatus: GetDeviceStatusUseCase,
-    private val confirmAutostart: ConfirmAutostartUseCase,
-    private val testAdhan: TestAdhanUseCase,
-    observeScheduled: ObserveScheduledAlarmsUseCase,
-    observeClock: ObserveClockUseCase,
-) : ViewModel() {
+class ReliabilityViewModel
+    @Inject
+    constructor(
+        private val getChecklist: GetReliabilityChecklistUseCase,
+        private val getDeviceStatus: GetDeviceStatusUseCase,
+        private val confirmAutostart: ConfirmAutostartUseCase,
+        private val testAdhan: TestAdhanUseCase,
+        observeScheduled: ObserveScheduledAlarmsUseCase,
+        observeClock: ObserveClockUseCase,
+    ) : ViewModel() {
+        private val checks =
+            MutableStateFlow<Pair<List<ReliabilityItem>, DeviceStatus?>>(
+                emptyList<ReliabilityItem>() to null,
+            )
 
-    private val checks = MutableStateFlow<Pair<List<ReliabilityItem>, DeviceStatus?>>(emptyList<ReliabilityItem>() to null)
+        val uiState: StateFlow<ReliabilityUiState> =
+            combine(
+                checks,
+                observeScheduled.booked,
+                observeScheduled.lastOutcome,
+                observeClock(),
+            ) { c, booked, last, now ->
+                ReliabilityUiState(c.first, c.second, booked, last, now)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReliabilityUiState())
 
-    val uiState: StateFlow<ReliabilityUiState> = combine(checks, observeScheduled.booked, observeScheduled.lastOutcome, observeClock()) { c, booked, last, now ->
-        ReliabilityUiState(c.first, c.second, booked, last, now)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReliabilityUiState())
+        fun refresh() {
+            viewModelScope.launch { checks.value = getChecklist() to getDeviceStatus() }
+        }
 
-    fun refresh() {
-        viewModelScope.launch { checks.value = getChecklist() to getDeviceStatus() }
-    }
+        /** Autostart can't be detected; opening its screen counts as done (FR-REL-01). */
+        fun onAutostartOpened() {
+            viewModelScope.launch {
+                confirmAutostart()
+                refresh()
+            }
+        }
 
-    /** Autostart can't be detected; opening its screen counts as done (FR-REL-01). */
-    fun onAutostartOpened() {
-        viewModelScope.launch {
-            confirmAutostart()
-            refresh()
+        fun scheduleTest() {
+            viewModelScope.launch { testAdhan.schedule() }
+        }
+
+        fun cancelTest() {
+            viewModelScope.launch { testAdhan.cancel() }
         }
     }
-
-    fun scheduleTest() {
-        viewModelScope.launch { testAdhan.schedule() }
-    }
-
-    fun cancelTest() {
-        viewModelScope.launch { testAdhan.cancel() }
-    }
-}

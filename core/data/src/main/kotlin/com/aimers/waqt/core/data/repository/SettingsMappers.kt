@@ -18,8 +18,7 @@ import com.aimers.waqt.core.domain.model.ThemeMode
 import java.time.DateTimeException
 import java.time.ZoneId
 
-private inline fun <reified E : Enum<E>> enumOrNull(name: String): E? =
-    enumValues<E>().firstOrNull { it.name == name }
+private inline fun <reified E : Enum<E>> enumOrNull(name: String): E? = enumValues<E>().firstOrNull { it.name == name }
 
 internal fun UserSettings.toCalculationSettings(): CalculationSettings {
     val defaults = CalculationSettings()
@@ -27,65 +26,77 @@ internal fun UserSettings.toCalculationSettings(): CalculationSettings {
         method = enumOrNull<CalculationMethod>(calculationMethod) ?: defaults.method,
         madhab = enumOrNull<Madhab>(madhab) ?: defaults.madhab,
         highLatitudeRule = enumOrNull<HighLatitudeRule>(highLatitudeRule),
-        adjustmentsMinutes = adjustmentsMinutes
-            .mapNotNull { (key, minutes) -> enumOrNull<Prayer>(key)?.let { it to minutes } }
-            .filter { (_, minutes) -> minutes in CalculationSettings.ADJUSTMENT_RANGE }
-            .toMap(),
-        customFajrAngle = customFajrAngle.takeIf { it in CalculationSettings.ANGLE_RANGE } ?: defaults.customFajrAngle,
-        customIshaAngle = customIshaAngle.takeIf { it in CalculationSettings.ANGLE_RANGE } ?: defaults.customIshaAngle,
+        adjustmentsMinutes =
+            adjustmentsMinutes
+                .mapNotNull { (key, minutes) -> enumOrNull<Prayer>(key)?.let { it to minutes } }
+                .filter { (_, minutes) -> minutes in CalculationSettings.ADJUSTMENT_RANGE }
+                .toMap(),
+        customFajrAngle =
+            customFajrAngle.takeIf {
+                it in CalculationSettings.ANGLE_RANGE
+            } ?: defaults.customFajrAngle,
+        customIshaAngle =
+            customIshaAngle.takeIf {
+                it in CalculationSettings.ANGLE_RANGE
+            } ?: defaults.customIshaAngle,
     )
 }
 
-internal fun UserSettings.withCalculationSettings(settings: CalculationSettings): UserSettings = copy(
-    calculationMethod = settings.method.name,
-    madhab = settings.madhab.name,
-    highLatitudeRule = settings.highLatitudeRule?.name.orEmpty(),
-    adjustmentsMinutes = settings.adjustmentsMinutes.filterValues { it != 0 }.mapKeys { it.key.name },
-    customFajrAngle = settings.customFajrAngle,
-    customIshaAngle = settings.customIshaAngle,
-)
+internal fun UserSettings.withCalculationSettings(settings: CalculationSettings): UserSettings =
+    copy(
+        calculationMethod = settings.method.name,
+        madhab = settings.madhab.name,
+        highLatitudeRule = settings.highLatitudeRule?.name.orEmpty(),
+        adjustmentsMinutes = settings.adjustmentsMinutes.filterValues { it != 0 }.mapKeys { it.key.name },
+        customFajrAngle = settings.customFajrAngle,
+        customIshaAngle = settings.customIshaAngle,
+    )
 
-internal fun UserSettings.toAppPreferences(): AppPreferences = AppPreferences(
-    themeMode = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
-    useDynamicColor = useDynamicColor,
-    hijriOffsetDays = hijriOffsetDays.coerceIn(AppPreferences.HIJRI_OFFSET_RANGE),
-    onboardingDone = onboardingDone,
-    playOnSilent = playOnSilent,
-    playDuringDnd = playDuringDnd,
-    autostartConfirmed = autostartConfirmed,
-)
+internal fun UserSettings.toAppPreferences(): AppPreferences =
+    AppPreferences(
+        themeMode = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
+        useDynamicColor = useDynamicColor,
+        hijriOffsetDays = hijriOffsetDays.coerceIn(AppPreferences.HIJRI_OFFSET_RANGE),
+        onboardingDone = onboardingDone,
+        playOnSilent = playOnSilent,
+        playDuringDnd = playDuringDnd,
+        autostartConfirmed = autostartConfirmed,
+    )
 
-internal fun UserSettings.withAppPreferences(preferences: AppPreferences): UserSettings = copy(
-    themeMode = preferences.themeMode.name,
-    useDynamicColor = preferences.useDynamicColor,
-    hijriOffsetDays = preferences.hijriOffsetDays,
-    onboardingDone = preferences.onboardingDone,
-    playOnSilent = preferences.playOnSilent,
-    playDuringDnd = preferences.playDuringDnd,
-    autostartConfirmed = preferences.autostartConfirmed,
-)
+internal fun UserSettings.withAppPreferences(preferences: AppPreferences): UserSettings =
+    copy(
+        themeMode = preferences.themeMode.name,
+        useDynamicColor = preferences.useDynamicColor,
+        hijriOffsetDays = preferences.hijriOffsetDays,
+        onboardingDone = preferences.onboardingDone,
+        playOnSilent = preferences.playOnSilent,
+        playDuringDnd = preferences.playDuringDnd,
+        autostartConfirmed = preferences.autostartConfirmed,
+    )
 
 internal fun UserSettings.toLocationMode(): LocationMode = enumOrNull<LocationMode>(locationMode) ?: LocationMode.GPS
 
-internal fun StoredLocation.toGeoLocation(): GeoLocation? = try {
-    GeoLocation(
+internal fun StoredLocation.toGeoLocation(): GeoLocation? =
+    try {
+        GeoLocation(
+            latitude = latitude,
+            longitude = longitude,
+            zoneId = ZoneId.of(timezone),
+            name = nameEn.takeIf { it.isNotBlank() }?.let { LocalizedName(it, nameBn.takeIf(String::isNotBlank)) },
+            countryCode = countryCode.takeIf { it.isNotBlank() },
+        )
+    } catch (e: DateTimeException) {
+        null
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+
+internal fun GeoLocation.toStored(): StoredLocation =
+    StoredLocation(
         latitude = latitude,
         longitude = longitude,
-        zoneId = ZoneId.of(timezone),
-        name = nameEn.takeIf { it.isNotBlank() }?.let { LocalizedName(it, nameBn.takeIf(String::isNotBlank)) },
-        countryCode = countryCode.takeIf { it.isNotBlank() },
+        timezone = zoneId.id,
+        nameEn = name?.en.orEmpty(),
+        nameBn = name?.bn.orEmpty(),
+        countryCode = countryCode.orEmpty(),
     )
-} catch (e: DateTimeException) {
-    null
-} catch (e: IllegalArgumentException) {
-    null
-}
-
-internal fun GeoLocation.toStored(): StoredLocation = StoredLocation(
-    latitude = latitude,
-    longitude = longitude,
-    timezone = zoneId.id,
-    nameEn = name?.en.orEmpty(),
-    nameBn = name?.bn.orEmpty(),
-    countryCode = countryCode.orEmpty(),
-)

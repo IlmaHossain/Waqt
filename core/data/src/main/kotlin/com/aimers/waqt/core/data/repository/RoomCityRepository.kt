@@ -18,40 +18,58 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-class RoomCityRepository @Inject constructor(
-    private val dao: CityDao,
-) : CityRepository {
-
-    override suspend fun search(query: String, limit: Int): List<City> {
-        val match = toFtsPrefixQuery(query) ?: return emptyList()
-        return dao.search(match, limit).mapNotNull { it.toDomain() }
-    }
-
-    override suspend fun nearest(latitude: Double, longitude: Double): City? {
-        // Widen the box until it holds at least one city (sparse areas, small islands).
-        for (degrees in SEARCH_BOX_DEGREES) {
-            val candidates = dao.inBox(latitude - degrees, latitude + degrees, longitude - degrees, longitude + degrees)
-            if (candidates.isNotEmpty()) {
-                return candidates
-                    .minBy { distanceKm(latitude, longitude, it.latitude, it.longitude) }
-                    .toDomain()
-            }
+class RoomCityRepository
+    @Inject
+    constructor(
+        private val dao: CityDao,
+    ) : CityRepository {
+        override suspend fun search(
+            query: String,
+            limit: Int,
+        ): List<City> {
+            val match = toFtsPrefixQuery(query) ?: return emptyList()
+            return dao.search(match, limit).mapNotNull { it.toDomain() }
         }
-        return null
-    }
 
-    private companion object {
-        val SEARCH_BOX_DEGREES = listOf(0.5, 1.5, 4.0, 10.0)
-        const val EARTH_RADIUS_KM = 6371.0
-    }
+        override suspend fun nearest(
+            latitude: Double,
+            longitude: Double,
+        ): City? {
+            // Widen the box until it holds at least one city (sparse areas, small islands).
+            for (degrees in SEARCH_BOX_DEGREES) {
+                val candidates =
+                    dao.inBox(
+                        latitude - degrees,
+                        latitude + degrees,
+                        longitude - degrees,
+                        longitude + degrees,
+                    )
+                if (candidates.isNotEmpty()) {
+                    return candidates
+                        .minBy { distanceKm(latitude, longitude, it.latitude, it.longitude) }
+                        .toDomain()
+                }
+            }
+            return null
+        }
 
-    private fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
-        return 2 * EARTH_RADIUS_KM * asin(sqrt(a))
+        private companion object {
+            val SEARCH_BOX_DEGREES = listOf(0.5, 1.5, 4.0, 10.0)
+            const val EARTH_RADIUS_KM = 6371.0
+        }
+
+        private fun distanceKm(
+            lat1: Double,
+            lon1: Double,
+            lat2: Double,
+            lon2: Double,
+        ): Double {
+            val dLat = Math.toRadians(lat2 - lat1)
+            val dLon = Math.toRadians(lon2 - lon1)
+            val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
+            return 2 * EARTH_RADIUS_KM * asin(sqrt(a))
+        }
     }
-}
 
 /**
  * Turns user input into an FTS4 MATCH expression where every word is a prefix term, e.g.
@@ -59,26 +77,29 @@ class RoomCityRepository @Inject constructor(
  * @return `null` when nothing searchable is left.
  */
 internal fun toFtsPrefixQuery(input: String): String? {
-    val words = Normalizer.normalize(input, Normalizer.Form.NFC)
-        .lowercase()
-        .replace(Regex("[\"*:^()\\-+]"), " ")
-        .split(Regex("\\s+"))
-        .filter { it.isNotBlank() && it.uppercase() !in FTS_OPERATORS }
+    val words =
+        Normalizer
+            .normalize(input, Normalizer.Form.NFC)
+            .lowercase()
+            .replace(Regex("[\"*:^()\\-+]"), " ")
+            .split(Regex("\\s+"))
+            .filter { it.isNotBlank() && it.uppercase() !in FTS_OPERATORS }
     return if (words.isEmpty()) null else words.joinToString(" ") { "$it*" }
 }
 
 private val FTS_OPERATORS = setOf("AND", "OR", "NOT", "NEAR")
 
-internal fun CityEntity.toDomain(): City? = try {
-    City(
-        id = id,
-        name = LocalizedName(name, nameBn),
-        region = region?.let { LocalizedName(it, regionBn) },
-        countryCode = countryCode,
-        latitude = latitude,
-        longitude = longitude,
-        zoneId = ZoneId.of(timezone),
-    )
-} catch (e: DateTimeException) {
-    null
-}
+internal fun CityEntity.toDomain(): City? =
+    try {
+        City(
+            id = id,
+            name = LocalizedName(name, nameBn),
+            region = region?.let { LocalizedName(it, regionBn) },
+            countryCode = countryCode,
+            latitude = latitude,
+            longitude = longitude,
+            zoneId = ZoneId.of(timezone),
+        )
+    } catch (e: DateTimeException) {
+        null
+    }

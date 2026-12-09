@@ -66,9 +66,10 @@ fun CitySearchRoute(
     viewModel: CitySearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        viewModel.onLocationPermissionResult(it)
-    }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            viewModel.onLocationPermissionResult(it)
+        }
     LaunchedEffect(viewModel) { viewModel.locationChosen.collect { onLocationChosen() } }
     CitySearchScreen(
         state = state,
@@ -114,21 +115,35 @@ fun CitySearchScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(WaqtIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Icon(
+                        WaqtIcons.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
                     BasicTextField(
                         value = state.query,
                         onValueChange = onQueryChange,
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize, color = MaterialTheme.colorScheme.onSurface),
+                        textStyle =
+                            MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
                         cursorBrush = SolidColor(colors.primaryText),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        modifier = Modifier
-                            .weight(1f)
-                            .focusRequester(focus)
-                            .semantics { contentDescription = searchLabel },
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .focusRequester(focus)
+                                .semantics { contentDescription = searchLabel },
                         decorationBox = { inner ->
                             if (state.query.isEmpty()) {
-                                Text(stringResource(R.string.city_search_hint), style = MaterialTheme.typography.bodyLarge, color = colors.iconMuted)
+                                Text(
+                                    stringResource(R.string.city_search_hint),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = colors.iconMuted,
+                                )
                             }
                             inner()
                         },
@@ -141,28 +156,43 @@ fun CitySearchScreen(
                     modifier = Modifier.padding(start = 20.dp, top = 8.dp),
                 )
                 CurrentLocationButton(state.detectStatus, onUseCurrentLocation)
-                val problem = when (state.detectStatus) {
-                    DetectStatus.NO_PERMISSION -> stringResource(R.string.city_location_denied)
-                    DetectStatus.UNAVAILABLE -> stringResource(R.string.city_location_unavailable)
-                    else -> null
-                }
+                val problem =
+                    when (state.detectStatus) {
+                        DetectStatus.NO_PERMISSION -> stringResource(R.string.city_location_denied)
+                        DetectStatus.UNAVAILABLE -> stringResource(R.string.city_location_unavailable)
+                        else -> null
+                    }
                 if (problem != null) {
-                    Text(problem, style = MaterialTheme.typography.bodyMedium, color = colors.onWarningContainer, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    Text(
+                        problem,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onWarningContainer,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
                 }
                 if (state.query.isNotBlank()) {
-                    SectionLabel(stringResource(R.string.city_results), Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp))
+                    SectionLabel(
+                        stringResource(R.string.city_results),
+                        Modifier.padding(start = 12.dp, top = 24.dp, bottom = 8.dp),
+                    )
                     if (state.results.isEmpty()) {
-                        Text(stringResource(R.string.city_no_results), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
+                        Text(
+                            stringResource(R.string.city_no_results),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
                     }
                 }
             }
             itemsIndexed(state.results, key = { _, city -> city.id }) { index, city ->
-                val shape = when {
-                    state.results.size == 1 -> RoundedCornerShape(20.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                    index == state.results.lastIndex -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
-                    else -> RoundedCornerShape(0.dp)
-                }
+                val shape =
+                    when {
+                        state.results.size == 1 -> RoundedCornerShape(20.dp)
+                        index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        index == state.results.lastIndex -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+                        else -> RoundedCornerShape(0.dp)
+                    }
                 Column(Modifier.padding(horizontal = 16.dp).background(MaterialTheme.colorScheme.surface, shape)) {
                     CityRow(city, formatter) { onCityChosen(city) }
                     if (index != state.results.lastIndex) RowDivider()
@@ -181,7 +211,10 @@ fun CitySearchScreen(
 }
 
 @Composable
-private fun CurrentLocationButton(status: DetectStatus, onClick: () -> Unit) {
+private fun CurrentLocationButton(
+    status: DetectStatus,
+    onClick: () -> Unit,
+) {
     val colors = WaqtTheme.colors
     Row(
         Modifier
@@ -197,20 +230,38 @@ private fun CurrentLocationButton(status: DetectStatus, onClick: () -> Unit) {
         if (status == DetectStatus.DETECTING) {
             CircularProgressIndicator(Modifier.size(22.dp), color = colors.primaryText, strokeWidth = 2.dp)
         } else {
-            Icon(WaqtIcons.MyLocation, contentDescription = null, tint = colors.primaryText, modifier = Modifier.size(22.dp))
+            Icon(
+                WaqtIcons.MyLocation,
+                contentDescription = null,
+                tint = colors.primaryText,
+                modifier = Modifier.size(22.dp),
+            )
         }
-        Text(stringResource(R.string.city_use_current), style = MaterialTheme.typography.titleMedium, color = colors.primaryStrongText)
+        Text(
+            stringResource(R.string.city_use_current),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.primaryStrongText,
+        )
     }
 }
 
 @Composable
-private fun CityRow(city: City, formatter: WaqtFormatter, onClick: () -> Unit) {
+private fun CityRow(
+    city: City,
+    formatter: WaqtFormatter,
+    onClick: () -> Unit,
+) {
     val primary = city.name.forLanguage(formatter.language)
-    val secondary = when (formatter.language) {
-        AppLanguage.ENGLISH -> city.name.bn
-        AppLanguage.BANGLA -> city.name.en.takeIf { city.name.bn != null }
-    }
-    val subtitle = listOfNotNull(city.region?.forLanguage(formatter.language), formatter.countryName(city.countryCode)).joinToString(", ")
+    val secondary =
+        when (formatter.language) {
+            AppLanguage.ENGLISH -> city.name.bn
+            AppLanguage.BANGLA -> city.name.en.takeIf { city.name.bn != null }
+        }
+    val subtitle =
+        listOfNotNull(
+            city.region?.forLanguage(formatter.language),
+            formatter.countryName(city.countryCode),
+        ).joinToString(", ")
     Row(
         Modifier
             .fillMaxWidth()
@@ -220,13 +271,26 @@ private fun CityRow(city: City, formatter: WaqtFormatter, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(WaqtIcons.Location, contentDescription = null, tint = WaqtTheme.colors.iconMuted, modifier = Modifier.size(20.dp))
+        Icon(
+            WaqtIcons.Location,
+            contentDescription = null,
+            tint = WaqtTheme.colors.iconMuted,
+            modifier = Modifier.size(20.dp),
+        )
         Column(Modifier.weight(1f)) {
             Text(primary, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (secondary != null) {
-            Text(secondary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                secondary,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

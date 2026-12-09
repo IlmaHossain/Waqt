@@ -53,69 +53,91 @@ class CalendarViewModelTest {
     @AfterEach fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(localTime: String): CalendarViewModel {
-        val clock = Clock.fixed(Instant.parse("2026-12-03T${localTime}:00+06:00"), ZoneOffset.UTC)
-        val prefs = object : AppPreferencesRepository {
-            override val preferences = this@CalendarViewModelTest.preferences
-            override suspend fun update(transform: (AppPreferences) -> AppPreferences) = Unit
-        }
+        val clock = Clock.fixed(Instant.parse("2026-12-03T$localTime:00+06:00"), ZoneOffset.UTC)
+        val prefs =
+            object : AppPreferencesRepository {
+                override val preferences = this@CalendarViewModelTest.preferences
+
+                override suspend fun update(transform: (AppPreferences) -> AppPreferences) = Unit
+            }
         val times = GetPrayerTimesForDateUseCase(AdhanPrayerTimeCalculator())
-        val observeToday = ObserveTodayUseCase(
-            object : LocationRepository {
-                override val currentLocation = MutableStateFlow<GeoLocation?>(dhaka)
-                override val locationMode = MutableStateFlow(LocationMode.entries.first())
-                override suspend fun setLocation(location: GeoLocation, mode: LocationMode) = Unit
-            },
-            object : CalculationSettingsRepository {
-                override val settings = MutableStateFlow(CalculationSettings())
-                override suspend fun update(transform: (CalculationSettings) -> CalculationSettings) = Unit
-            },
-            prefs,
-            object : ReminderRuleRepository {
-                override val rules = MutableStateFlow(emptyList<ReminderRule>())
-                override suspend fun save(rule: ReminderRule) = Unit
-                override suspend fun setEnabled(prayer: Prayer, enabled: Boolean) = Unit
-            },
-            times,
-            GetHijriDateUseCase(times),
-            ResolveReminderTimeUseCase(),
-            clock,
+        val observeToday =
+            ObserveTodayUseCase(
+                object : LocationRepository {
+                    override val currentLocation = MutableStateFlow<GeoLocation?>(dhaka)
+                    override val locationMode = MutableStateFlow(LocationMode.entries.first())
+
+                    override suspend fun setLocation(
+                        location: GeoLocation,
+                        mode: LocationMode,
+                    ) = Unit
+                },
+                object : CalculationSettingsRepository {
+                    override val settings = MutableStateFlow(CalculationSettings())
+
+                    override suspend fun update(transform: (CalculationSettings) -> CalculationSettings) = Unit
+                },
+                prefs,
+                object : ReminderRuleRepository {
+                    override val rules = MutableStateFlow(emptyList<ReminderRule>())
+
+                    override suspend fun save(rule: ReminderRule) = Unit
+
+                    override suspend fun setEnabled(
+                        prayer: Prayer,
+                        enabled: Boolean,
+                    ) = Unit
+                },
+                times,
+                GetHijriDateUseCase(times),
+                ResolveReminderTimeUseCase(),
+                clock,
+            )
+        return CalendarViewModel(
+            observeToday,
+            ObserveAppPreferencesUseCase(prefs),
+            GetMonthCalendarUseCase(),
+            GetUpcomingEventsUseCase(),
+            SavedStateHandle(),
         )
-        return CalendarViewModel(observeToday, ObserveAppPreferencesUseCase(prefs), GetMonthCalendarUseCase(), GetUpcomingEventsUseCase(), SavedStateHandle())
     }
 
     @Test
-    fun `FR-CAL-04 today's Hijri date advances at Maghrib, the grid does not`() = runTest {
-        viewModel("20:00").uiState.test {
-            val state = expectMostRecentItem()!!
-            assertEquals(date, state.selected)
-            assertEquals(hijriFor(date.plusDays(1), 0), state.selectedHijri)
-            assertEquals(hijriFor(date, 0), state.calendar.days[2].hijri)
-            cancelAndIgnoreRemainingEvents()
+    fun `FR-CAL-04 today's Hijri date advances at Maghrib, the grid does not`() =
+        runTest {
+            viewModel("20:00").uiState.test {
+                val state = expectMostRecentItem()!!
+                assertEquals(date, state.selected)
+                assertEquals(hijriFor(date.plusDays(1), 0), state.selectedHijri)
+                assertEquals(hijriFor(date, 0), state.calendar.days[2].hijri)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
-    }
 
     @Test
-    fun `FR-CAL-01 paging keeps the selected day`() = runTest {
-        val viewModel = viewModel("10:00")
-        viewModel.uiState.test {
-            assertEquals(YearMonth.of(2026, 12), expectMostRecentItem()!!.calendar.month)
-            viewModel.onNextMonth()
-            val state = expectMostRecentItem()!!
-            assertEquals(YearMonth.of(2027, 1), state.calendar.month)
-            assertEquals(date, state.selected)
-            cancelAndIgnoreRemainingEvents()
+    fun `FR-CAL-01 paging keeps the selected day`() =
+        runTest {
+            val viewModel = viewModel("10:00")
+            viewModel.uiState.test {
+                assertEquals(YearMonth.of(2026, 12), expectMostRecentItem()!!.calendar.month)
+                viewModel.onNextMonth()
+                val state = expectMostRecentItem()!!
+                assertEquals(YearMonth.of(2027, 1), state.calendar.month)
+                assertEquals(date, state.selected)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
-    }
 
     @Test
-    fun `FR-CAL-03 a changed offset shifts the Hijri dates`() = runTest {
-        viewModel("10:00").uiState.test {
-            expectMostRecentItem()
-            preferences.value = AppPreferences(hijriOffsetDays = -1)
-            val state = expectMostRecentItem()!!
-            assertEquals(hijriFor(date.minusDays(1), 0), state.selectedHijri)
-            assertEquals(hijriFor(date.minusDays(1), 0), state.calendar.days[2].hijri)
-            cancelAndIgnoreRemainingEvents()
+    fun `FR-CAL-03 a changed offset shifts the Hijri dates`() =
+        runTest {
+            viewModel("10:00").uiState.test {
+                expectMostRecentItem()
+                preferences.value = AppPreferences(hijriOffsetDays = -1)
+                val state = expectMostRecentItem()!!
+                assertEquals(hijriFor(date.minusDays(1), 0), state.selectedHijri)
+                assertEquals(hijriFor(date.minusDays(1), 0), state.calendar.days[2].hijri)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
-    }
 }

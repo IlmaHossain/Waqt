@@ -48,7 +48,10 @@ import com.aimers.waqt.core.designsystem.theme.WaqtExtraShapes
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 
 @Composable
-fun NotificationPermissionScreen(onAllow: () -> Unit, onNotNow: () -> Unit) {
+fun NotificationPermissionScreen(
+    onAllow: () -> Unit,
+    onNotNow: () -> Unit,
+) {
     val colors = WaqtTheme.colors
     PermissionLayout(
         hero = {
@@ -60,13 +63,33 @@ fun NotificationPermissionScreen(onAllow: () -> Unit, onNotNow: () -> Unit) {
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Icon(WaqtIcons.Crescent, contentDescription = null, tint = colors.accentOnDark, modifier = Modifier.size(24.dp))
+                Box(
+                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        WaqtIcons.Crescent,
+                        contentDescription = null,
+                        tint = colors.accentOnDark,
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.perm_sample_app), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.perm_sample_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(R.string.perm_sample_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.perm_sample_app),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(R.string.perm_sample_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        stringResource(R.string.perm_sample_text),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         },
@@ -74,9 +97,24 @@ fun NotificationPermissionScreen(onAllow: () -> Unit, onNotNow: () -> Unit) {
         body = stringResource(R.string.perm_notifications_body),
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 20.dp)) {
-                Bullet(WaqtIcons.Bell, colors.primaryContainer, colors.primaryText, stringResource(R.string.perm_notifications_point_adhan))
-                Bullet(WaqtIcons.Clock, colors.accentContainer, colors.onAccentContainer, stringResource(R.string.perm_notifications_point_reminders))
-                Bullet(WaqtIcons.Close, colors.surfaceVariant, colors.iconMuted, stringResource(R.string.perm_notifications_point_no_ads))
+                Bullet(
+                    WaqtIcons.Bell,
+                    colors.primaryContainer,
+                    colors.primaryText,
+                    stringResource(R.string.perm_notifications_point_adhan),
+                )
+                Bullet(
+                    WaqtIcons.Clock,
+                    colors.accentContainer,
+                    colors.onAccentContainer,
+                    stringResource(R.string.perm_notifications_point_reminders),
+                )
+                Bullet(
+                    WaqtIcons.Close,
+                    colors.surfaceVariant,
+                    colors.iconMuted,
+                    stringResource(R.string.perm_notifications_point_no_ads),
+                )
             }
         },
         primary = stringResource(R.string.perm_notifications_allow),
@@ -87,12 +125,23 @@ fun NotificationPermissionScreen(onAllow: () -> Unit, onNotNow: () -> Unit) {
 }
 
 @Composable
-fun ExactAlarmPermissionScreen(onOpenSettings: () -> Unit, onSkip: () -> Unit) {
+fun ExactAlarmPermissionScreen(
+    onOpenSettings: () -> Unit,
+    onSkip: () -> Unit,
+) {
     val colors = WaqtTheme.colors
     PermissionLayout(
         hero = {
-            Box(Modifier.size(136.dp).background(colors.accentOnDark.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(WaqtIcons.Alarm, contentDescription = null, tint = colors.accentOnDark, modifier = Modifier.size(64.dp))
+            Box(
+                Modifier.size(136.dp).background(colors.accentOnDark.copy(alpha = 0.14f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    WaqtIcons.Alarm,
+                    contentDescription = null,
+                    tint = colors.accentOnDark,
+                    modifier = Modifier.size(64.dp),
+                )
             }
         },
         title = stringResource(R.string.perm_exact_title),
@@ -107,13 +156,28 @@ fun ExactAlarmPermissionScreen(onOpenSettings: () -> Unit, onSkip: () -> Unit) {
             ) {
                 SectionLabel(stringResource(R.string.perm_exact_next_screen), Modifier.padding(bottom = 12.dp))
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background, RoundedCornerShape(16.dp)).padding(16.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.background,
+                            RoundedCornerShape(16.dp),
+                        ).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.perm_exact_setting_name), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.perm_exact_setting_name),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
                     Switch(checked = true, onCheckedChange = null)
                 }
-                Text(stringResource(R.string.perm_exact_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                Text(
+                    stringResource(R.string.perm_exact_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
             }
         },
         primary = stringResource(R.string.perm_exact_open),
@@ -157,25 +221,54 @@ private fun PermissionLayout(
                 Box(Modifier.padding(top = 56.dp, bottom = 32.dp)) { hero() }
             }
             Column(Modifier.padding(horizontal = 24.dp, vertical = 28.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.semantics { heading() })
-                Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier =
+                        Modifier
+                            .semantics {
+                                heading()
+                            },
+                )
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
                 content()
             }
             Spacer(Modifier.height(8.dp))
         }
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             PrimaryButton(primary, onPrimary)
             TextButton(onClick = onSecondary, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
-                Text(secondary, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    secondary,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun Bullet(icon: ImageVector, background: Color, tint: Color, text: String) {
+private fun Bullet(
+    icon: ImageVector,
+    background: Color,
+    tint: Color,
+    text: String,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.size(36.dp).background(background, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(36.dp).background(background, RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         }
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)

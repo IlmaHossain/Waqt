@@ -29,7 +29,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class ComputeUpcomingAlarmsUseCaseTest {
-
     private val times = getPrayerTimesForDate()
     private val compute = ComputeUpcomingAlarmsUseCase(times, ResolveReminderTimeUseCase())
     private val dec3 = times(LocalDate.of(2026, 12, 3), DHAKA, KARACHI_HANAFI)
@@ -57,7 +56,10 @@ class ComputeUpcomingAlarmsUseCaseTest {
     @Test
     fun `FR-ADH-14 Sunrise is silent by default, but books when turned on`() {
         val morning = dhakaInstant("2026-12-03", "05:30")
-        assertEquals(listOf(Prayer.DHUHR, Prayer.ASR), compute(morning, DHAKA, KARACHI_HANAFI, defaults).map { it.prayer })
+        assertEquals(
+            listOf(Prayer.DHUHR, Prayer.ASR),
+            compute(morning, DHAKA, KARACHI_HANAFI, defaults).map { it.prayer },
+        )
 
         val withSunrise = defaults.with(DefaultReminderRules.forPrayer(Prayer.SUNRISE).copy(enabled = true))
         assertEquals(Prayer.SUNRISE, compute(morning, DHAKA, KARACHI_HANAFI, withSunrise).first().prayer)
@@ -94,7 +96,13 @@ class ComputeUpcomingAlarmsUseCaseTest {
 
     @Test
     fun `an Isha reminder after midnight comes from yesterday's still-open window`() {
-        val rules = defaults.with(DefaultReminderRules.forPrayer(Prayer.ISHA).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(2, 0))))
+        val rules =
+            defaults.with(
+                DefaultReminderRules
+                    .forPrayer(
+                        Prayer.ISHA,
+                    ).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(2, 0))),
+            )
         val result = compute(dhakaInstant("2026-12-04", "01:00"), DHAKA, KARACHI_HANAFI, rules)
 
         assertEquals(Prayer.ISHA, result[0].prayer)
@@ -113,8 +121,18 @@ class ComputeUpcomingAlarmsUseCaseTest {
 
     @Test
     fun `FR-ADH-04 an exact time past the window is clamped and flagged`() {
-        val rules = defaults.with(DefaultReminderRules.forPrayer(Prayer.ASR).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(17, 30))))
-        val asr = compute(dhakaInstant("2026-12-03", "13:00"), DHAKA, KARACHI_HANAFI, rules).first { it.prayer == Prayer.ASR }
+        val rules =
+            defaults.with(
+                DefaultReminderRules
+                    .forPrayer(
+                        Prayer.ASR,
+                    ).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(17, 30))),
+            )
+        val asr =
+            compute(dhakaInstant("2026-12-03", "13:00"), DHAKA, KARACHI_HANAFI, rules).first {
+                it.prayer ==
+                    Prayer.ASR
+            }
 
         assertEquals(dec3[Prayer.ASR].end.minus(Duration.ofMinutes(1)), asr.triggerAt)
         assertTrue(asr.clamped)
@@ -131,7 +149,13 @@ class ComputeUpcomingAlarmsUseCaseTest {
         val london = GeoLocation(51.5074, -0.1278, ZoneId.of("Europe/London"), countryCode = "GB")
         val settings = CalculationSettings(method = CalculationMethod.MUSLIM_WORLD_LEAGUE, madhab = Madhab.SHAFI)
         // Isha reminder at 00:30 on the night clocks go forward (29 Mar 2026, 01:00 GMT → 02:00 BST).
-        val rules = defaults.with(DefaultReminderRules.forPrayer(Prayer.ISHA).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(0, 30))))
+        val rules =
+            defaults.with(
+                DefaultReminderRules
+                    .forPrayer(
+                        Prayer.ISHA,
+                    ).copy(trigger = ReminderTrigger.ExactTime(LocalTime.of(0, 30))),
+            )
         val now = ZonedDateTime.of(2026, 3, 28, 23, 0, 0, 0, london.zoneId).toInstant()
 
         val result = compute(now, london, settings, rules)

@@ -18,33 +18,43 @@ import javax.inject.Inject
  * The result always lies in `[start, end − 1 min]`; if the raw time falls outside, it is
  * clamped and [ResolvedReminder.wasClamped] is set so the editor can warn (FR-ADH-04).
  */
-class ResolveReminderTimeUseCase @Inject constructor() {
-
-    operator fun invoke(window: PrayerWindow, rule: ReminderRule, zone: ZoneId): ResolvedReminder {
-        val raw = when (val trigger = rule.trigger) {
-            ReminderTrigger.AtStart -> window.start
-            is ReminderTrigger.AfterStart -> window.start.plus(Duration.ofMinutes(trigger.minutes.toLong()))
-            is ReminderTrigger.BeforeEnd -> window.end.minus(Duration.ofMinutes(trigger.minutes.toLong()))
-            is ReminderTrigger.ExactTime -> exactTimeInWindow(window, trigger, zone)
+class ResolveReminderTimeUseCase
+    @Inject
+    constructor() {
+        operator fun invoke(
+            window: PrayerWindow,
+            rule: ReminderRule,
+            zone: ZoneId,
+        ): ResolvedReminder {
+            val raw =
+                when (val trigger = rule.trigger) {
+                    ReminderTrigger.AtStart -> window.start
+                    is ReminderTrigger.AfterStart -> window.start.plus(Duration.ofMinutes(trigger.minutes.toLong()))
+                    is ReminderTrigger.BeforeEnd -> window.end.minus(Duration.ofMinutes(trigger.minutes.toLong()))
+                    is ReminderTrigger.ExactTime -> exactTimeInWindow(window, trigger, zone)
+                }
+            val latest = maxOf(window.start, window.end.minus(LAST_MINUTE))
+            val resolved = raw.coerceIn(window.start, latest)
+            return ResolvedReminder(prayer = window.prayer, triggerAt = resolved, wasClamped = resolved != raw)
         }
-        val latest = maxOf(window.start, window.end.minus(LAST_MINUTE))
-        val resolved = raw.coerceIn(window.start, latest)
-        return ResolvedReminder(prayer = window.prayer, triggerAt = resolved, wasClamped = resolved != raw)
-    }
 
-    /**
-     * The clock time on the window's start date, or on the next date when that is earlier
-     * than the start. This keeps e.g. 00:30 inside an Isha window that crosses midnight.
-     */
-    private fun exactTimeInWindow(window: PrayerWindow, trigger: ReminderTrigger.ExactTime, zone: ZoneId): Instant {
-        val startLocal = window.start.atZone(zone)
-        val sameDay = startLocal.with(trigger.time).toInstant()
-        if (!sameDay.isBefore(window.start)) return sameDay
-        val nextDay = startLocal.plusDays(1).with(trigger.time).toInstant()
-        return if (nextDay.isBefore(window.end)) nextDay else sameDay
-    }
+        /**
+         * The clock time on the window's start date, or on the next date when that is earlier
+         * than the start. This keeps e.g. 00:30 inside an Isha window that crosses midnight.
+         */
+        private fun exactTimeInWindow(
+            window: PrayerWindow,
+            trigger: ReminderTrigger.ExactTime,
+            zone: ZoneId,
+        ): Instant {
+            val startLocal = window.start.atZone(zone)
+            val sameDay = startLocal.with(trigger.time).toInstant()
+            if (!sameDay.isBefore(window.start)) return sameDay
+            val nextDay = startLocal.plusDays(1).with(trigger.time).toInstant()
+            return if (nextDay.isBefore(window.end)) nextDay else sameDay
+        }
 
-    private companion object {
-        val LAST_MINUTE: Duration = Duration.ofMinutes(1)
+        private companion object {
+            val LAST_MINUTE: Duration = Duration.ofMinutes(1)
+        }
     }
-}

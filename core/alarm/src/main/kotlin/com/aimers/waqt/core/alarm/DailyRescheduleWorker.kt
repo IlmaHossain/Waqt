@@ -21,8 +21,10 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
-class DailyRescheduleWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-
+class DailyRescheduleWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
@@ -42,10 +44,18 @@ class DailyRescheduleWorker(context: Context, params: WorkerParameters) : Corout
         fun enqueue(context: Context) {
             val now = ZonedDateTime.now()
             var next = now.with(RUN_AT)
-            if (!next.isAfter(now)) next = LocalDate.now().plusDays(1).atTime(RUN_AT).atZone(now.zone)
-            val request = PeriodicWorkRequestBuilder<DailyRescheduleWorker>(1, TimeUnit.DAYS)
-                .setInitialDelay(Duration.between(now, next).toMinutes(), TimeUnit.MINUTES)
-                .build()
+            if (!next.isAfter(now)) {
+                next =
+                    LocalDate
+                        .now()
+                        .plusDays(1)
+                        .atTime(RUN_AT)
+                        .atZone(now.zone)
+            }
+            val request =
+                PeriodicWorkRequestBuilder<DailyRescheduleWorker>(1, TimeUnit.DAYS)
+                    .setInitialDelay(Duration.between(now, next).toMinutes(), TimeUnit.MINUTES)
+                    .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
         }
     }

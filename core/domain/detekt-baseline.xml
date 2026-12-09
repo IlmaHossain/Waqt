@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AdhanPrayerTimeCalculator.kt:AdhanPrayerTimeCalculator$private fun CalculationSettings.toParameters: CalculationParameters</ID>
+    <ID>MagicNumber:GeoLocation.kt:GeoLocation$180.0</ID>
+    <ID>MagicNumber:GeoLocation.kt:GeoLocation$90.0</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.ASHURA$10</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.DAY_OF_ARAFAH$12</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.DAY_OF_ARAFAH$9</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.EID_UL_ADHA$10</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.EID_UL_ADHA$12</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.EID_UL_FITR$10</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.MAWLID$12</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.MAWLID$3</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.RAMADAN_BEGINS$9</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SACRED_MONTH_RAJAB$7</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_BARAT$15</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_BARAT$8</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_MIRAJ$27</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_MIRAJ$7</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_QADR$27</ID>
+    <ID>MagicNumber:HijriCalendar.kt:IslamicEvent.SHAB_E_QADR$9</ID>
+    <ID>MagicNumber:HijriDate.kt:HijriDate$12</ID>
+    <ID>MagicNumber:HijriDate.kt:HijriDate$30</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$180f</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$22.5</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$360</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$360f</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$45</ID>
+    <ID>MagicNumber:QiblaMath.kt:QiblaMath$8</ID>
+    <ID>MagicNumber:ReliabilityUseCases.kt:ObserveClockUseCase$1_000</ID>
+    <ID>MaxLineLength:CalculationSettings.kt:CalculationMethod$/** Calculation methods (FR-PT-02). [CUSTOM] uses [CalculationSettings.customFajrAngle] and [CalculationSettings.customIshaAngle]. */</ID>
+    <ID>MaxLineLength:ReminderUseCases.kt:// global silent/DND switches, and sound previews (FR-ADH-08). Saving triggers rescheduling through the scheduling observer.</ID>
+    <ID>MaxLineLength:Repositories.kt:// log, device status, sound preview), and the compass sensor with magnetic declination. The data layer implements them and Hilt</ID>
+    <ID>SwallowedException:CalendarUseCases.kt:e: DateTimeException</ID>
+    <ID>SwallowedException:ComputeUpcomingAlarmsUseCase.kt:ComputeUpcomingAlarmsUseCase$e: PrayerTimesUnavailableException</ID>
+  </CurrentIssues>
+</SmellBaseline>

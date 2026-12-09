@@ -6,11 +6,8 @@ package com.aimers.waqt.feature.settings
 
 import android.os.Build
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,11 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -123,37 +123,71 @@ fun SettingsScreen(
             stringResource(R.string.settings_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 24.dp)
-                .semantics { heading() },
+            modifier =
+                Modifier
+                    .padding(start = 20.dp, end = 20.dp, top = 24.dp)
+                    .semantics { heading() },
         )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Prayer calculation
             SectionLabel(stringResource(R.string.settings_section_calculation))
             WaqtCard {
-                val place = state.location?.name?.forLanguage(language) ?: stringResource(R.string.settings_location_none)
-                val modeLabel = stringResource(if (state.locationMode == LocationMode.GPS) R.string.settings_location_gps else R.string.settings_location_manual)
+                val place =
+                    state.location?.name?.forLanguage(language) ?: stringResource(R.string.settings_location_none)
+                val modeLabel =
+                    stringResource(
+                        if (state.locationMode ==
+                            LocationMode.GPS
+                        ) {
+                            R.string.settings_location_gps
+                        } else {
+                            R.string.settings_location_manual
+                        },
+                    )
                 NavRow(stringResource(R.string.settings_location), onOpenCitySearch, subtitle = "$place · $modeLabel")
                 RowDivider()
                 NavRow(
                     stringResource(R.string.settings_method),
                     onOpenMethodPicker,
-                    subtitle = "${stringResource(state.settings.method.shortTitleRes())} · ${anglesDescription(state.settings.method, state.settings, formatter)}",
+                    subtitle = "${stringResource(
+                        state.settings.method.shortTitleRes(),
+                    )} · ${anglesDescription(state.settings.method, state.settings, formatter)}",
                 )
                 RowDivider()
                 Column(Modifier.padding(top = 12.dp, bottom = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.settings_madhab), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.settings_madhab),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
                         val asr = state.today?.let { formatter.time(it[Prayer.ASR].start, it.zoneId) }
-                        val shadow = stringResource(if (state.settings.madhab == Madhab.HANAFI) R.string.settings_asr_shadow_2x else R.string.settings_asr_shadow_1x)
+                        val shadow =
+                            stringResource(
+                                if (state.settings.madhab ==
+                                    Madhab.HANAFI
+                                ) {
+                                    R.string.settings_asr_shadow_2x
+                                } else {
+                                    R.string.settings_asr_shadow_1x
+                                },
+                            )
                         Text(
                             listOfNotNull(shadow, asr).joinToString(" · "),
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
+                            style =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     WaqtSegmentedControl(
-                        options = listOf(stringResource(R.string.settings_madhab_hanafi), stringResource(R.string.settings_madhab_shafi)),
+                        options =
+                            listOf(
+                                stringResource(R.string.settings_madhab_hanafi),
+                                stringResource(R.string.settings_madhab_shafi),
+                            ),
                         selectedIndex = state.settings.madhab.ordinal,
                         onSelect = { onMadhab(Madhab.entries[it]) },
                         groupLabel = stringResource(R.string.settings_madhab),
@@ -165,7 +199,14 @@ fun SettingsScreen(
                 NavRow(
                     stringResource(R.string.settings_adjustments),
                     onOpenAdjustments,
-                    subtitle = if (adjusted == 0) stringResource(R.string.settings_adjustments_none) else stringResource(R.string.settings_adjustments_count, formatter.number(adjusted)),
+                    subtitle =
+                        if (adjusted ==
+                            0
+                        ) {
+                            stringResource(R.string.settings_adjustments_none)
+                        } else {
+                            stringResource(R.string.settings_adjustments_count, formatter.number(adjusted))
+                        },
                 )
             }
 
@@ -173,28 +214,55 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.settings_section_language), Modifier.padding(top = 8.dp))
             WaqtCard {
                 Column(Modifier.padding(top = 12.dp, bottom = 14.dp)) {
-                    Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(R.string.settings_language),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     WaqtSegmentedControl(
-                        options = listOf(stringResource(R.string.settings_language_english), stringResource(R.string.settings_language_bangla)),
+                        options =
+                            listOf(
+                                stringResource(R.string.settings_language_english),
+                                stringResource(R.string.settings_language_bangla),
+                            ),
                         selectedIndex = if (language == AppLanguage.BANGLA) 1 else 0,
                         onSelect = { onLanguage(if (it == 1) AppLanguage.BANGLA else AppLanguage.ENGLISH) },
                         groupLabel = stringResource(R.string.settings_language),
-                        optionStyles = listOf(
-                            MaterialTheme.typography.titleSmall.copy(fontFamily = InterFontFamily),
-                            MaterialTheme.typography.titleSmall.copy(fontFamily = HindSiliguriFontFamily),
-                        ),
+                        optionStyles =
+                            listOf(
+                                MaterialTheme.typography.titleSmall.copy(fontFamily = InterFontFamily),
+                                MaterialTheme.typography.titleSmall.copy(fontFamily = HindSiliguriFontFamily),
+                            ),
                         modifier = Modifier.padding(top = 10.dp),
                     )
                 }
                 RowDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_hijri), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.settings_hijri_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.settings_hijri),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            stringResource(R.string.settings_hijri_subtitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     val offset = state.preferences.hijriOffsetDays
                     Stepper(
-                        valueText = if (offset == 0) stringResource(R.string.settings_hijri_none) else stringResource(R.string.settings_hijri_days, formatter.signedNumber(offset)),
+                        valueText =
+                            if (offset ==
+                                0
+                            ) {
+                                stringResource(R.string.settings_hijri_none)
+                            } else {
+                                stringResource(R.string.settings_hijri_days, formatter.signedNumber(offset))
+                            },
                         canDecrease = offset > AppPreferences.HIJRI_OFFSET_RANGE.first,
                         canIncrease = offset < AppPreferences.HIJRI_OFFSET_RANGE.last,
                         onDecrease = { onHijriOffset(-1) },
@@ -210,13 +278,18 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.settings_section_appearance), Modifier.padding(top = 8.dp))
             WaqtCard {
                 Column(Modifier.padding(top = 12.dp, bottom = 14.dp)) {
-                    Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(R.string.settings_theme),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     WaqtSegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.settings_theme_system),
-                            stringResource(R.string.settings_theme_light),
-                            stringResource(R.string.settings_theme_dark),
-                        ),
+                        options =
+                            listOf(
+                                stringResource(R.string.settings_theme_system),
+                                stringResource(R.string.settings_theme_light),
+                                stringResource(R.string.settings_theme_dark),
+                            ),
                         selectedIndex = state.preferences.themeMode.ordinal,
                         onSelect = { onThemeMode(ThemeMode.entries[it]) },
                         groupLabel = stringResource(R.string.settings_theme),
@@ -229,18 +302,34 @@ fun SettingsScreen(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 64.dp)
-                            .toggleable(state.preferences.useDynamicColor, role = Role.Switch, onValueChange = onDynamicColor)
-                            .padding(vertical = 8.dp),
+                            .toggleable(
+                                state.preferences.useDynamicColor,
+                                role = Role.Switch,
+                                onValueChange = onDynamicColor,
+                            ).padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_dynamic_color), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                            Text(stringResource(R.string.settings_dynamic_color_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(R.string.settings_dynamic_color),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                stringResource(R.string.settings_dynamic_color_subtitle),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         Switch(
                             checked = state.preferences.useDynamicColor,
                             onCheckedChange = null,
-                            colors = SwitchDefaults.colors(uncheckedTrackColor = WaqtTheme.colors.surfaceVariant, uncheckedBorderColor = WaqtTheme.colors.disabled, uncheckedThumbColor = WaqtTheme.colors.disabled),
+                            colors =
+                                SwitchDefaults.colors(
+                                    uncheckedTrackColor = WaqtTheme.colors.surfaceVariant,
+                                    uncheckedBorderColor = WaqtTheme.colors.disabled,
+                                    uncheckedThumbColor = WaqtTheme.colors.disabled,
+                                ),
                         )
                     }
                 }
@@ -250,11 +339,22 @@ fun SettingsScreen(
             WaqtCard {
                 val enabled = state.rules.count { it.enabled && it.prayer.isObligatory }
                 val custom = state.rules.firstOrNull { it.enabled && it.trigger is ReminderTrigger.ExactTime }
-                val customText = (custom?.trigger as? ReminderTrigger.ExactTime)?.let { stringResource(R.string.settings_reminders_custom, custom.prayer.label(), formatter.time(it.time)) }
+                val customText =
+                    (custom?.trigger as? ReminderTrigger.ExactTime)?.let {
+                        stringResource(
+                            R.string.settings_reminders_custom,
+                            custom.prayer.label(),
+                            formatter.time(it.time),
+                        )
+                    }
                 NavRow(
                     stringResource(R.string.settings_reminders),
                     onOpenReminders,
-                    subtitle = listOfNotNull(stringResource(R.string.settings_reminders_count, formatter.number(enabled)), customText).joinToString(" · "),
+                    subtitle =
+                        listOfNotNull(
+                            stringResource(R.string.settings_reminders_count, formatter.number(enabled)),
+                            customText,
+                        ).joinToString(" · "),
                 )
                 RowDivider()
                 val failing = state.failingChecks
@@ -262,15 +362,38 @@ fun SettingsScreen(
                 NavRow(
                     title = stringResource(R.string.reliability_title),
                     onClick = onOpenReliability,
-                    subtitle = if (failing.isEmpty()) stringResource(R.string.settings_reliable_ok) else stringResource(R.string.settings_reliable_left, stringResource(firstProblem(failing.first())), formatter.number(failing.size)),
-                    subtitleColor = if (failing.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else colors.onAccentContainer,
-                    leading = if (failing.isEmpty()) null else {
-                        {
-                            Box(Modifier.size(48.dp).background(colors.warningContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                                Icon(WaqtIcons.Warning, contentDescription = null, tint = colors.onAccentContainer, modifier = Modifier.size(20.dp))
+                    subtitle =
+                        if (failing.isEmpty()) {
+                            stringResource(
+                                R.string.settings_reliable_ok,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.settings_reliable_left,
+                                stringResource(firstProblem(failing.first())),
+                                formatter.number(failing.size),
+                            )
+                        },
+                    subtitleColor =
+                        if (failing.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else colors.onAccentContainer,
+                    leading =
+                        if (failing.isEmpty()) {
+                            null
+                        } else {
+                            {
+                                Box(
+                                    Modifier.size(48.dp).background(colors.warningContainer, RoundedCornerShape(14.dp)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        WaqtIcons.Warning,
+                                        contentDescription = null,
+                                        tint = colors.onAccentContainer,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
-                        }
-                    },
+                        },
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -278,11 +401,11 @@ fun SettingsScreen(
     }
 }
 
-
-private fun firstProblem(check: ReliabilityCheck): Int = when (check) {
-    ReliabilityCheck.NOTIFICATIONS -> R.string.problem_notifications
-    ReliabilityCheck.EXACT_ALARMS -> R.string.problem_exact
-    ReliabilityCheck.FULL_SCREEN -> R.string.problem_full_screen
-    ReliabilityCheck.BATTERY -> R.string.problem_battery
-    ReliabilityCheck.AUTOSTART -> R.string.problem_autostart
-}
+private fun firstProblem(check: ReliabilityCheck): Int =
+    when (check) {
+        ReliabilityCheck.NOTIFICATIONS -> R.string.problem_notifications
+        ReliabilityCheck.EXACT_ALARMS -> R.string.problem_exact
+        ReliabilityCheck.FULL_SCREEN -> R.string.problem_full_screen
+        ReliabilityCheck.BATTERY -> R.string.problem_battery
+        ReliabilityCheck.AUTOSTART -> R.string.problem_autostart
+    }

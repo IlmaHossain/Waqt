@@ -21,10 +21,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DataStoreModule {
-
     @Provides
     @Singleton
-    fun provideUserSettingsDataStore(@ApplicationContext context: Context): DataStore<UserSettings> =
+    fun provideUserSettingsDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<UserSettings> =
         UnlockGuardedDataStore(
             context,
             DataStoreFactory.create(

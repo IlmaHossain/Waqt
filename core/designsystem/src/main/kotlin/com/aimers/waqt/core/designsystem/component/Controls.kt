@@ -53,31 +53,40 @@ fun WaqtSegmentedControl(
     optionStyles: List<TextStyle?> = emptyList(),
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-            .padding(4.dp)
-            .selectableGroup()
-            .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                .padding(4.dp)
+                .selectableGroup()
+                .then(if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         // Selected segment: white in light mode, #2A3430 (outlineVariant) in dark (SettingsDark.html).
-        val selectedBackground = if (WaqtTheme.colors.isDark) WaqtTheme.colors.outlineVariant else MaterialTheme.colorScheme.surface
+        val selectedBackground =
+            if (WaqtTheme.colors.isDark) WaqtTheme.colors.outlineVariant else MaterialTheme.colorScheme.surface
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 40.dp)
-                    .background(if (selected) selectedBackground else Color.Transparent, RoundedCornerShape(9.dp))
-                    .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(index) }),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .background(if (selected) selectedBackground else Color.Transparent, RoundedCornerShape(9.dp))
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onSelect(index) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = label,
-                    style = (optionStyles.getOrNull(index) ?: MaterialTheme.typography.titleSmall)
-                        .copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
-                    color = if (selected) WaqtTheme.colors.primaryStrongText else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style =
+                        (optionStyles.getOrNull(index) ?: MaterialTheme.typography.titleSmall)
+                            .copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
+                    color =
+                        if (selected) {
+                            WaqtTheme.colors.primaryStrongText
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                 )
@@ -98,14 +107,16 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp),
         shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -117,18 +128,24 @@ fun PrimaryButton(
 
 /** Full-width outlined button on a white surface, 52 dp tall. */
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -136,7 +153,10 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 
 /** 22 dp radio circle: thick primary ring when selected, thin grey ring otherwise. */
 @Composable
-fun RadioIndicator(selected: Boolean, modifier: Modifier = Modifier) {
+fun RadioIndicator(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier
             .size(22.dp)

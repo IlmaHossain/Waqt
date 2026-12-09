@@ -10,7 +10,6 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class WaqtApplication : Application() {
-
     @Inject lateinit var schedulingObserver: SchedulingObserver
 
     override fun onCreate() {

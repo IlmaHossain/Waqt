@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:AndroidAlarmScheduler.kt:AndroidAlarmScheduler.Companion$200</ID>
+    <ID>MagicNumber:AndroidAlarmScheduler.kt:AndroidAlarmScheduler.Companion$300</ID>
+    <ID>MagicNumber:DirectBootStore.kt:DirectBootStore$3</ID>
+    <ID>MagicNumber:DirectBootStore.kt:DirectBootStore$4</ID>
+    <ID>MaxLineLength:Receivers.kt:// copy), app update, clock or time-zone change and when exact alarms are granted (FR-ADH-13). Both finish their work well inside the receiver time limit.</ID>
+    <ID>SwallowedException:AdhanNotifications.kt:AdhanNotifications$e: SecurityException</ID>
+  </CurrentIssues>
+</SmellBaseline>

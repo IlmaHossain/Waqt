@@ -36,12 +36,13 @@ fun WaqtTheme(
     content: @Composable () -> Unit,
 ) {
     val waqtColors = if (darkTheme) DarkWaqtColors else LightWaqtColors
-    val colorScheme = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val context = LocalContext.current
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        waqtColors.toColorScheme()
-    }
+    val colorScheme =
+        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            waqtColors.toColorScheme()
+        }
     val typography = remember(bangla) { waqtTypography(if (bangla) HindSiliguriFontFamily else InterFontFamily) }
     val textStyles = remember(typography) { waqtTextStyles(typography) }
 

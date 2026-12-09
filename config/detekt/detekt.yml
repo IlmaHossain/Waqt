@@ -1,0 +1,42 @@
+# detekt rules for Waqt, layered on detekt's defaults (buildUponDefaultConfig).
+# Relaxed where Jetpack Compose idioms would otherwise trip the defaults.
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreNamedArgument: true
+    ignoreAnnotation: true
+    ignoreExtensionFunctions: true
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/designsystem/**'
+      - '**/feature/**'  # Compose layout values are lifted from the design HTML.
+      - '**/core/ui/**'
+      - '**/core/alarm/ui/**'
+  MaxLineLength:
+    maxLineLength: 120
+  ReturnCount:
+    max: 4
+naming:
+  MatchingDeclarationName:
+    active: false
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+complexity:
+  LongParameterList:
+    ignoreAnnotatedParameter: []
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable']
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+  LargeClass:
+    allowedLines: 800

@@ -36,66 +36,74 @@ data class CalendarUiState(
 )
 
 @HiltViewModel
-class CalendarViewModel @Inject constructor(
-    observeToday: ObserveTodayUseCase,
-    observePreferences: ObserveAppPreferencesUseCase,
-    private val getMonthCalendar: GetMonthCalendarUseCase,
-    private val getUpcomingEvents: GetUpcomingEventsUseCase,
-    private val savedState: SavedStateHandle,
-) : ViewModel() {
-
-    private data class Choice(val month: String?, val selected: Long?, val hijriFirst: Boolean)
-
-    private val choice = combine(
-        savedState.getStateFlow<String?>(KEY_MONTH, null),
-        savedState.getStateFlow<Long?>(KEY_SELECTED, null),
-        savedState.getStateFlow(KEY_HIJRI_FIRST, false),
-        ::Choice,
-    )
-
-    /** `null` until a location is known. */
-    val uiState: StateFlow<CalendarUiState?> = combine(
-        observeToday().filterNotNull().map { it.times.date to it.hijriDate }.distinctUntilChanged(),
-        observePreferences().map { it.hijriOffsetDays }.distinctUntilChanged(),
-        choice,
-    ) { (today, todayHijri), offset, choice ->
-        val month = choice.month?.let(YearMonth::parse) ?: YearMonth.from(today)
-        val selected = choice.selected?.let(LocalDate::ofEpochDay) ?: today
-        CalendarUiState(
-            calendar = getMonthCalendar(month, offset),
-            today = today,
-            selected = selected,
-            selectedHijri = if (selected == today) {
-                todayHijri
-            } else {
-                getMonthCalendar(YearMonth.from(selected), offset).days[selected.dayOfMonth - 1].hijri
-            },
-            hijriFirst = choice.hijriFirst,
-            upcoming = getUpcomingEvents(today, offset),
+class CalendarViewModel
+    @Inject
+    constructor(
+        observeToday: ObserveTodayUseCase,
+        observePreferences: ObserveAppPreferencesUseCase,
+        private val getMonthCalendar: GetMonthCalendarUseCase,
+        private val getUpcomingEvents: GetUpcomingEventsUseCase,
+        private val savedState: SavedStateHandle,
+    ) : ViewModel() {
+        private data class Choice(
+            val month: String?,
+            val selected: Long?,
+            val hijriFirst: Boolean,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    fun onPreviousMonth() = shiftMonth(-1)
+        private val choice =
+            combine(
+                savedState.getStateFlow<String?>(KEY_MONTH, null),
+                savedState.getStateFlow<Long?>(KEY_SELECTED, null),
+                savedState.getStateFlow(KEY_HIJRI_FIRST, false),
+                ::Choice,
+            )
 
-    fun onNextMonth() = shiftMonth(1)
+        /** `null` until a location is known. */
+        val uiState: StateFlow<CalendarUiState?> =
+            combine(
+                observeToday().filterNotNull().map { it.times.date to it.hijriDate }.distinctUntilChanged(),
+                observePreferences().map { it.hijriOffsetDays }.distinctUntilChanged(),
+                choice,
+            ) { (today, todayHijri), offset, choice ->
+                val month = choice.month?.let(YearMonth::parse) ?: YearMonth.from(today)
+                val selected = choice.selected?.let(LocalDate::ofEpochDay) ?: today
+                CalendarUiState(
+                    calendar = getMonthCalendar(month, offset),
+                    today = today,
+                    selected = selected,
+                    selectedHijri =
+                        if (selected == today) {
+                            todayHijri
+                        } else {
+                            getMonthCalendar(YearMonth.from(selected), offset).days[selected.dayOfMonth - 1].hijri
+                        },
+                    hijriFirst = choice.hijriFirst,
+                    upcoming = getUpcomingEvents(today, offset),
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    fun onSelect(date: LocalDate) {
-        savedState[KEY_SELECTED] = date.toEpochDay()
+        fun onPreviousMonth() = shiftMonth(-1)
+
+        fun onNextMonth() = shiftMonth(1)
+
+        fun onSelect(date: LocalDate) {
+            savedState[KEY_SELECTED] = date.toEpochDay()
+        }
+
+        fun onToggleHijriFirst() {
+            savedState[KEY_HIJRI_FIRST] = !(savedState.get<Boolean>(KEY_HIJRI_FIRST) ?: false)
+        }
+
+        private fun shiftMonth(by: Long) {
+            val shown = uiState.value?.calendar?.month ?: return
+            savedState[KEY_MONTH] = shown.plusMonths(by).toString()
+        }
+
+        private companion object {
+            const val KEY_MONTH = "month"
+            const val KEY_SELECTED = "selected"
+            const val KEY_HIJRI_FIRST = "hijriFirst"
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-
-    fun onToggleHijriFirst() {
-        savedState[KEY_HIJRI_FIRST] = !(savedState.get<Boolean>(KEY_HIJRI_FIRST) ?: false)
-    }
-
-    private fun shiftMonth(by: Long) {
-        val shown = uiState.value?.calendar?.month ?: return
-        savedState[KEY_MONTH] = shown.plusMonths(by).toString()
-    }
-
-    private companion object {
-        const val KEY_MONTH = "month"
-        const val KEY_SELECTED = "selected"
-        const val KEY_HIJRI_FIRST = "hijriFirst"
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
-}

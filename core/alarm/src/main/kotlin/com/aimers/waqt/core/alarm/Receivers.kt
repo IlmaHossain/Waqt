@@ -25,28 +25,34 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class AdhanAlarmReceiver : BroadcastReceiver() {
-
     // Lazy: before the first unlock after a reboot these can't touch their (encrypted) storage.
     @Inject lateinit var scheduleAll: Lazy<ScheduleAllRemindersUseCase>
+
     @Inject lateinit var recordOutcome: Lazy<RecordAdhanOutcomeUseCase>
+
     @Inject lateinit var scheduler: AndroidAlarmScheduler
+
     @Inject lateinit var clock: Clock
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val alarm = intent.alarmOrNull() ?: return
         val pending = goAsync()
         var fallback = false
         when (alarm.kind) {
             AlarmKind.PRE_REMINDER -> AdhanNotifications.postHeadsUp(context, alarm)
-            else -> try {
-                context.startForegroundService(AdhanPlaybackService.playIntent(context, alarm))
-            } catch (e: IllegalStateException) {
-                // Android 12+ can refuse a foreground-service start (e.g. an inexact alarm when
-                // exact alarms are denied). Show the adhan notification instead (FR-ADH-12).
-                Log.w(TAG, "Adhan service could not start; posting notification", e)
-                AdhanNotifications.postFallback(context, alarm)
-                fallback = true
-            }
+            else ->
+                try {
+                    context.startForegroundService(AdhanPlaybackService.playIntent(context, alarm))
+                } catch (e: IllegalStateException) {
+                    // Android 12+ can refuse a foreground-service start (e.g. an inexact alarm when
+                    // exact alarms are denied). Show the adhan notification instead (FR-ADH-12).
+                    Log.w(TAG, "Adhan service could not start; posting notification", e)
+                    AdhanNotifications.postFallback(context, alarm)
+                    fallback = true
+                }
         }
         receiverScope.launch {
             try {
@@ -55,7 +61,11 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     return@launch
                 }
                 withTimeoutOrNull(WORK_LIMIT_MS) {
-                    if (alarm.kind == AlarmKind.PRE_REMINDER || fallback) recordOutcome.get()(alarm, AdhanOutcome.NOTIFIED_ONLY)
+                    if (alarm.kind == AlarmKind.PRE_REMINDER ||
+                        fallback
+                    ) {
+                        recordOutcome.get()(alarm, AdhanOutcome.NOTIFIED_ONLY)
+                    }
                     scheduleAll.get()(firingAlarmId = alarm.id)
                 }
             } finally {
@@ -72,12 +82,16 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 
 @AndroidEntryPoint
 class SystemEventsReceiver : BroadcastReceiver() {
-
     @Inject lateinit var scheduleAll: Lazy<ScheduleAllRemindersUseCase>
+
     @Inject lateinit var scheduler: AndroidAlarmScheduler
+
     @Inject lateinit var clock: Clock
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         if (intent.action !in HANDLED) return
         // Only rebook here: Android 15 forbids starting a media-playback service from boot.
         val pending = goAsync()
@@ -98,14 +112,15 @@ class SystemEventsReceiver : BroadcastReceiver() {
 
     private companion object {
         const val WORK_LIMIT_MS = 8_000L
-        val HANDLED = setOf(
-            Intent.ACTION_LOCKED_BOOT_COMPLETED,
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED,
-            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
-        )
+        val HANDLED =
+            setOf(
+                Intent.ACTION_LOCKED_BOOT_COMPLETED,
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED,
+                "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
+            )
     }
 }
 

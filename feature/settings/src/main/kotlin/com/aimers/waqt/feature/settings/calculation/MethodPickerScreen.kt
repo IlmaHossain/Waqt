@@ -42,27 +42,28 @@ import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.CalculationMethod
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.ui.anglesDescription
-import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import com.aimers.waqt.core.ui.regionRes
+import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.settings.R
 import com.aimers.waqt.feature.settings.components.Stepper
 
 /** Methods in the order shown; FR-PT-02's required ones first. */
-private val methodOrder = listOf(
-    CalculationMethod.KARACHI,
-    CalculationMethod.MUSLIM_WORLD_LEAGUE,
-    CalculationMethod.NORTH_AMERICA,
-    CalculationMethod.UMM_AL_QURA,
-    CalculationMethod.EGYPTIAN,
-    CalculationMethod.MOONSIGHTING_COMMITTEE,
-    CalculationMethod.DUBAI,
-    CalculationMethod.QATAR,
-    CalculationMethod.KUWAIT,
-    CalculationMethod.SINGAPORE,
-    CalculationMethod.TURKEY,
-    CalculationMethod.CUSTOM,
-)
+private val methodOrder =
+    listOf(
+        CalculationMethod.KARACHI,
+        CalculationMethod.MUSLIM_WORLD_LEAGUE,
+        CalculationMethod.NORTH_AMERICA,
+        CalculationMethod.UMM_AL_QURA,
+        CalculationMethod.EGYPTIAN,
+        CalculationMethod.MOONSIGHTING_COMMITTEE,
+        CalculationMethod.DUBAI,
+        CalculationMethod.QATAR,
+        CalculationMethod.KUWAIT,
+        CalculationMethod.SINGAPORE,
+        CalculationMethod.TURKEY,
+        CalculationMethod.CUSTOM,
+    )
 
 @Composable
 fun MethodPickerRoute(
@@ -94,30 +95,57 @@ fun MethodPickerRoute(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 64.dp)
-                            .background(if (selected) colors.selectedContainer else Color.Transparent, if (index == 0) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp) else RoundedCornerShape(0.dp))
-                            .selectable(selected, role = Role.RadioButton) { viewModel.selectMethod(method) }
+                            .background(
+                                if (selected) colors.selectedContainer else Color.Transparent,
+                                if (index ==
+                                    0
+                                ) {
+                                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                                } else {
+                                    RoundedCornerShape(0.dp)
+                                },
+                            ).selectable(selected, role = Role.RadioButton) { viewModel.selectMethod(method) }
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         RadioIndicator(selected)
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(method.titleRes()), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            val detail = if (method == CalculationMethod.CUSTOM) {
-                                stringResource(R.string.method_custom_detail)
-                            } else {
-                                listOfNotNull(anglesDescription(method, state.settings, formatter), method.regionRes()?.let { stringResource(it) }).joinToString(" · ")
-                            }
-                            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(method.titleRes()),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            val detail =
+                                if (method == CalculationMethod.CUSTOM) {
+                                    stringResource(R.string.method_custom_detail)
+                                } else {
+                                    listOfNotNull(
+                                        anglesDescription(
+                                            method,
+                                            state.settings,
+                                            formatter,
+                                        ),
+                                        method.regionRes()?.let {
+                                            stringResource(it)
+                                        },
+                                    ).joinToString(" · ")
+                                }
+                            Text(
+                                detail,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         if (method == state.recommendedMethod) {
                             Text(
                                 stringResource(R.string.method_for_you),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = colors.onAccentContainer,
-                                modifier = Modifier
-                                    .background(colors.accentContainer, RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                modifier =
+                                    Modifier
+                                        .background(colors.accentContainer, RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp),
                             )
                         }
                     }
@@ -131,7 +159,11 @@ fun MethodPickerRoute(
                 NavRow(
                     title = stringResource(R.string.method_high_latitude),
                     onClick = onOpenHighLatitude,
-                    subtitle = stringResource(R.string.method_high_latitude_subtitle, stringResource(state.settings.highLatitudeRule.titleRes())),
+                    subtitle =
+                        stringResource(
+                            R.string.method_high_latitude_subtitle,
+                            stringResource(state.settings.highLatitudeRule.titleRes()),
+                        ),
                 )
             }
         }
@@ -139,7 +171,11 @@ fun MethodPickerRoute(
 }
 
 @Composable
-private fun CustomAngles(settings: CalculationSettings, formatter: com.aimers.waqt.core.ui.WaqtFormatter, viewModel: CalculationViewModel) {
+private fun CustomAngles(
+    settings: CalculationSettings,
+    formatter: com.aimers.waqt.core.ui.WaqtFormatter,
+    viewModel: CalculationViewModel,
+) {
     Column(Modifier.padding(start = 54.dp, end = 16.dp, bottom = 12.dp)) {
         listOf(true, false).forEach { fajr ->
             val value = if (fajr) settings.customFajrAngle else settings.customIshaAngle

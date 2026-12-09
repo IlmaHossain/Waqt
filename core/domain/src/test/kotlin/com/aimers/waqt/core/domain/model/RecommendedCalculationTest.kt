@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class RecommendedCalculationTest {
-
     @Test
     fun `FR-ONB-03 Bangladesh gets Karachi and Hanafi`() {
         val result = RecommendedCalculation.forCountry("BD")

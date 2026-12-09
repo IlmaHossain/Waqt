@@ -18,7 +18,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
     /** System clock in UTC. Prayer maths converts to the location's zone itself (FR-PT-07). */
     @Provides
     @Singleton

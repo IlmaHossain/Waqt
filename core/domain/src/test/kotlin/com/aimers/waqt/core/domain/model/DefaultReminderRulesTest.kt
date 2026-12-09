@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DefaultReminderRulesTest {
-
     @Test
     fun `FR-ADH-14 five prayers are on, at start, with the Makkah adhan`() {
         Prayer.obligatory.forEach { prayer ->

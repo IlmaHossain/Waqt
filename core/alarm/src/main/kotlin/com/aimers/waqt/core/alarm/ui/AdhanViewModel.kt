@@ -14,27 +14,30 @@ import com.aimers.waqt.core.domain.usecase.ObserveTodayUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class AdhanViewModel @Inject constructor(
-    @ApplicationContext context: Context,
-    playbackState: AdhanPlaybackState,
-    observeToday: ObserveTodayUseCase,
-) : ViewModel() {
-    val playback: StateFlow<AdhanPlayback?> = playbackState.current
+class AdhanViewModel
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        playbackState: AdhanPlaybackState,
+        observeToday: ObserveTodayUseCase,
+    ) : ViewModel() {
+        val playback: StateFlow<AdhanPlayback?> = playbackState.current
 
-    // Before the first unlock after a reboot the settings are encrypted: don't read them at all
-    // (a failed read would cache defaults for this process); show the alert without dates.
-    val today: StateFlow<TodayState?> = (if (DirectBootStore.isUserUnlocked(context)) observeToday() else flowOf(null))
-        .catch { emit(null) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+        // Before the first unlock after a reboot the settings are encrypted: don't read them at all
+        // (a failed read would cache defaults for this process); show the alert without dates.
+        val today: StateFlow<TodayState?> =
+            (if (DirectBootStore.isUserUnlocked(context)) observeToday() else flowOf(null))
+                .catch { emit(null) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-}

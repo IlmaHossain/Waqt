@@ -29,56 +29,61 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SchedulingObserver @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val locationRepository: LocationRepository,
-    private val calculationSettingsRepository: CalculationSettingsRepository,
-    private val reminderRuleRepository: ReminderRuleRepository,
-    private val appPreferencesRepository: AppPreferencesRepository,
-    private val scheduleAll: ScheduleAllRemindersUseCase,
-) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var started = false
+class SchedulingObserver
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val locationRepository: LocationRepository,
+        private val calculationSettingsRepository: CalculationSettingsRepository,
+        private val reminderRuleRepository: ReminderRuleRepository,
+        private val appPreferencesRepository: AppPreferencesRepository,
+        private val scheduleAll: ScheduleAllRemindersUseCase,
+    ) {
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        private var started = false
 
-    /** Starts now, or at the first unlock if the phone was just restarted (storage still encrypted). */
-    fun start() {
-        if (started) return
-        if (!DirectBootStore.isUserUnlocked(context)) {
-            ContextCompat.registerReceiver(
-                context,
-                object : BroadcastReceiver() {
-                    override fun onReceive(c: Context, intent: Intent) {
-                        context.unregisterReceiver(this)
-                        start()
-                    }
-                },
-                IntentFilter(Intent.ACTION_USER_UNLOCKED),
-                ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
-            return
+        /** Starts now, or at the first unlock if the phone was just restarted (storage still encrypted). */
+        fun start() {
+            if (started) return
+            if (!DirectBootStore.isUserUnlocked(context)) {
+                ContextCompat.registerReceiver(
+                    context,
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            c: Context,
+                            intent: Intent,
+                        ) {
+                            context.unregisterReceiver(this)
+                            start()
+                        }
+                    },
+                    IntentFilter(Intent.ACTION_USER_UNLOCKED),
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                return
+            }
+            startObserving()
         }
-        startObserving()
-    }
 
-    @OptIn(FlowPreview::class)
-    private fun startObserving() {
-        started = true
-        AdhanNotifications.createChannels(context)
-        DailyRescheduleWorker.enqueue(context)
-        scope.launch {
-            combine(
-                locationRepository.currentLocation,
-                calculationSettingsRepository.settings,
-                reminderRuleRepository.rules,
-                appPreferencesRepository.preferences.map { it.onboardingDone }.distinctUntilChanged(),
-            ) { location, settings, rules, onboarded -> listOf(location, settings, rules, onboarded) }
-                .distinctUntilChanged()
-                .debounce(DEBOUNCE_MS)
-                .collectLatest { scheduleAll() }
+        @OptIn(FlowPreview::class)
+        private fun startObserving() {
+            started = true
+            AdhanNotifications.createChannels(context)
+            DailyRescheduleWorker.enqueue(context)
+            scope.launch {
+                combine(
+                    locationRepository.currentLocation,
+                    calculationSettingsRepository.settings,
+                    reminderRuleRepository.rules,
+                    appPreferencesRepository.preferences.map { it.onboardingDone }.distinctUntilChanged(),
+                ) { location, settings, rules, onboarded -> listOf(location, settings, rules, onboarded) }
+                    .distinctUntilChanged()
+                    .debounce(DEBOUNCE_MS)
+                    .collectLatest { scheduleAll() }
+            }
+        }
+
+        private companion object {
+            const val DEBOUNCE_MS = 300L
         }
     }
-
-    private companion object {
-        const val DEBOUNCE_MS = 300L
-    }
-}

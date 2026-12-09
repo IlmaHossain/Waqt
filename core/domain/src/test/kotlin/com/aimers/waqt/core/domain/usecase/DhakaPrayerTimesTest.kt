@@ -30,23 +30,36 @@ import kotlin.math.abs
  * (NFR-01: within ±1 minute). See src/test/resources/README.md for the source.
  */
 class DhakaPrayerTimesTest {
-
     private val getPrayerTimes = getPrayerTimesForDate()
 
     @DisplayName("NFR-01 Dhaka, Karachi + Hanafi, matches reference within ±1 min")
     @ParameterizedTest(name = "{0}")
     @CsvFileSource(resources = ["/dhaka_karachi_hanafi_2026.csv"], numLinesToSkip = 1)
     fun hanafiMatchesReference(
-        date: String, fajr: String, sunrise: String, dhuhr: String, asr: String, maghrib: String, isha: String,
+        date: String,
+        fajr: String,
+        sunrise: String,
+        dhuhr: String,
+        asr: String,
+        maghrib: String,
+        isha: String,
     ) = assertMatchesReference(KARACHI_HANAFI, date, listOf(fajr, sunrise, dhuhr, asr, maghrib, isha))
 
     @DisplayName("NFR-01 Dhaka, Karachi + Shafi'i, matches reference within ±1 min")
     @ParameterizedTest(name = "{0}")
     @CsvFileSource(resources = ["/dhaka_karachi_shafi_2026.csv"], numLinesToSkip = 1)
     fun shafiMatchesReference(
-        date: String, fajr: String, sunrise: String, dhuhr: String, asr: String, maghrib: String, isha: String,
+        date: String,
+        fajr: String,
+        sunrise: String,
+        dhuhr: String,
+        asr: String,
+        maghrib: String,
+        isha: String,
     ) = assertMatchesReference(
-        KARACHI_SHAFI, date, listOf(fajr, sunrise, dhuhr, SHAFI_ASR_REFERENCE_CORRECTIONS[date] ?: asr, maghrib, isha),
+        KARACHI_SHAFI,
+        date,
+        listOf(fajr, sunrise, dhuhr, SHAFI_ASR_REFERENCE_CORRECTIONS[date] ?: asr, maghrib, isha),
     )
 
     @Test
@@ -96,18 +109,20 @@ class DhakaPrayerTimesTest {
     fun `FR-PT-07 results do not depend on the device time zone`() {
         val date = LocalDate.of(2026, 12, 3)
         val original = TimeZone.getDefault()
-        val inDhaka = try {
-            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Dhaka"))
-            getPrayerTimes(date, DHAKA, KARACHI_HANAFI)
-        } finally {
-            TimeZone.setDefault(original)
-        }
-        val inNewYork = try {
-            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-            getPrayerTimes(date, DHAKA, KARACHI_HANAFI)
-        } finally {
-            TimeZone.setDefault(original)
-        }
+        val inDhaka =
+            try {
+                TimeZone.setDefault(TimeZone.getTimeZone("Asia/Dhaka"))
+                getPrayerTimes(date, DHAKA, KARACHI_HANAFI)
+            } finally {
+                TimeZone.setDefault(original)
+            }
+        val inNewYork =
+            try {
+                TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+                getPrayerTimes(date, DHAKA, KARACHI_HANAFI)
+            } finally {
+                TimeZone.setDefault(original)
+            }
 
         assertEquals(inDhaka, inNewYork)
     }
@@ -116,9 +131,12 @@ class DhakaPrayerTimesTest {
     fun `FR-PT-05 manual adjustment shifts only that prayer by exactly that many minutes`() {
         val date = LocalDate.of(2026, 12, 3)
         val base = getPrayerTimes(date, DHAKA, KARACHI_HANAFI)
-        val adjusted = getPrayerTimes(
-            date, DHAKA, KARACHI_HANAFI.copy(adjustmentsMinutes = mapOf(Prayer.ISHA to 2, Prayer.FAJR to -30)),
-        )
+        val adjusted =
+            getPrayerTimes(
+                date,
+                DHAKA,
+                KARACHI_HANAFI.copy(adjustmentsMinutes = mapOf(Prayer.ISHA to 2, Prayer.FAJR to -30)),
+            )
 
         assertEquals(base[Prayer.ISHA].start.plus(Duration.ofMinutes(2)), adjusted[Prayer.ISHA].start)
         assertEquals(base[Prayer.FAJR].start.minus(Duration.ofMinutes(30)), adjusted[Prayer.FAJR].start)
@@ -132,12 +150,18 @@ class DhakaPrayerTimesTest {
         }
     }
 
-    private fun assertMatchesReference(settings: CalculationSettings, date: String, expected: List<String>) {
+    private fun assertMatchesReference(
+        settings: CalculationSettings,
+        date: String,
+        expected: List<String>,
+    ) {
         val localDate = LocalDate.parse(date)
         val times = getPrayerTimes(localDate, DHAKA, settings)
         Prayer.entries.forEachIndexed { i, prayer ->
-            val reference = localDate.atTime(LocalTime.parse(expected[i]))
-                .plusMinutes(if (prayer == Prayer.DHUHR) KARACHI_DHUHR_MARGIN_MINUTES else 0)
+            val reference =
+                localDate
+                    .atTime(LocalTime.parse(expected[i]))
+                    .plusMinutes(if (prayer == Prayer.DHUHR) KARACHI_DHUHR_MARGIN_MINUTES else 0)
             // Compare date and time, so a start that lands on the wrong day fails too.
             val actual = times[prayer].start.atZone(DHAKA_ZONE).toLocalDateTime()
             val diff = ChronoUnit.MINUTES.between(reference, actual)
@@ -157,21 +181,26 @@ class DhakaPrayerTimesTest {
          * astronomical time (NOAA solar position, iterated on the Asr instant). Values are the
          * exact time rounded to the nearest minute; exact seconds in the comments.
          */
-        val SHAFI_ASR_REFERENCE_CORRECTIONS = mapOf(
-            "2026-09-02" to "15:26", // 15:25:50, reference 15:27
-            "2026-09-05" to "15:25", // 15:24:49, reference 15:26
-            "2026-09-10" to "15:23", // 15:22:51, reference 15:24
-            "2026-09-28" to "15:14", // 15:13:46, reference 15:15
-            "2026-10-05" to "15:10", // 15:09:43, reference 15:11
-            "2026-10-10" to "15:07", // 15:06:48, reference 15:08
-            "2026-10-17" to "15:03", // 15:02:47, reference 15:04
-        )
+        val SHAFI_ASR_REFERENCE_CORRECTIONS =
+            mapOf(
+                "2026-09-02" to "15:26", // 15:25:50, reference 15:27
+                "2026-09-05" to "15:25", // 15:24:49, reference 15:26
+                "2026-09-10" to "15:23", // 15:22:51, reference 15:24
+                "2026-09-28" to "15:14", // 15:13:46, reference 15:15
+                "2026-10-05" to "15:10", // 15:09:43, reference 15:11
+                "2026-10-10" to "15:07", // 15:06:48, reference 15:08
+                "2026-10-17" to "15:03", // 15:02:47, reference 15:04
+            )
     }
 
     private fun DailyPrayerTimes.localStart(prayer: Prayer): LocalTime =
         get(prayer).start.atZone(DHAKA_ZONE).toLocalTime()
 
-    private fun assertWithinOneMinute(expected: String, actual: LocalTime, label: String) {
+    private fun assertWithinOneMinute(
+        expected: String,
+        actual: LocalTime,
+        label: String,
+    ) {
         val diff = ChronoUnit.MINUTES.between(LocalTime.parse(expected), actual)
         assertTrue(abs(diff) <= 1, "$label: expected $expected ±1 min, was $actual")
     }

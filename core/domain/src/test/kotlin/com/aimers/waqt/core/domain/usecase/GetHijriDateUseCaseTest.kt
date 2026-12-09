@@ -16,7 +16,6 @@ import java.time.Duration
 import java.time.LocalDate
 
 class GetHijriDateUseCaseTest {
-
     private val getPrayerTimes = getPrayerTimesForDate()
     private val getHijriDate = GetHijriDateUseCase(getPrayerTimes)
     private val dec3Maghrib = getPrayerTimes(LocalDate.of(2026, 12, 3), DHAKA, KARACHI_HANAFI)[Prayer.MAGHRIB].start

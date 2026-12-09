@@ -20,7 +20,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class CalendarUseCasesTest {
-
     private val calendar = GetMonthCalendarUseCase()
 
     @Test
@@ -58,9 +57,11 @@ class CalendarUseCasesTest {
     @Test
     fun `the header can span two Hijri years`() {
         // Find a Gregorian month that contains both Dhu al-Hijjah and Muharram.
-        val month = (0L..24).map { YearMonth.of(2026, 1).plusMonths(it) }
-            .map { calendar(it, 0) }
-            .first { it.firstHijri?.month == 12 && it.lastHijri?.month == 1 }
+        val month =
+            (0L..24)
+                .map { YearMonth.of(2026, 1).plusMonths(it) }
+                .map { calendar(it, 0) }
+                .first { it.firstHijri?.month == 12 && it.lastHijri?.month == 1 }
         assertEquals(month.firstHijri!!.year + 1, month.lastHijri!!.year)
     }
 
@@ -80,7 +81,8 @@ class CalendarUseCasesTest {
 
     @Test
     fun `FR-HOME-06 a month of times equals day-by-day calculation`() {
-        val month = GetMonthPrayerTimesUseCase(AdhanPrayerTimeCalculator())(YearMonth.of(2026, 12), DHAKA, KARACHI_HANAFI)
+        val month =
+            GetMonthPrayerTimesUseCase(AdhanPrayerTimeCalculator())(YearMonth.of(2026, 12), DHAKA, KARACHI_HANAFI)
         val single = getPrayerTimesForDate()
         assertEquals(31, month.size)
         month.forEach { day -> assertEquals(single(day.date, DHAKA, KARACHI_HANAFI), day) }

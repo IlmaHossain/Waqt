@@ -40,7 +40,11 @@ data class ScheduledAlarm(
     val clamped: Boolean = false,
 ) {
     companion object {
-        fun idFor(kind: AlarmKind, prayer: Prayer?, at: Instant): String = "${kind.name}:${prayer?.name ?: "-"}:${at.epochSecond}"
+        fun idFor(
+            kind: AlarmKind,
+            prayer: Prayer?,
+            at: Instant,
+        ): String = "${kind.name}:${prayer?.name ?: "-"}:${at.epochSecond}"
     }
 }
 
@@ -63,8 +67,10 @@ enum class AdhanOutcome {
     PLAYED_FULLY,
     STOPPED,
     SNOOZED,
+
     /** Delivered without audio because of silent mode, DND or the chosen sound. */
     NOTIFIED_ONLY,
+
     /** Its time passed with no outcome recorded (killed by the OS, phone off …). */
     MISSED,
 }
@@ -95,4 +101,7 @@ data class DeviceStatus(
 
 enum class ReliabilityCheck { NOTIFICATIONS, EXACT_ALARMS, FULL_SCREEN, BATTERY, AUTOSTART }
 
-data class ReliabilityItem(val check: ReliabilityCheck, val passed: Boolean)
+data class ReliabilityItem(
+    val check: ReliabilityCheck,
+    val passed: Boolean,
+)

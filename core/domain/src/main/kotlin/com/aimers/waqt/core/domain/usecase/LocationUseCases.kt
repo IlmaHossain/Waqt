@@ -13,53 +13,68 @@ import com.aimers.waqt.core.domain.repository.LocationRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class SearchCitiesUseCase @Inject constructor(
-    private val cityRepository: CityRepository,
-) {
-    /** Blank queries return nothing; the UI shows saved places instead. */
-    suspend operator fun invoke(query: String): List<City> {
-        val trimmed = query.trim()
-        return if (trimmed.isEmpty()) emptyList() else cityRepository.search(trimmed)
+class SearchCitiesUseCase
+    @Inject
+    constructor(
+        private val cityRepository: CityRepository,
+    ) {
+        /** Blank queries return nothing; the UI shows saved places instead. */
+        suspend operator fun invoke(query: String): List<City> {
+            val trimmed = query.trim()
+            return if (trimmed.isEmpty()) emptyList() else cityRepository.search(trimmed)
+        }
     }
-}
 
 /** Result of asking for the device location. */
 sealed interface DetectLocationResult {
-    data class Found(val location: GeoLocation) : DetectLocationResult
+    data class Found(
+        val location: GeoLocation,
+    ) : DetectLocationResult
+
     data object NoPermission : DetectLocationResult
+
     data object Unavailable : DetectLocationResult
 }
 
-class DetectCurrentLocationUseCase @Inject constructor(
-    private val deviceLocationProvider: DeviceLocationProvider,
-    private val cityRepository: CityRepository,
-) {
-    /**
-     * Uses the device's own coordinates for the maths, and the nearest city in the offline
-     * index for the name, country and time zone, so no network geocoder is needed.
-     */
-    suspend operator fun invoke(): DetectLocationResult {
-        if (!deviceLocationProvider.hasPermission()) return DetectLocationResult.NoPermission
-        val (latitude, longitude) = deviceLocationProvider.currentCoordinates()
-            ?: return DetectLocationResult.Unavailable
-        val city = cityRepository.nearest(latitude, longitude) ?: return DetectLocationResult.Unavailable
-        return DetectLocationResult.Found(
-            city.toGeoLocation().copy(latitude = latitude, longitude = longitude),
-        )
+class DetectCurrentLocationUseCase
+    @Inject
+    constructor(
+        private val deviceLocationProvider: DeviceLocationProvider,
+        private val cityRepository: CityRepository,
+    ) {
+        /**
+         * Uses the device's own coordinates for the maths, and the nearest city in the offline
+         * index for the name, country and time zone, so no network geocoder is needed.
+         */
+        suspend operator fun invoke(): DetectLocationResult {
+            if (!deviceLocationProvider.hasPermission()) return DetectLocationResult.NoPermission
+            val (latitude, longitude) =
+                deviceLocationProvider.currentCoordinates()
+                    ?: return DetectLocationResult.Unavailable
+            val city = cityRepository.nearest(latitude, longitude) ?: return DetectLocationResult.Unavailable
+            return DetectLocationResult.Found(
+                city.toGeoLocation().copy(latitude = latitude, longitude = longitude),
+            )
+        }
     }
-}
 
-class SetLocationUseCase @Inject constructor(
-    private val locationRepository: LocationRepository,
-) {
-    // Alarms are rebooked by the scheduling observer when the location changes (FR-ADH-13).
-    suspend operator fun invoke(location: GeoLocation, mode: LocationMode) =
-        locationRepository.setLocation(location, mode)
-}
+class SetLocationUseCase
+    @Inject
+    constructor(
+        private val locationRepository: LocationRepository,
+    ) {
+        // Alarms are rebooked by the scheduling observer when the location changes (FR-ADH-13).
+        suspend operator fun invoke(
+            location: GeoLocation,
+            mode: LocationMode,
+        ) = locationRepository.setLocation(location, mode)
+    }
 
-class ObserveLocationUseCase @Inject constructor(
-    private val locationRepository: LocationRepository,
-) {
-    val location: Flow<GeoLocation?> get() = locationRepository.currentLocation
-    val mode: Flow<LocationMode> get() = locationRepository.locationMode
-}
+class ObserveLocationUseCase
+    @Inject
+    constructor(
+        private val locationRepository: LocationRepository,
+    ) {
+        val location: Flow<GeoLocation?> get() = locationRepository.currentLocation
+        val mode: Flow<LocationMode> get() = locationRepository.locationMode
+    }

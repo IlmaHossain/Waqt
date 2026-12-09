@@ -19,9 +19,9 @@ import com.aimers.waqt.core.domain.model.LocationMode
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.ScheduledAlarm
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
-import kotlinx.coroutines.flow.Flow
 
 interface CalculationSettingsRepository {
     val settings: Flow<CalculationSettings>
@@ -41,16 +41,25 @@ interface LocationRepository {
 
     val locationMode: Flow<LocationMode>
 
-    suspend fun setLocation(location: GeoLocation, mode: LocationMode)
+    suspend fun setLocation(
+        location: GeoLocation,
+        mode: LocationMode,
+    )
 }
 
 /** Read-only offline city index (FR-LOC-02). */
 interface CityRepository {
     /** Prefix search on English, ASCII and Bangla names, biggest cities first. */
-    suspend fun search(query: String, limit: Int = 20): List<City>
+    suspend fun search(
+        query: String,
+        limit: Int = 20,
+    ): List<City>
 
     /** The closest city to the coordinates, used to name a GPS fix and find its time zone. */
-    suspend fun nearest(latitude: Double, longitude: Double): City?
+    suspend fun nearest(
+        latitude: Double,
+        longitude: Double,
+    ): City?
 }
 
 /** The phone's approximate position (coarse permission only, FR-LOC-01). */
@@ -74,7 +83,10 @@ interface ReminderRuleRepository {
 
     suspend fun save(rule: ReminderRule)
 
-    suspend fun setEnabled(prayer: Prayer, enabled: Boolean)
+    suspend fun setEnabled(
+        prayer: Prayer,
+        enabled: Boolean,
+    )
 }
 
 /** Books alarms with the system (AlarmManager). Implemented in :core:alarm. */
@@ -98,7 +110,10 @@ interface ScheduledAlarmRepository {
     suspend fun current(): List<ScheduledAlarm>
 
     /** Replaces bookings of [kinds] with [alarms]. */
-    suspend fun replace(kinds: Set<AlarmKind>, alarms: List<ScheduledAlarm>)
+    suspend fun replace(
+        kinds: Set<AlarmKind>,
+        alarms: List<ScheduledAlarm>,
+    )
 
     suspend fun remove(id: String)
 }
@@ -124,7 +139,10 @@ interface SoundPreviewPlayer {
     /** The sound currently previewing, or `null`. */
     val playing: StateFlow<AdhanSound?>
 
-    fun play(sound: AdhanSound, fajrVersion: Boolean)
+    fun play(
+        sound: AdhanSound,
+        fajrVersion: Boolean,
+    )
 
     fun stop()
 }
@@ -140,5 +158,9 @@ interface CompassSensor {
 
 /** Magnetic declination, to turn magnetic north into true north (FR-QIB-02). */
 interface DeclinationProvider {
-    fun declinationDegrees(latitude: Double, longitude: Double, at: Instant): Float
+    fun declinationDegrees(
+        latitude: Double,
+        longitude: Double,
+        at: Instant,
+    ): Float
 }

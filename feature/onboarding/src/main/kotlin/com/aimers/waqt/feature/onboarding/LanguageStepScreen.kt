@@ -90,8 +90,21 @@ fun LanguageStepScreen(
             ) {
                 val formatter = rememberWaqtFormatter()
                 val stepLabel = stringResource(R.string.onboarding_step_a11y, formatter.number(1), formatter.number(3))
-                StepDots(0, 3, colors.accentOnDark, Color.White.copy(alpha = 0.3f), Modifier.semantics { contentDescription = stepLabel })
-                Text(formatter.digits("1 / 3"), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.6f))
+                StepDots(
+                    0,
+                    3,
+                    colors.accentOnDark,
+                    Color.White.copy(alpha = 0.3f),
+                    Modifier.semantics {
+                        contentDescription =
+                            stepLabel
+                    },
+                )
+                Text(
+                    formatter.digits("1 / 3"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.6f),
+                )
             }
             Column(
                 Modifier
@@ -105,7 +118,12 @@ fun LanguageStepScreen(
                         .background(colors.accentOnDark.copy(alpha = 0.14f), RoundedCornerShape(32.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(WaqtIcons.Crescent, contentDescription = null, tint = colors.accentOnDark, modifier = Modifier.size(56.dp))
+                    Icon(
+                        WaqtIcons.Crescent,
+                        contentDescription = null,
+                        tint = colors.accentOnDark,
+                        modifier = Modifier.size(56.dp),
+                    )
                 }
                 Text(
                     stringResource(R.string.onboarding_salam),
@@ -115,14 +133,25 @@ fun LanguageStepScreen(
                 )
                 Text(
                     stringResource(R.string.onboarding_welcome_en),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
+                    style =
+                        TextStyle(
+                            fontFamily = InterFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 28.sp,
+                            lineHeight = 34.sp,
+                        ),
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp, start = 24.dp, end = 24.dp),
                 )
                 Text(
                     stringResource(R.string.onboarding_welcome_bn),
-                    style = TextStyle(fontFamily = HindSiliguriFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
+                    style =
+                        TextStyle(
+                            fontFamily = HindSiliguriFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 18.sp,
+                        ),
                     color = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -134,7 +163,11 @@ fun LanguageStepScreen(
 }
 
 @Composable
-private fun LanguageSheet(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onContinue: () -> Unit) {
+private fun LanguageSheet(
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+    onContinue: () -> Unit,
+) {
     val inSelected = localizedStrings(selected)
     Column(
         Modifier
@@ -213,17 +246,32 @@ private fun LanguageOption(
                 .background(colors.surfaceVariant, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(tile, style = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp), color = colors.primaryText)
+            Text(
+                tile,
+                style = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                color = colors.primaryText,
+            )
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp), color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = fontFamily), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                title,
+                style = TextStyle(fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = fontFamily),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         RadioIndicator(selected)
     }
 }
 
-private data class SelectedLanguageStrings(val continueLabel: String, val changeLater: String)
+private data class SelectedLanguageStrings(
+    val continueLabel: String,
+    val changeLater: String,
+)
 
 /** Reads two strings in [language] even though the app is still in the old language. */
 @Composable
@@ -231,9 +279,10 @@ private fun localizedStrings(language: AppLanguage): SelectedLanguageStrings {
     val context = LocalContext.current
     val currentConfig = LocalConfiguration.current
     return remember(language, context, currentConfig) {
-        val config = Configuration(currentConfig).apply {
-            setLocale(if (language == AppLanguage.BANGLA) Locale.forLanguageTag("bn") else Locale.ENGLISH)
-        }
+        val config =
+            Configuration(currentConfig).apply {
+                setLocale(if (language == AppLanguage.BANGLA) Locale.forLanguageTag("bn") else Locale.ENGLISH)
+            }
         val localized = context.createConfigurationContext(config).resources
         SelectedLanguageStrings(
             continueLabel = localized.getString(R.string.onboarding_continue),
@@ -252,11 +301,30 @@ private fun WelcomePattern(modifier: Modifier = Modifier) {
         val center = Offset(195f * scale, 210f * scale)
         drawCircle(color, 120f * scale, center, style = stroke)
         drawCircle(color, 170f * scale, center, style = stroke)
-        val path = Path().apply {
-            val points = listOf(195f to 60f, 229f to 136f, 305f to 170f, 229f to 204f, 195f to 280f, 161f to 204f, 85f to 170f, 161f to 136f)
-            points.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x * scale, (y + 40f) * scale) else lineTo(x * scale, (y + 40f) * scale) }
-            close()
-        }
+        val path =
+            Path().apply {
+                val points =
+                    listOf(
+                        195f to 60f,
+                        229f to 136f,
+                        305f to 170f,
+                        229f to 204f,
+                        195f to 280f,
+                        161f to 204f,
+                        85f to 170f,
+                        161f to 136f,
+                    )
+                points.forEachIndexed { i, (x, y) ->
+                    if (i ==
+                        0
+                    ) {
+                        moveTo(x * scale, (y + 40f) * scale)
+                    } else {
+                        lineTo(x * scale, (y + 40f) * scale)
+                    }
+                }
+                close()
+            }
         drawPath(path, color, style = stroke)
     }
 }

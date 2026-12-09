@@ -27,37 +27,51 @@ data class CalculationUiState(
 )
 
 @HiltViewModel
-class CalculationViewModel @Inject constructor(
-    observeCalculationSettings: ObserveCalculationSettingsUseCase,
-    observeLocation: ObserveLocationUseCase,
-    private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
-) : ViewModel() {
+class CalculationViewModel
+    @Inject
+    constructor(
+        observeCalculationSettings: ObserveCalculationSettingsUseCase,
+        observeLocation: ObserveLocationUseCase,
+        private val updateCalculationSettings: UpdateCalculationSettingsUseCase,
+    ) : ViewModel() {
+        val uiState: StateFlow<CalculationUiState> =
+            combine(observeCalculationSettings(), observeLocation.location) { settings, location ->
+                CalculationUiState(settings, location?.let { RecommendedCalculation.forCountry(it.countryCode).method })
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CalculationUiState())
 
-    val uiState: StateFlow<CalculationUiState> = combine(observeCalculationSettings(), observeLocation.location) { settings, location ->
-        CalculationUiState(settings, location?.let { RecommendedCalculation.forCountry(it.countryCode).method })
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CalculationUiState())
+        fun selectMethod(method: CalculationMethod) = update { it.copy(method = method) }
 
-    fun selectMethod(method: CalculationMethod) = update { it.copy(method = method) }
+        fun changeCustomAngle(
+            fajr: Boolean,
+            delta: Double,
+        ) = update {
+            fun step(value: Double) = (Math.round((value + delta) * 2) / 2.0).coerceIn(CalculationSettings.ANGLE_RANGE)
+            if (fajr) {
+                it.copy(
+                    customFajrAngle = step(it.customFajrAngle),
+                )
+            } else {
+                it.copy(customIshaAngle = step(it.customIshaAngle))
+            }
+        }
 
-    fun changeCustomAngle(fajr: Boolean, delta: Double) = update {
-        fun step(value: Double) = (Math.round((value + delta) * 2) / 2.0).coerceIn(CalculationSettings.ANGLE_RANGE)
-        if (fajr) it.copy(customFajrAngle = step(it.customFajrAngle)) else it.copy(customIshaAngle = step(it.customIshaAngle))
+        fun selectHighLatitudeRule(rule: HighLatitudeRule?) = update { it.copy(highLatitudeRule = rule) }
+
+        fun changeAdjustment(
+            prayer: Prayer,
+            delta: Int,
+        ) = update {
+            val value = (it.adjustmentFor(prayer) + delta).coerceIn(CalculationSettings.ADJUSTMENT_RANGE)
+            it.copy(adjustmentsMinutes = it.adjustmentsMinutes + (prayer to value))
+        }
+
+        fun resetAdjustments() = update { it.copy(adjustmentsMinutes = emptyMap()) }
+
+        private fun update(transform: (CalculationSettings) -> CalculationSettings) {
+            viewModelScope.launch { updateCalculationSettings(transform) }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-
-    fun selectHighLatitudeRule(rule: HighLatitudeRule?) = update { it.copy(highLatitudeRule = rule) }
-
-    fun changeAdjustment(prayer: Prayer, delta: Int) = update {
-        val value = (it.adjustmentFor(prayer) + delta).coerceIn(CalculationSettings.ADJUSTMENT_RANGE)
-        it.copy(adjustmentsMinutes = it.adjustmentsMinutes + (prayer to value))
-    }
-
-    fun resetAdjustments() = update { it.copy(adjustmentsMinutes = emptyMap()) }
-
-    private fun update(transform: (CalculationSettings) -> CalculationSettings) {
-        viewModelScope.launch { updateCalculationSettings(transform) }
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
-    }
-}

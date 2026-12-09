@@ -38,24 +38,29 @@ fun WaqtCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, WaqtExtraShapes.card)
-            .padding(horizontal = if (contentPadding) 16.dp else 0.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, WaqtExtraShapes.card)
+                .padding(horizontal = if (contentPadding) 16.dp else 0.dp),
         content = content,
     )
 }
 
 /** "PRAYER CALCULATION"-style label above a card. */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+fun SectionLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .padding(horizontal = 8.dp)
-            .semantics { heading() },
+        modifier =
+            modifier
+                .padding(horizontal = 8.dp)
+                .semantics { heading() },
     )
 }
 
@@ -80,11 +85,12 @@ fun NavRow(
     leading: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -95,6 +101,11 @@ fun NavRow(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = subtitleColor)
             }
         }
-        Icon(WaqtIcons.Chevron, contentDescription = null, tint = WaqtTheme.colors.iconMuted, modifier = Modifier.size(18.dp))
+        Icon(
+            WaqtIcons.Chevron,
+            contentDescription = null,
+            tint = WaqtTheme.colors.iconMuted,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }

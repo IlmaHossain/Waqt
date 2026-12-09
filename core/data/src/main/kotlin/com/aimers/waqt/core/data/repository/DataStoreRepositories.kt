@@ -17,41 +17,47 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class DataStoreCalculationSettingsRepository @Inject constructor(
-    private val dataStore: DataStore<UserSettings>,
-) : CalculationSettingsRepository {
+class DataStoreCalculationSettingsRepository
+    @Inject
+    constructor(
+        private val dataStore: DataStore<UserSettings>,
+    ) : CalculationSettingsRepository {
+        override val settings: Flow<CalculationSettings> =
+            dataStore.data.map { it.toCalculationSettings() }.distinctUntilChanged()
 
-    override val settings: Flow<CalculationSettings> =
-        dataStore.data.map { it.toCalculationSettings() }.distinctUntilChanged()
-
-    override suspend fun update(transform: (CalculationSettings) -> CalculationSettings) {
-        dataStore.updateData { stored -> stored.withCalculationSettings(transform(stored.toCalculationSettings())) }
+        override suspend fun update(transform: (CalculationSettings) -> CalculationSettings) {
+            dataStore.updateData { stored -> stored.withCalculationSettings(transform(stored.toCalculationSettings())) }
+        }
     }
-}
 
-class DataStoreAppPreferencesRepository @Inject constructor(
-    private val dataStore: DataStore<UserSettings>,
-) : AppPreferencesRepository {
+class DataStoreAppPreferencesRepository
+    @Inject
+    constructor(
+        private val dataStore: DataStore<UserSettings>,
+    ) : AppPreferencesRepository {
+        override val preferences: Flow<AppPreferences> =
+            dataStore.data.map { it.toAppPreferences() }.distinctUntilChanged()
 
-    override val preferences: Flow<AppPreferences> =
-        dataStore.data.map { it.toAppPreferences() }.distinctUntilChanged()
-
-    override suspend fun update(transform: (AppPreferences) -> AppPreferences) {
-        dataStore.updateData { stored -> stored.withAppPreferences(transform(stored.toAppPreferences())) }
+        override suspend fun update(transform: (AppPreferences) -> AppPreferences) {
+            dataStore.updateData { stored -> stored.withAppPreferences(transform(stored.toAppPreferences())) }
+        }
     }
-}
 
-class DataStoreLocationRepository @Inject constructor(
-    private val dataStore: DataStore<UserSettings>,
-) : LocationRepository {
+class DataStoreLocationRepository
+    @Inject
+    constructor(
+        private val dataStore: DataStore<UserSettings>,
+    ) : LocationRepository {
+        override val currentLocation: Flow<GeoLocation?> =
+            dataStore.data.map { it.location?.toGeoLocation() }.distinctUntilChanged()
 
-    override val currentLocation: Flow<GeoLocation?> =
-        dataStore.data.map { it.location?.toGeoLocation() }.distinctUntilChanged()
+        override val locationMode: Flow<LocationMode> =
+            dataStore.data.map { it.toLocationMode() }.distinctUntilChanged()
 
-    override val locationMode: Flow<LocationMode> =
-        dataStore.data.map { it.toLocationMode() }.distinctUntilChanged()
-
-    override suspend fun setLocation(location: GeoLocation, mode: LocationMode) {
-        dataStore.updateData { it.copy(location = location.toStored(), locationMode = mode.name) }
+        override suspend fun setLocation(
+            location: GeoLocation,
+            mode: LocationMode,
+        ) {
+            dataStore.updateData { it.copy(location = location.toStored(), locationMode = mode.name) }
+        }
     }
-}

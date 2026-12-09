@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReminderRuleDao {
-
     @Query("SELECT * FROM reminder_rule")
     fun observeAll(): Flow<List<ReminderRuleEntity>>
 
@@ -23,5 +22,8 @@ interface ReminderRuleDao {
     suspend fun upsert(rule: ReminderRuleEntity)
 
     @Query("UPDATE reminder_rule SET enabled = :enabled WHERE prayer = :prayer")
-    suspend fun setEnabled(prayer: String, enabled: Boolean)
+    suspend fun setEnabled(
+        prayer: String,
+        enabled: Boolean,
+    )
 }

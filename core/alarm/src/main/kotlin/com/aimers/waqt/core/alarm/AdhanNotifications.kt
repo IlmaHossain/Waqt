@@ -28,16 +28,26 @@ internal object AdhanNotifications {
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        val adhan = NotificationChannel(CHANNEL_ADHAN, context.getString(R.string.channel_adhan), NotificationManager.IMPORTANCE_HIGH).apply {
-            description = context.getString(R.string.channel_adhan_description)
-            setSound(null, null)
-            enableVibration(false)
-            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            setBypassDnd(false)
-        }
-        val reminder = NotificationChannel(CHANNEL_REMINDER, context.getString(R.string.channel_reminder), NotificationManager.IMPORTANCE_HIGH).apply {
-            description = context.getString(R.string.channel_reminder_description)
-        }
+        val adhan =
+            NotificationChannel(
+                CHANNEL_ADHAN,
+                context.getString(R.string.channel_adhan),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = context.getString(R.string.channel_adhan_description)
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                setBypassDnd(false)
+            }
+        val reminder =
+            NotificationChannel(
+                CHANNEL_REMINDER,
+                context.getString(R.string.channel_reminder),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = context.getString(R.string.channel_reminder_description)
+            }
         manager.createNotificationChannels(listOf(adhan, reminder))
     }
 
@@ -46,16 +56,28 @@ internal object AdhanNotifications {
      * full-screen intent (shown as a heads-up when the screen is on, or when full-screen alerts
      * aren't allowed: FR-ADH-12).
      */
-    fun adhan(context: Context, alarm: ScheduledAlarm, playing: Boolean, channel: String = CHANNEL_ADHAN): Notification {
+    fun adhan(
+        context: Context,
+        alarm: ScheduledAlarm,
+        playing: Boolean,
+        channel: String = CHANNEL_ADHAN,
+    ): Notification {
         val title = title(context, alarm)
-        val text = context.getString(if (playing) R.string.notification_adhan_playing else R.string.notification_adhan_started)
-        val screen = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, AdhanActivity::class.java).putAlarm(alarm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(context, channel)
+        val text =
+            context.getString(
+                if (playing) R.string.notification_adhan_playing else R.string.notification_adhan_started,
+            )
+        val screen =
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, AdhanActivity::class.java).putAlarm(alarm).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION,
+                ),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        return NotificationCompat
+            .Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_waqt)
             .setContentTitle(title)
             .setContentText(text)
@@ -69,41 +91,66 @@ internal object AdhanNotifications {
             .apply {
                 if (playing) {
                     setFullScreenIntent(screen, true)
-                    addAction(0, context.getString(R.string.adhan_snooze), AdhanPlaybackService.actionIntent(context, AdhanPlaybackService.ACTION_SNOOZE))
-                    addAction(0, context.getString(R.string.adhan_stop), AdhanPlaybackService.actionIntent(context, AdhanPlaybackService.ACTION_STOP))
+                    addAction(
+                        0,
+                        context.getString(R.string.adhan_snooze),
+                        AdhanPlaybackService.actionIntent(context, AdhanPlaybackService.ACTION_SNOOZE),
+                    )
+                    addAction(
+                        0,
+                        context.getString(R.string.adhan_stop),
+                        AdhanPlaybackService.actionIntent(context, AdhanPlaybackService.ACTION_STOP),
+                    )
                     setDeleteIntent(AdhanPlaybackService.actionIntent(context, AdhanPlaybackService.ACTION_STOP))
                 }
-            }
-            .build()
+            }.build()
     }
 
     /** Early heads-up (FR-ADH-05): a normal high-priority notification with the channel's sound. */
-    fun postHeadsUp(context: Context, alarm: ScheduledAlarm) {
+    fun postHeadsUp(
+        context: Context,
+        alarm: ScheduledAlarm,
+    ) {
         val prayer = alarm.prayer ?: return
-        val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER)
-            .setSmallIcon(R.drawable.ic_stat_waqt)
-            .setContentTitle(context.getString(R.string.notification_heads_up_title, context.getString(prayer.nameRes())))
-            .setContentIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { PendingIntent.getActivity(context, 1, it, PendingIntent.FLAG_IMMUTABLE) })
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .build()
+        val notification =
+            NotificationCompat
+                .Builder(context, CHANNEL_REMINDER)
+                .setSmallIcon(R.drawable.ic_stat_waqt)
+                .setContentTitle(
+                    context.getString(R.string.notification_heads_up_title, context.getString(prayer.nameRes())),
+                ).setContentIntent(
+                    context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                        PendingIntent.getActivity(context, 1, it, PendingIntent.FLAG_IMMUTABLE)
+                    },
+                ).setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build()
         notify(context, REMINDER_NOTIFICATION_ID, notification)
     }
 
     /** The deliberate no-audio delivery (silent / vibrate policy): stays on the silent adhan channel. */
-    fun postAdhan(context: Context, alarm: ScheduledAlarm) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false))
+    fun postAdhan(
+        context: Context,
+        alarm: ScheduledAlarm,
+    ) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false))
 
     /**
      * Android refused to start the playback service (e.g. exact alarms denied, FR-ADH-12): post on
      * the reminder channel, which has the system notification sound, so the user hears something.
      */
-    fun postFallback(context: Context, alarm: ScheduledAlarm) =
-        notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false, channel = CHANNEL_REMINDER))
+    fun postFallback(
+        context: Context,
+        alarm: ScheduledAlarm,
+    ) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false, channel = CHANNEL_REMINDER))
 
     fun cancelAdhan(context: Context) = NotificationManagerCompat.from(context).cancel(ADHAN_NOTIFICATION_ID)
 
-    private fun notify(context: Context, id: Int, notification: Notification) {
+    private fun notify(
+        context: Context,
+        id: Int,
+        notification: Notification,
+    ) {
         val manager = NotificationManagerCompat.from(context)
         if (manager.areNotificationsEnabled()) {
             try {
@@ -115,7 +162,10 @@ internal object AdhanNotifications {
     }
 
     /** "Asr has started · 3:36 PM", or "Test adhan" for the diagnostics test. */
-    fun title(context: Context, alarm: ScheduledAlarm): String {
+    fun title(
+        context: Context,
+        alarm: ScheduledAlarm,
+    ): String {
         val prayer = alarm.prayer
         if (alarm.kind == AlarmKind.TEST || prayer == null) return context.getString(R.string.notification_test_title)
         // The phone's own zone: this is "now" on the phone, matching its status-bar clock.

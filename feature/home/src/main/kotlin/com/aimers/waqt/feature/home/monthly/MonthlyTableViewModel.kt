@@ -34,35 +34,36 @@ data class MonthlyTableUiState(
 )
 
 @HiltViewModel
-class MonthlyTableViewModel @Inject constructor(
-    observeLocation: ObserveLocationUseCase,
-    observeSettings: ObserveCalculationSettingsUseCase,
-    getMonthPrayerTimes: GetMonthPrayerTimesUseCase,
-    clock: Clock,
-    savedState: SavedStateHandle,
-) : ViewModel() {
+class MonthlyTableViewModel
+    @Inject
+    constructor(
+        observeLocation: ObserveLocationUseCase,
+        observeSettings: ObserveCalculationSettingsUseCase,
+        getMonthPrayerTimes: GetMonthPrayerTimesUseCase,
+        clock: Clock,
+        savedState: SavedStateHandle,
+    ) : ViewModel() {
+        private val requested: LocalDate? =
+            savedState.get<Long>(KEY_EPOCH_DAY)?.takeIf { it != NO_DATE }?.let(LocalDate::ofEpochDay)
 
-    private val requested: LocalDate? =
-        savedState.get<Long>(KEY_EPOCH_DAY)?.takeIf { it != NO_DATE }?.let(LocalDate::ofEpochDay)
+        val uiState: StateFlow<MonthlyTableUiState?> =
+            combine(observeLocation.location.filterNotNull(), observeSettings()) { location, settings ->
+                val today = clock.instant().atZone(location.zoneId).toLocalDate()
+                val month = YearMonth.from(requested ?: today)
+                MonthlyTableUiState(
+                    month = month,
+                    today = today,
+                    focused = requested?.takeIf { it != today },
+                    location = location,
+                    settings = settings,
+                    days = getMonthPrayerTimes(month, location, settings),
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    val uiState: StateFlow<MonthlyTableUiState?> =
-        combine(observeLocation.location.filterNotNull(), observeSettings()) { location, settings ->
-            val today = clock.instant().atZone(location.zoneId).toLocalDate()
-            val month = YearMonth.from(requested ?: today)
-            MonthlyTableUiState(
-                month = month,
-                today = today,
-                focused = requested?.takeIf { it != today },
-                location = location,
-                settings = settings,
-                days = getMonthPrayerTimes(month, location, settings),
-            )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
-    companion object {
-        /** Must match the property name in MonthlyTableDestination. */
-        const val KEY_EPOCH_DAY = "epochDay"
-        const val NO_DATE = Long.MIN_VALUE
-        private const val STOP_TIMEOUT_MS = 5_000L
+        companion object {
+            /** Must match the property name in MonthlyTableDestination. */
+            const val KEY_EPOCH_DAY = "epochDay"
+            const val NO_DATE = Long.MIN_VALUE
+            private const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-}

@@ -20,16 +20,17 @@ internal object AlarmIntents {
     private const val ON_SILENT = "waqt.alarm.onSilent"
     private const val CLAMPED = "waqt.alarm.clamped"
 
-    fun Intent.putAlarm(alarm: ScheduledAlarm): Intent = apply {
-        putExtra(ID, alarm.id)
-        putExtra(KIND, alarm.kind.name)
-        putExtra(PRAYER, alarm.prayer?.name)
-        putExtra(TRIGGER, alarm.triggerAt.toEpochMilli())
-        putExtra(SOUND, alarm.sound.name)
-        putExtra(FAJR, alarm.fajrVersion)
-        alarm.playOnSilent?.let { putExtra(ON_SILENT, it) }
-        putExtra(CLAMPED, alarm.clamped)
-    }
+    fun Intent.putAlarm(alarm: ScheduledAlarm): Intent =
+        apply {
+            putExtra(ID, alarm.id)
+            putExtra(KIND, alarm.kind.name)
+            putExtra(PRAYER, alarm.prayer?.name)
+            putExtra(TRIGGER, alarm.triggerAt.toEpochMilli())
+            putExtra(SOUND, alarm.sound.name)
+            putExtra(FAJR, alarm.fajrVersion)
+            alarm.playOnSilent?.let { putExtra(ON_SILENT, it) }
+            putExtra(CLAMPED, alarm.clamped)
+        }
 
     fun Intent.alarmOrNull(): ScheduledAlarm? {
         val id = getStringExtra(ID) ?: return null

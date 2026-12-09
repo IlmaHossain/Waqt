@@ -17,6 +17,8 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface AlarmModule {
     @Binds fun bindAlarmScheduler(impl: AndroidAlarmScheduler): AlarmScheduler
+
     @Binds fun bindDeviceStatusProvider(impl: AndroidDeviceStatusProvider): DeviceStatusProvider
+
     @Binds fun bindSoundPreviewPlayer(impl: ExoSoundPreviewPlayer): SoundPreviewPlayer
 }

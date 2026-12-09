@@ -15,25 +15,30 @@ import kotlinx.coroutines.flow.map
 import java.time.Clock
 import javax.inject.Inject
 
-class GetQiblaDirectionUseCase @Inject constructor() {
-    operator fun invoke(location: GeoLocation): QiblaDirection = QiblaMath.qibla(location.latitude, location.longitude)
-}
+class GetQiblaDirectionUseCase
+    @Inject
+    constructor() {
+        operator fun invoke(location: GeoLocation): QiblaDirection =
+            QiblaMath.qibla(location.latitude, location.longitude)
+    }
 
-class ObserveCompassUseCase @Inject constructor(
-    private val sensor: CompassSensor,
-    private val declination: DeclinationProvider,
-    private val clock: Clock,
-) {
-    fun isAvailable(): Boolean = sensor.isAvailable()
+class ObserveCompassUseCase
+    @Inject
+    constructor(
+        private val sensor: CompassSensor,
+        private val declination: DeclinationProvider,
+        private val clock: Clock,
+    ) {
+        fun isAvailable(): Boolean = sensor.isAvailable()
 
-    /** Smoothed heading relative to true north, while collected. */
-    operator fun invoke(location: GeoLocation): Flow<CompassHeading> {
-        val correction = declination.declinationDegrees(location.latitude, location.longitude, clock.instant())
-        var smoothed: Float? = null
-        return sensor.readings().map { reading ->
-            val next = QiblaMath.smooth(smoothed, reading.magneticAzimuthDegrees + correction)
-            smoothed = next
-            CompassHeading(next, reading.accuracy)
+        /** Smoothed heading relative to true north, while collected. */
+        operator fun invoke(location: GeoLocation): Flow<CompassHeading> {
+            val correction = declination.declinationDegrees(location.latitude, location.longitude, clock.instant())
+            var smoothed: Float? = null
+            return sensor.readings().map { reading ->
+                val next = QiblaMath.smooth(smoothed, reading.magneticAzimuthDegrees + correction)
+                smoothed = next
+                CompassHeading(next, reading.accuracy)
+            }
         }
     }
-}

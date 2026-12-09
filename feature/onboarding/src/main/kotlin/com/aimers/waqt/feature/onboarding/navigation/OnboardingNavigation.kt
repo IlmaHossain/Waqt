@@ -37,10 +37,15 @@ import com.aimers.waqt.feature.onboarding.OnboardingViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable data object OnboardingGraph
+
 @Serializable data object LanguageStep
+
 @Serializable data object LocationStep
+
 @Serializable data object MethodStep
+
 @Serializable data object NotificationPermissionStep
+
 @Serializable data object ExactAlarmPermissionStep
 
 /**
@@ -72,10 +77,15 @@ fun NavGraphBuilder.onboardingGraph(
         composable<LocationStep> { entry ->
             val viewModel = entry.sharedViewModel(navController)
             val state by viewModel.uiState.collectAsStateWithLifecycle()
-            val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-                viewModel.onLocationPermissionResult(it)
-            }
-            OnboardingEvents(viewModel, onLocationReady = { navController.navigate(MethodStep) }, onFinished = onFinished)
+            val permissionLauncher =
+                rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+                    viewModel.onLocationPermissionResult(it)
+                }
+            OnboardingEvents(
+                viewModel,
+                onLocationReady = { navController.navigate(MethodStep) },
+                onFinished = onFinished,
+            )
             LocationStepScreen(
                 status = state.locationStatus,
                 onBack = navController::popBackStack,
@@ -87,7 +97,11 @@ fun NavGraphBuilder.onboardingGraph(
             val context = LocalContext.current
             val viewModel = entry.sharedViewModel(navController)
             val state by viewModel.uiState.collectAsStateWithLifecycle()
-            OnboardingEvents(viewModel, onLocationReady = {}, onFinished = { navController.afterSetup(context, onFinished) })
+            OnboardingEvents(
+                viewModel,
+                onLocationReady = {},
+                onFinished = { navController.afterSetup(context, onFinished) },
+            )
             MethodStepScreen(
                 state = state,
                 onShown = viewModel::onMethodStepShown,
@@ -103,7 +117,13 @@ fun NavGraphBuilder.onboardingGraph(
             val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { next() }
             NotificationPermissionScreen(
                 onAllow = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else next()
+                    if (Build.VERSION.SDK_INT >=
+                        Build.VERSION_CODES.TIRAMISU
+                    ) {
+                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        next()
+                    }
                 },
                 onNotNow = next,
             )
@@ -128,20 +148,32 @@ fun NavGraphBuilder.onboardingGraph(
 }
 
 /** After "Finish setup": the notification explainer if needed, else the exact-alarm one, else done. */
-private fun NavController.afterSetup(context: Context, onFinished: () -> Unit) {
-    val needsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        !NotificationManagerCompat.from(context).areNotificationsEnabled()
+private fun NavController.afterSetup(
+    context: Context,
+    onFinished: () -> Unit,
+) {
+    val needsNotifications =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !NotificationManagerCompat.from(context).areNotificationsEnabled()
     if (needsNotifications) navigate(NotificationPermissionStep) else afterNotifications(context, onFinished)
 }
 
-private fun NavController.afterNotifications(context: Context, onFinished: () -> Unit) {
-    val needsExact = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        !context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+private fun NavController.afterNotifications(
+    context: Context,
+    onFinished: () -> Unit,
+) {
+    val needsExact =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     if (needsExact) navigate(ExactAlarmPermissionStep) else onFinished()
 }
 
 @Composable
-private fun OnboardingEvents(viewModel: OnboardingViewModel, onLocationReady: () -> Unit, onFinished: () -> Unit) {
+private fun OnboardingEvents(
+    viewModel: OnboardingViewModel,
+    onLocationReady: () -> Unit,
+    onFinished: () -> Unit,
+) {
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
             when (event) {

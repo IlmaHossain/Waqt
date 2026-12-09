@@ -48,114 +48,144 @@ data class ReminderEditorUiState(
     val resolved: ResolvedReminder? = null,
 ) {
     val mode: TriggerMode
-        get() = when (rule?.trigger) {
-            is ReminderTrigger.AfterStart -> TriggerMode.AFTER_START
-            is ReminderTrigger.ExactTime -> TriggerMode.EXACT_TIME
-            is ReminderTrigger.BeforeEnd -> TriggerMode.BEFORE_END
-            else -> TriggerMode.AT_START
-        }
+        get() =
+            when (rule?.trigger) {
+                is ReminderTrigger.AfterStart -> TriggerMode.AFTER_START
+                is ReminderTrigger.ExactTime -> TriggerMode.EXACT_TIME
+                is ReminderTrigger.BeforeEnd -> TriggerMode.BEFORE_END
+                else -> TriggerMode.AT_START
+            }
 
     /** Largest N for after-start / before-end that keeps the reminder inside today's window (SRS §6). */
     val maxMinutes: Int
-        get() = window?.let { (it.duration.toMinutes() - 1).toInt().coerceIn(0, ReminderRule.MINUTES_RANGE.last) } ?: ReminderRule.MINUTES_RANGE.last
+        get() =
+            window?.let { (it.duration.toMinutes() - 1).toInt().coerceIn(0, ReminderRule.MINUTES_RANGE.last) }
+                ?: ReminderRule.MINUTES_RANGE.last
 }
 
 @HiltViewModel
-class ReminderEditorViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
-    observeRules: ObserveReminderRulesUseCase,
-    observeTodayTimes: ObserveTodayTimesUseCase,
-    private val resolveReminderTime: ResolveReminderTimeUseCase,
-    private val saveReminderRule: SaveReminderRuleUseCase,
-) : ViewModel() {
+class ReminderEditorViewModel
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        observeRules: ObserveReminderRulesUseCase,
+        observeTodayTimes: ObserveTodayTimesUseCase,
+        private val resolveReminderTime: ResolveReminderTimeUseCase,
+        private val saveReminderRule: SaveReminderRuleUseCase,
+    ) : ViewModel() {
+        private val prayer = savedStateHandle.toRoute<ReminderEditorDestination>().prayer
+        private val draft = MutableStateFlow<ReminderRule?>(null)
+        private val saved = Channel<Unit>(Channel.BUFFERED)
 
-    private val prayer = savedStateHandle.toRoute<ReminderEditorDestination>().prayer
-    private val draft = MutableStateFlow<ReminderRule?>(null)
-    private val saved = Channel<Unit>(Channel.BUFFERED)
+        /** Emits once the rule is saved; the screen then closes. */
+        val savedEvents: Flow<Unit> = saved.receiveAsFlow()
 
-    /** Emits once the rule is saved; the screen then closes. */
-    val savedEvents: Flow<Unit> = saved.receiveAsFlow()
+        val uiState: StateFlow<ReminderEditorUiState> =
+            combine(draft, observeTodayTimes()) { rule, times ->
+                val window = times?.get(prayer)
+                ReminderEditorUiState(
+                    prayer = prayer,
+                    rule = rule,
+                    window = window,
+                    times = times,
+                    resolved =
+                        if (rule != null &&
+                            window != null
+                        ) {
+                            resolveReminderTime(window, rule, times.zoneId)
+                        } else {
+                            null
+                        },
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ReminderEditorUiState(prayer))
 
-    val uiState: StateFlow<ReminderEditorUiState> = combine(draft, observeTodayTimes()) { rule, times ->
-        val window = times?.get(prayer)
-        ReminderEditorUiState(
-            prayer = prayer,
-            rule = rule,
-            window = window,
-            times = times,
-            resolved = if (rule != null && window != null) resolveReminderTime(window, rule, times.zoneId) else null,
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ReminderEditorUiState(prayer))
-
-    init {
-        viewModelScope.launch {
-            val rule = observeRules().first().first { it.prayer == prayer }
-            draft.compareAndSet(null, rule)
-        }
-        // A sound chosen in the sound picker comes back through the saved state.
-        viewModelScope.launch {
-            savedStateHandle.getStateFlow<String?>(KEY_PICKED_SOUND, null).filterNotNull().collect { name ->
-                AdhanSound.entries.firstOrNull { it.name == name }?.let { sound -> draft.update { it?.copy(sound = sound) } }
+        init {
+            viewModelScope.launch {
+                val rule = observeRules().first().first { it.prayer == prayer }
+                draft.compareAndSet(null, rule)
+            }
+            // A sound chosen in the sound picker comes back through the saved state.
+            viewModelScope.launch {
+                savedStateHandle.getStateFlow<String?>(KEY_PICKED_SOUND, null).filterNotNull().collect { name ->
+                    AdhanSound.entries.firstOrNull { it.name == name }?.let { sound ->
+                        draft.update { it?.copy(sound = sound) }
+                    }
+                }
             }
         }
-    }
 
-    fun setEnabled(enabled: Boolean) = draft.update { it?.copy(enabled = enabled) }
+        fun setEnabled(enabled: Boolean) = draft.update { it?.copy(enabled = enabled) }
 
-    fun setMode(mode: TriggerMode) {
-        val state = uiState.value
-        val window = state.window
-        val defaultMinutes = DEFAULT_MINUTES.coerceAtMost(state.maxMinutes)
-        val trigger = when (mode) {
-            TriggerMode.AT_START -> ReminderTrigger.AtStart
-            TriggerMode.AFTER_START -> ReminderTrigger.AfterStart(defaultMinutes)
-            TriggerMode.BEFORE_END -> ReminderTrigger.BeforeEnd(defaultMinutes)
-            TriggerMode.EXACT_TIME -> ReminderTrigger.ExactTime(
-                // Start from the current resolved time, so switching mode doesn't jump.
-                state.resolved?.triggerAt?.atZone(state.times?.zoneId)?.toLocalTime()?.withSecond(0)?.withNano(0)
-                    ?: window?.start?.atZone(state.times?.zoneId)?.toLocalTime() ?: LocalTime.NOON,
-            )
+        fun setMode(mode: TriggerMode) {
+            val state = uiState.value
+            val window = state.window
+            val defaultMinutes = DEFAULT_MINUTES.coerceAtMost(state.maxMinutes)
+            val trigger =
+                when (mode) {
+                    TriggerMode.AT_START -> ReminderTrigger.AtStart
+                    TriggerMode.AFTER_START -> ReminderTrigger.AfterStart(defaultMinutes)
+                    TriggerMode.BEFORE_END -> ReminderTrigger.BeforeEnd(defaultMinutes)
+                    TriggerMode.EXACT_TIME ->
+                        ReminderTrigger.ExactTime(
+                            // Start from the current resolved time, so switching mode doesn't jump.
+                            state.resolved
+                                ?.triggerAt
+                                ?.atZone(state.times?.zoneId)
+                                ?.toLocalTime()
+                                ?.withSecond(0)
+                                ?.withNano(0)
+                                ?: window?.start?.atZone(state.times?.zoneId)?.toLocalTime() ?: LocalTime.NOON,
+                        )
+                }
+            draft.update { it?.copy(trigger = trigger) }
         }
-        draft.update { it?.copy(trigger = trigger) }
-    }
 
-    fun setMinutes(minutes: Int) {
-        val n = minutes.coerceIn(ReminderRule.MINUTES_RANGE.first, uiState.value.maxMinutes)
-        draft.update { rule ->
-            when (rule?.trigger) {
-                is ReminderTrigger.AfterStart -> rule.copy(trigger = ReminderTrigger.AfterStart(n))
-                is ReminderTrigger.BeforeEnd -> rule.copy(trigger = ReminderTrigger.BeforeEnd(n))
-                else -> rule
+        fun setMinutes(minutes: Int) {
+            val n = minutes.coerceIn(ReminderRule.MINUTES_RANGE.first, uiState.value.maxMinutes)
+            draft.update { rule ->
+                when (rule?.trigger) {
+                    is ReminderTrigger.AfterStart -> rule.copy(trigger = ReminderTrigger.AfterStart(n))
+                    is ReminderTrigger.BeforeEnd -> rule.copy(trigger = ReminderTrigger.BeforeEnd(n))
+                    else -> rule
+                }
             }
         }
-    }
 
-    fun setExactTime(time: LocalTime) = draft.update { it?.copy(trigger = ReminderTrigger.ExactTime(time)) }
+        fun setExactTime(time: LocalTime) = draft.update { it?.copy(trigger = ReminderTrigger.ExactTime(time)) }
 
-    fun setHeadsUp(enabled: Boolean) = draft.update { it?.copy(preReminderMinutes = if (enabled) DEFAULT_HEADS_UP else null) }
+        fun setHeadsUp(enabled: Boolean) =
+            draft.update {
+                it?.copy(preReminderMinutes = if (enabled) DEFAULT_HEADS_UP else null)
+            }
 
-    fun changeHeadsUpMinutes(delta: Int) = draft.update { rule ->
-        rule?.preReminderMinutes?.let { rule.copy(preReminderMinutes = (it + delta).coerceIn(ReminderRule.PRE_REMINDER_RANGE)) } ?: rule
-    }
+        fun changeHeadsUpMinutes(delta: Int) =
+            draft.update { rule ->
+                rule?.preReminderMinutes?.let {
+                    rule.copy(
+                        preReminderMinutes = (it + delta).coerceIn(ReminderRule.PRE_REMINDER_RANGE),
+                    )
+                }
+                    ?: rule
+            }
 
-    /** `null` follows the global "Play adhan when phone is on silent" setting (FR-ADH-17). */
-    fun setPlayOnSilent(value: Boolean?) = draft.update { it?.copy(playOnSilent = value) }
+        /** `null` follows the global "Play adhan when phone is on silent" setting (FR-ADH-17). */
+        fun setPlayOnSilent(value: Boolean?) = draft.update { it?.copy(playOnSilent = value) }
 
-    fun save() {
-        val rule = draft.value ?: return
-        viewModelScope.launch {
-            saveReminderRule(rule)
-            saved.send(Unit)
+        fun save() {
+            val rule = draft.value ?: return
+            viewModelScope.launch {
+                saveReminderRule(rule)
+                saved.send(Unit)
+            }
+        }
+
+        companion object {
+            const val KEY_PICKED_SOUND = "picked_sound"
+            private const val STOP_TIMEOUT_MS = 5_000L
+            private const val DEFAULT_MINUTES = 15
+            private const val DEFAULT_HEADS_UP = 10
+
+            /** Minutes in the window, for the time wheel's 1-minute steps. */
+            fun minuteSteps(window: PrayerWindow): Long = Duration.between(window.start, window.end).toMinutes()
         }
     }
-
-    companion object {
-        const val KEY_PICKED_SOUND = "picked_sound"
-        private const val STOP_TIMEOUT_MS = 5_000L
-        private const val DEFAULT_MINUTES = 15
-        private const val DEFAULT_HEADS_UP = 10
-
-        /** Minutes in the window, for the time wheel's 1-minute steps. */
-        fun minuteSteps(window: PrayerWindow): Long = Duration.between(window.start, window.end).toMinutes()
-    }
-}
