@@ -4,11 +4,13 @@
 
 package com.aimers.waqt.feature.reminder.sound
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -105,10 +107,12 @@ class SoundPickerScreenTest {
     }
 
     @Test
-    fun shortOptionsHaveNoPreviewButton() {
+    fun FR_ADH_08_takbirAndChimeCanBePreviewedButVibrateAndSilentCannot() {
         show()
-        compose.onNodeWithContentDescription("Play preview of Soft chime").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Play preview of Takbir only").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Play preview of Takbir only").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Play preview of Soft chime").performScrollTo().performClick()
+        assertEquals(listOf(AdhanSound.SHORT_TAKBIR, AdhanSound.SOFT_CHIME), previews)
+        compose.onAllNodesWithContentDescription("Play preview of", substring = true).assertCountEquals(3)
     }
 
     @Test

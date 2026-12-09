@@ -114,6 +114,13 @@ class ReminderEditorViewModel
             }
         }
 
+        /** Applies a sound chosen in the picker (FR-ADH-06); ignores unknown names. */
+        fun onSoundPicked(name: String) {
+            AdhanSound.entries.firstOrNull { it.name == name }?.let { sound ->
+                draft.update { it?.copy(sound = sound) }
+            }
+        }
+
         fun setEnabled(enabled: Boolean) = draft.update { it?.copy(enabled = enabled) }
 
         fun setMode(mode: TriggerMode) {

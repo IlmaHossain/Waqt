@@ -294,6 +294,26 @@ class ReminderEditorViewModelTest {
         }
 
     @Test
+    fun `FR-ADH-06 onSoundPicked sets the draft sound and ignores unknown names`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.loaded {
+                it.onSoundPicked(AdhanSound.SHORT_TAKBIR.name)
+                assertEquals(
+                    AdhanSound.SHORT_TAKBIR,
+                    it.uiState.value.rule!!
+                        .sound,
+                )
+                it.onSoundPicked("NOT_A_SOUND")
+                assertEquals(
+                    AdhanSound.SHORT_TAKBIR,
+                    it.uiState.value.rule!!
+                        .sound,
+                )
+            }
+        }
+
+    @Test
     fun `nothing is stored until save, then the rule is stored and savedEvents fires`() =
         runTest {
             val viewModel = viewModel()

@@ -72,9 +72,17 @@ import java.time.Duration
 fun ReminderEditorRoute(
     onClose: () -> Unit,
     onOpenSoundPicker: (current: String) -> Unit,
+    pickedSound: String? = null,
+    onPickedSoundConsumed: () -> Unit = {},
     viewModel: ReminderEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(pickedSound) {
+        pickedSound?.let {
+            viewModel.onSoundPicked(it)
+            onPickedSoundConsumed()
+        }
+    }
     LaunchedEffect(viewModel) { viewModel.savedEvents.collect { onClose() } }
     ReminderEditorScreen(
         state = state,

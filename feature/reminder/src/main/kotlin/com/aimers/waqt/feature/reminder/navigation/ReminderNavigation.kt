@@ -3,6 +3,8 @@
 
 package com.aimers.waqt.feature.reminder.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -29,7 +31,14 @@ import kotlinx.serialization.Serializable
 fun NavGraphBuilder.reminderScreens(navController: NavController) {
     composable<ReminderEditorDestination> { entry ->
         val prayer = entry.toRoute<ReminderEditorDestination>().prayer
+        // The picker writes to this entry's own saved state; hand it to the editor from here, because
+        // the ViewModel's injected SavedStateHandle is not guaranteed to be the same instance.
+        val picked by entry.savedStateHandle
+            .getStateFlow<String?>(ReminderEditorViewModel.KEY_PICKED_SOUND, null)
+            .collectAsStateWithLifecycle()
         ReminderEditorRoute(
+            pickedSound = picked,
+            onPickedSoundConsumed = { entry.savedStateHandle.remove<String>(ReminderEditorViewModel.KEY_PICKED_SOUND) },
             onClose = navController::popBackStack,
             onOpenSoundPicker = { current -> navController.navigate(SoundPickerDestination(prayer, current)) },
         )

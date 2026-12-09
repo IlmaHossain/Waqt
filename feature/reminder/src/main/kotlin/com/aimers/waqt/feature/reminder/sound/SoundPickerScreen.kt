@@ -1,5 +1,5 @@
-// Sound picker (SoundPicker.png): five full adhan voices with play/pause previews (FR-ADH-06,
-// FR-ADH-08), then short and quiet options, and the note that Fajr uses its Fajr version
+// Sound picker (SoundPicker.png): the adhan voices, then short and quiet options; every option
+// that makes a sound has a play/pause preview (FR-ADH-06, FR-ADH-08), and the note that Fajr uses its Fajr version
 // (FR-ADH-07). The choice goes back to the editor's draft, not straight to storage.
 
 package com.aimers.waqt.feature.reminder.sound
@@ -121,7 +121,7 @@ fun SoundPickerScreen(
                 stringResource(R.string.sound_section_full),
                 Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp),
             )
-            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, onTogglePreview, withPreview = true)
+            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, onTogglePreview)
             SectionLabel(
                 stringResource(R.string.sound_section_short),
                 Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
@@ -134,7 +134,6 @@ fun SoundPickerScreen(
                 previewing,
                 onPick,
                 onTogglePreview,
-                withPreview = false,
             )
             Row(
                 Modifier
@@ -174,7 +173,6 @@ private fun SoundGroup(
     previewing: AdhanSound?,
     onPick: (AdhanSound) -> Unit,
     onPreview: (AdhanSound) -> Unit,
-    withPreview: Boolean,
 ) {
     val colors = WaqtTheme.colors
     Column(
@@ -208,18 +206,6 @@ private fun SoundGroup(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        if (withPreview) {
-                            Text(
-                                stringResource(sound.detailRes()),
-                                style =
-                                    MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                                    ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    if (!withPreview) {
                         Text(
                             stringResource(sound.detailRes()),
                             style =
@@ -230,7 +216,8 @@ private fun SoundGroup(
                         )
                     }
                 }
-                if (withPreview) {
+                // Every option that makes a sound can be auditioned before saving (FR-ADH-08).
+                if (sound.hasAudio) {
                     val playing = previewing == sound
                     val name = stringResource(sound.titleRes())
                     IconButton(onClick = { onPreview(sound) }, modifier = Modifier.size(48.dp)) {
