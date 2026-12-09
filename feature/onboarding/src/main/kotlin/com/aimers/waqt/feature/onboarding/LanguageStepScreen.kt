@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -228,8 +229,9 @@ private data class SelectedLanguageStrings(val continueLabel: String, val change
 @Composable
 private fun localizedStrings(language: AppLanguage): SelectedLanguageStrings {
     val context = LocalContext.current
-    return remember(language, context) {
-        val config = Configuration(context.resources.configuration).apply {
+    val currentConfig = LocalConfiguration.current
+    return remember(language, context, currentConfig) {
+        val config = Configuration(currentConfig).apply {
             setLocale(if (language == AppLanguage.BANGLA) Locale.forLanguageTag("bn") else Locale.ENGLISH)
         }
         val localized = context.createConfigurationContext(config).resources
