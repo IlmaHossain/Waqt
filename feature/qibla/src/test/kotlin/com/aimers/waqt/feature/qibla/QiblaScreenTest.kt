@@ -1,0 +1,159 @@
+// Compose UI tests for the stateless Qibla screen (Robolectric, JVM): the status pill for
+// waiting, turning, aligned and calibration (FR-QIB-03, FR-QIB-05), the phone without a compass
+// (FR-QIB-06), no location and standing at the Kaaba, and the distance and accuracy cards
+// (FR-QIB-01, FR-QIB-04).
+
+package com.aimers.waqt.feature.qibla
+
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import com.aimers.waqt.core.designsystem.theme.WaqtTheme
+import com.aimers.waqt.core.domain.model.CompassAccuracy
+import com.aimers.waqt.core.domain.model.CompassHeading
+import com.aimers.waqt.core.domain.model.GeoLocation
+import com.aimers.waqt.core.domain.model.LocalizedName
+import com.aimers.waqt.core.domain.model.QiblaDirection
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.ZoneId
+
+// Espresso (used by Compose test sync) still calls InputManager.getInstance(), gone on newer SDKs.
+@Config(sdk = [33])
+@RunWith(RobolectricTestRunner::class)
+class QiblaScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val dhaka =
+        GeoLocation(
+            latitude = 23.8103,
+            longitude = 90.4125,
+            zoneId = ZoneId.of("Asia/Dhaka"),
+            name = LocalizedName("Dhaka", "ঢাকা"),
+            countryCode = "BD",
+        )
+    private val direction = QiblaDirection(bearingDegrees = 278.0, distanceKm = 5172.0)
+
+    private fun show(state: QiblaUiState) {
+        compose.setContent { WaqtTheme(darkTheme = false) { QiblaScreen(state) } }
+    }
+
+    private fun ready(
+        heading: CompassHeading? = null,
+        aligned: Boolean = false,
+    ) = QiblaUiState(dhaka, direction, compassAvailable = true, heading = heading, aligned = aligned)
+
+    private fun expectText(
+        text: String,
+        substring: Boolean = false,
+    ) {
+        compose.onNode(hasText(text, substring = substring)).performScrollTo().assertExists()
+    }
+
+    @Test
+    fun showsTheTitleAndWhereItIsMeasuredFrom() {
+        show(ready())
+        expectText("Qibla")
+        expectText("From Dhaka, Bangladesh")
+    }
+
+    @Test
+    fun withoutALocation_asksForOne() {
+        show(QiblaUiState())
+        expectText("Choose a location in Settings to find the Qibla.")
+    }
+
+    @Test
+    fun atTheKaaba_saysSo() {
+        show(QiblaUiState(dhaka, QiblaDirection(null, 0.0)))
+        expectText("You are at the Kaaba.")
+    }
+
+    @Test
+    fun FR_QIB_06_withoutACompass_showsTheBearingAndDistanceButNoDial() {
+        show(QiblaUiState(dhaka, direction, compassAvailable = false))
+        expectText("This phone has no compass.", substring = true)
+        expectText("278", substring = true)
+        expectText("Distance to Makkah")
+        expectText("No compass")
+        compose.onNodeWithContentDescription("Compass.", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun beforeTheFirstReading_asksToHoldThePhoneFlat() {
+        show(ready())
+        expectText("Hold the phone flat")
+    }
+
+    @Test
+    fun FR_QIB_01_showsTheBearingAndTheDialDescription() {
+        show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
+        expectText("278°")
+        compose.onNodeWithContentDescription("Compass. The Qibla is at 278 degrees from north.").assertExists()
+        expectText("facing 250°", substring = true)
+    }
+
+    @Test
+    fun FR_QIB_03_pointingLeftOfTheQibla_saysTurnRight() {
+        show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
+        expectText("Turn right 28°")
+    }
+
+    @Test
+    fun FR_QIB_03_pointingRightOfTheQibla_saysTurnLeft() {
+        show(ready(CompassHeading(300f, CompassAccuracy.HIGH)))
+        expectText("Turn left 22°")
+    }
+
+    @Test
+    fun FR_QIB_03_whenAligned_saysFacingTheQibla() {
+        show(ready(CompassHeading(278f, CompassAccuracy.HIGH), aligned = true))
+        expectText("Facing the Qibla")
+        compose.onNode(hasText("Turn ", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_QIB_05_aLowAccuracyReading_asksToCalibrate() {
+        show(ready(CompassHeading(250f, CompassAccuracy.LOW)))
+        expectText("Calibrate: move the phone in a figure 8")
+        compose.onNode(hasText("Turn ", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_QIB_05_calibrationWinsEvenIfAlignedWasSet() {
+        show(ready(CompassHeading(278f, CompassAccuracy.UNRELIABLE), aligned = true))
+        expectText("Calibrate: move the phone in a figure 8")
+        compose.onNodeWithText("Facing the Qibla").assertDoesNotExist()
+    }
+
+    private fun expectAccuracy(
+        accuracy: CompassAccuracy,
+        label: String,
+    ) {
+        show(ready(CompassHeading(250f, accuracy)))
+        expectText("Sensor accuracy")
+        expectText(label)
+    }
+
+    @Test
+    fun FR_QIB_04_accuracyCard_high() = expectAccuracy(CompassAccuracy.HIGH, "High")
+
+    @Test
+    fun FR_QIB_04_accuracyCard_medium() = expectAccuracy(CompassAccuracy.MEDIUM, "Medium")
+
+    @Test
+    fun FR_QIB_04_accuracyCard_low() = expectAccuracy(CompassAccuracy.LOW, "Low")
+
+    @Test
+    fun FR_QIB_01_distanceCardShowsKilometres() {
+        show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
+        expectText("Distance to Makkah")
+        expectText("km", substring = true)
+        expectText("5,172", substring = true)
+    }
+}
