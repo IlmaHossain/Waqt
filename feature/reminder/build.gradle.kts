@@ -8,4 +8,12 @@ plugins {
 
 android {
     namespace = "com.aimers.waqt.feature.reminder"
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+dependencies {
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage.engine)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }
