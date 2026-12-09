@@ -96,8 +96,26 @@ fun RemindersRoute(
     viewModel: RemindersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    RemindersScreen(
+        state = state,
+        onBack = onBack,
+        onEdit = onEdit,
+        onPlayOnSilent = viewModel::setPlayOnSilent,
+        onPlayDuringDnd = viewModel::setPlayDuringDnd,
+    )
+}
+
+@Composable
+fun RemindersScreen(
+    state: RemindersUiState,
+    onBack: () -> Unit,
+    onEdit: (Prayer) -> Unit,
+    onPlayOnSilent: (Boolean) -> Unit,
+    onPlayDuringDnd: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val formatter = rememberWaqtFormatter()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         WaqtTopBar(stringResource(R.string.reminders_title), onBack, stringResource(R.string.reminder_back))
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
@@ -152,14 +170,14 @@ fun RemindersRoute(
                     stringResource(R.string.reminders_on_silent),
                     stringResource(R.string.reminders_on_silent_detail),
                     state.preferences.playOnSilent,
-                    viewModel::setPlayOnSilent,
+                    onPlayOnSilent,
                 )
                 RowDivider()
                 SwitchRow(
                     stringResource(R.string.reminders_dnd),
                     stringResource(R.string.reminders_dnd_detail),
                     state.preferences.playDuringDnd,
-                    viewModel::setPlayDuringDnd,
+                    onPlayDuringDnd,
                 )
             }
         }
