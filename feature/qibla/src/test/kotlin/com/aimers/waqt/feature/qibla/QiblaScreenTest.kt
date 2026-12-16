@@ -50,7 +50,8 @@ class QiblaScreenTest {
     private fun ready(
         heading: CompassHeading? = null,
         aligned: Boolean = false,
-    ) = QiblaUiState(dhaka, direction, compassAvailable = true, heading = heading, aligned = aligned)
+        roughly: Boolean = false,
+    ) = QiblaUiState(dhaka, direction, compassAvailable = true, heading = heading, aligned = aligned, roughly = roughly)
 
     private fun expectText(
         text: String,
@@ -195,5 +196,12 @@ class QiblaScreenTest {
         expectText("Distance to Makkah")
         expectText("km", substring = true)
         expectText("5,172", substring = true)
+    }
+
+    @Test
+    fun FR_QIB_03_mediumAccuracy_saysRoughlyFacing() {
+        show(ready(CompassHeading(272f, CompassAccuracy.MEDIUM), roughly = true))
+        compose.onNodeWithText("Roughly facing the Qibla (±10°)").assertExists()
+        compose.onNodeWithText("Facing the Qibla").assertDoesNotExist()
     }
 }

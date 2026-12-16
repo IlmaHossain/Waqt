@@ -147,7 +147,8 @@ fun QiblaScreen(
                     )
                 }
             }
-            // TODO(phase-5?): map view for phones without a compass (FR-QIB-06, Could) needs map tiles.
+            // No map view in v1.0: it needs map tiles over the network (FR-QIB-06, moved to v1.1 by
+            // owner decision D6). Phones without a compass get the bearing, distance and a plain hint.
         }
         when {
             bearing == null && state.direction != null -> Message(stringResource(R.string.qibla_at_kaaba))
@@ -223,6 +224,7 @@ private fun StatusPill(
             heading == null -> stringResource(R.string.qibla_waiting) to false
             needsCalibration -> stringResource(R.string.qibla_calibrate) to false
             state.aligned -> stringResource(R.string.qibla_facing_qibla) to true
+            state.roughly -> stringResource(R.string.qibla_roughly_facing, formatter.number(ROUGH_DEGREES)) to false
             else -> {
                 val turn = QiblaMath.delta(heading.trueDegrees, bearing)
                 stringResource(
@@ -626,3 +628,6 @@ private val Tick by lazy {
             )
         }.build()
 }
+
+/** Shown in "Roughly facing the Qibla (±10°)" (D7); matches AlignmentTracker.roughDegrees. */
+private const val ROUGH_DEGREES = 10

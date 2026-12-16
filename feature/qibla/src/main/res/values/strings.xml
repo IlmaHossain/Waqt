@@ -5,7 +5,7 @@
     <string name="qibla_from">From %1$s</string>
     <string name="qibla_no_location">Choose a location in Settings to find the Qibla.</string>
     <string name="qibla_at_kaaba">You are at the Kaaba.</string>
-    <string name="qibla_no_compass">This phone has no compass. The Qibla is %1$s° from true north: %2$s.</string>
+    <string name="qibla_no_compass">This phone has no compass. The Qibla is %1$s° from true north: %2$s. To line up, use the sun\'s position, a nearby mosque\'s mihrab, or a separate compass.</string>
     <string name="qibla_waiting">Hold the phone flat</string>
     <string name="qibla_calibrate">Calibrate: move the phone in a figure 8</string>
     <string name="qibla_calibrate_title">Calibrate the compass</string>
@@ -37,4 +37,5 @@
     <string name="qibla_southwest">southwest</string>
     <string name="qibla_west">west</string>
     <string name="qibla_northwest">northwest</string>
+    <string name="qibla_roughly_facing">Roughly facing the Qibla (±%1$s°)</string>
 </resources>

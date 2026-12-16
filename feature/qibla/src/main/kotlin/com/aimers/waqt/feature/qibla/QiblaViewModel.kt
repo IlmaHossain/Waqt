@@ -6,6 +6,7 @@ package com.aimers.waqt.feature.qibla
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aimers.waqt.core.domain.calculation.Alignment
 import com.aimers.waqt.core.domain.calculation.AlignmentTracker
 import com.aimers.waqt.core.domain.model.CompassHeading
 import com.aimers.waqt.core.domain.model.GeoLocation
@@ -33,6 +34,8 @@ data class QiblaUiState(
     val compassAvailable: Boolean = true,
     val heading: CompassHeading? = null,
     val aligned: Boolean = false,
+    /** Within ±10° at medium or high compass accuracy, but not [aligned] (FR-QIB-03, D7). */
+    val roughly: Boolean = false,
 )
 
 @HiltViewModel
@@ -66,7 +69,11 @@ class QiblaViewModel
                             ) {
                                 haptics.trySend(Unit)
                             }
-                            base.copy(heading = heading, aligned = tracker.aligned)
+                            base.copy(
+                                heading = heading,
+                                aligned = tracker.aligned,
+                                roughly = tracker.alignment == Alignment.ROUGHLY,
+                            )
                         }.onStart { emit(base) }
                 }
                 // The sensor stops a second after the screen is no longer visible (NFR-09).

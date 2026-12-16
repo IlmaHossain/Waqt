@@ -119,9 +119,31 @@ class QiblaMathTest {
     fun `FR-QIB-05 a reading that needs calibration never aligns`() {
         val tracker = AlignmentTracker()
         assertEquals(false, tracker.update(278f, 278f, CompassAccuracy.LOW))
-        assertEquals(false, tracker.aligned)
-        assertEquals(true, tracker.update(278f, 278f, CompassAccuracy.MEDIUM))
+        assertEquals(Alignment.NOT_ALIGNED, tracker.alignment)
+        assertEquals(true, tracker.update(278f, 278f, CompassAccuracy.HIGH))
         assertEquals(true, tracker.update(278f, 278f, CompassAccuracy.UNRELIABLE))
-        assertEquals(false, tracker.aligned)
+        assertEquals(Alignment.NOT_ALIGNED, tracker.alignment)
+    }
+
+    @Test
+    fun `FR-QIB-03 D7 medium accuracy says roughly facing within 10 degrees, never aligned`() {
+        val tracker = AlignmentTracker()
+        assertEquals(false, tracker.update(278f, 278f, CompassAccuracy.MEDIUM), "no tick at medium")
+        assertEquals(Alignment.ROUGHLY, tracker.alignment)
+        tracker.update(270f, 278f, CompassAccuracy.MEDIUM)
+        assertEquals(Alignment.ROUGHLY, tracker.alignment, "8° off")
+        tracker.update(266f, 278f, CompassAccuracy.MEDIUM)
+        assertEquals(Alignment.NOT_ALIGNED, tracker.alignment, "12° off")
+    }
+
+    @Test
+    fun `FR-QIB-03 D7 high accuracy - aligned within 3 degrees, roughly within 10, ticks only on aligning`() {
+        val tracker = AlignmentTracker()
+        assertEquals(false, tracker.update(272f, 278f, CompassAccuracy.HIGH))
+        assertEquals(Alignment.ROUGHLY, tracker.alignment)
+        assertEquals(true, tracker.update(276f, 278f, CompassAccuracy.HIGH))
+        assertEquals(Alignment.ALIGNED, tracker.alignment)
+        assertEquals(true, tracker.update(270f, 278f, CompassAccuracy.HIGH))
+        assertEquals(Alignment.ROUGHLY, tracker.alignment)
     }
 }

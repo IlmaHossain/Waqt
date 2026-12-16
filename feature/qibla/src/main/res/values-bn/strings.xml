@@ -5,7 +5,7 @@
     <string name="qibla_from">%1$s থেকে</string>
     <string name="qibla_no_location">কিবলা খুঁজতে সেটিংসে একটি জায়গা বেছে নিন।</string>
     <string name="qibla_at_kaaba">আপনি কাবার কাছেই আছেন।</string>
-    <string name="qibla_no_compass">এই ফোনে কম্পাস নেই। কিবলা প্রকৃত উত্তর থেকে %1$s°: %2$s।</string>
+    <string name="qibla_no_compass">এই ফোনে কম্পাস নেই। কিবলা প্রকৃত উত্তর থেকে %1$s°: %2$s। দিক মেলাতে সূর্যের অবস্থান, কাছের মসজিদের মিহরাব বা আলাদা একটি কম্পাস ব্যবহার করুন।</string>
     <string name="qibla_waiting">ফোনটি সমতলে ধরুন</string>
     <!-- The figure-8 motion is named after the Latin "8" shape; the Bangla digit ৮ looks different, so keep "8". -->
     <string name="qibla_calibrate">ক্যালিব্রেট করুন: ফোনটি ইংরেজি 8-এর মতো ঘোরান</string>
@@ -38,4 +38,5 @@
     <string name="qibla_southwest">দক্ষিণ-পশ্চিম</string>
     <string name="qibla_west">পশ্চিম</string>
     <string name="qibla_northwest">উত্তর-পশ্চিম</string>
+    <string name="qibla_roughly_facing">মোটামুটি কিবলার দিকে (±%1$s°)</string>
 </resources>

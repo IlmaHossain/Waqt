@@ -122,29 +122,49 @@ object QiblaMath {
     private const val CARDINAL_SPAN = 22.5
 }
 
+/** How well the phone points at the Qibla (FR-QIB-03). */
+enum class Alignment {
+    /** Within ±3° on a high-accuracy compass: "Facing the Qibla", colour and haptic tick. */
+    ALIGNED,
+
+    /** Within ±10° on a medium- or high-accuracy compass: "Roughly facing", no tick. */
+    ROUGHLY,
+    NOT_ALIGNED,
+}
+
 /**
  * "Facing the Qibla" with hysteresis (FR-QIB-03): becomes aligned within [enterDegrees] and only
- * stops beyond [exitDegrees], so the haptic tick doesn't stutter at the boundary. A reading that
- * needs calibration is never aligned (FR-QIB-05).
+ * stops beyond [exitDegrees], so the haptic tick doesn't stutter at the boundary. Phone compasses
+ * at medium accuracy are only good to about ±10–15°, so the strict ±3° claim needs HIGH accuracy;
+ * medium accuracy can at most say "roughly facing" within [roughDegrees] (owner decision D7).
+ * A reading that needs calibration is never aligned (FR-QIB-05).
  */
 class AlignmentTracker(
     private val enterDegrees: Float = 3f,
     private val exitDegrees: Float = 4f,
+    private val roughDegrees: Float = 10f,
 ) {
-    var aligned: Boolean = false
+    var alignment: Alignment = Alignment.NOT_ALIGNED
         private set
 
-    /** @return true if the state changed on this reading. */
+    val aligned: Boolean get() = alignment == Alignment.ALIGNED
+
+    /** @return true if [aligned] changed on this reading (the haptic tick follows it). */
     fun update(
         heading: Float,
         bearing: Float,
         accuracy: CompassAccuracy = CompassAccuracy.HIGH,
     ): Boolean {
         val off = abs(QiblaMath.delta(heading, bearing))
-        val reliable = accuracy == CompassAccuracy.HIGH || accuracy == CompassAccuracy.MEDIUM
-        val next = reliable && off <= if (aligned) exitDegrees else enterDegrees
-        val changed = next != aligned
-        aligned = next
-        return changed
+        val wasAligned = aligned
+        val strictLimit = if (wasAligned) exitDegrees else enterDegrees
+        alignment =
+            when {
+                accuracy == CompassAccuracy.HIGH && off <= strictLimit -> Alignment.ALIGNED
+                (accuracy == CompassAccuracy.HIGH || accuracy == CompassAccuracy.MEDIUM) && off <= roughDegrees ->
+                    Alignment.ROUGHLY
+                else -> Alignment.NOT_ALIGNED
+            }
+        return aligned != wasAligned
     }
 }
