@@ -5,6 +5,7 @@
 package com.aimers.waqt.core.ui
 
 import com.aimers.waqt.core.domain.model.AppLanguage
+import com.aimers.waqt.core.domain.model.DayPart
 import com.aimers.waqt.core.domain.model.HijriDate
 import java.time.Duration
 import java.time.Instant
@@ -41,15 +42,33 @@ data class DayPartLabels(
     val night: String,
 )
 
+/**
+ * Which part of the day an instant falls in, from that date's prayer times at the user's
+ * location (FR-LANG-03); `null` when unknown (no location yet, or no times that day).
+ */
+fun interface DayPartSource {
+    fun dayPartAt(
+        instant: Instant,
+        zone: ZoneId,
+    ): DayPart?
+}
+
 class WaqtFormatter(
     val language: AppLanguage,
     private val labels: FormatterLabels,
+    /** Prayer-based day parts; without it, or when it has no answer, clock hours are used. */
+    private val dayParts: DayPartSource? = null,
 ) {
-    /** "5:03 AM" in English, "ভোর ৫:০৩" in Bangla. */
+    /** "5:03 AM" in English, "ভোর ৫:০৩" in Bangla, where ভোর follows that day's prayer times. */
     fun time(
         instant: Instant,
         zone: ZoneId,
-    ): String = time(instant.atZone(zone).toLocalTime())
+    ): String {
+        val local = instant.atZone(zone).toLocalTime()
+        if (language != AppLanguage.BANGLA) return time(local)
+        val word = dayParts?.dayPartAt(instant, zone)?.let(::label) ?: dayPart(local)
+        return "$word ${digits(clockDigits(local))}"
+    }
 
     fun time(time: LocalTime): String {
         val clock = clockDigits(time)
@@ -129,10 +148,19 @@ class WaqtFormatter(
         return "%d:%02d".format(Locale.ROOT, hour12, time.minute)
     }
 
+    private fun label(part: DayPart): String =
+        when (part) {
+            DayPart.DAWN -> labels.dayParts.dawn
+            DayPart.MORNING -> labels.dayParts.morning
+            DayPart.NOON -> labels.dayParts.noon
+            DayPart.AFTERNOON -> labels.dayParts.afternoon
+            DayPart.EVENING -> labels.dayParts.evening
+            DayPart.NIGHT -> labels.dayParts.night
+        }
+
     /**
-     * Bangla day part for a clock time.
-     * TODO(SRS-question): FR-LANG-03 lists the words but not the boundaries. These match every
-     * sample in HomeBangla.png and keep summer Fajr (~3:45) in ভোর and Isha (~8:15 PM) in রাত.
+     * Fallback Bangla day part by clock hour, for a bare clock time (no date) or when the prayer
+     * times aren't known. Normal times use [DayPartSource] (prayer-based, decided 16 Dec 2026).
      */
     private fun dayPart(time: LocalTime): String {
         val minutes = time.hour * MINUTES_PER_HOUR + time.minute

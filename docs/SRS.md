@@ -1,4 +1,4 @@
-# Waqt — Software Requirements Specification (SRS) v1.2
+# Waqt — Software Requirements Specification (SRS) v1.3
 
 Last updated: 4 Dec 2026 · Source of truth: the "Waqt — Software Requirements Specification" doc on claude.ai (this file is an export).
 
@@ -159,7 +159,7 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | --- | --- | --- |
 | FR-LANG-01 | Provide the complete UI in English and Bangla, switchable in-app without restart. | Must |
 | FR-LANG-02 | In Bangla, show digits as Bangla numerals (০–৯) and use Bangla prayer, month and weekday names. | Must |
-| FR-LANG-03 | In Bangla, show times with day-part words (ভোর, সকাল, দুপুর, বিকাল, সন্ধ্যা, রাত). | Should |
+| FR-LANG-03 | In Bangla, show times with day-part words that follow that day's prayer times at the location: ভোর from Fajr, সকাল from sunrise, দুপুর from Dhuhr, বিকাল from Asr, সন্ধ্যা from Maghrib, রাত from Isha until the next Fajr. Where the times are unknown, use clock hours. | Should |
 | FR-LANG-04 | Register both languages with Android 13+ per-app language settings. | Should |
 
 ### 3.7 Qibla compass (QIB)
@@ -413,3 +413,4 @@ These decisions are needed before development starts; each affects the requireme
 | 1.0 | 4 Dec 2026 | First full draft from the product plan and UI design |
 | 1.1 | 4 Dec 2026 | Added default reminders, permission-denied behaviour and silent-phone setting (FR-ADH-14…17, AT-11…13); app renamed to Waqt |
 | 1.2 | 16 Dec 2026 | Four schools and per-prayer makruh times (FR-PT-03, FR-PT-09); owner decisions on open issues 2–6 applied to FR-ADH-16, FR-ADH-17, FR-QIB-03, FR-QIB-06, FR-CAL-03, FR-CAL-05 |
+| 1.3 | 16 Dec 2026 | Bangla day-part words follow the prayer times (FR-LANG-03, owner decision D8) |

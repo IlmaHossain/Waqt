@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.aimers.waqt.core.domain.model.AppLanguage
@@ -21,17 +22,25 @@ fun currentAppLanguage(): AppLanguage {
     return if (!locales.isEmpty && locales[0].language == "bn") AppLanguage.BANGLA else AppLanguage.ENGLISH
 }
 
+/**
+ * Prayer-based day parts for Bangla times (FR-LANG-03). The app provides one built from the
+ * current location and calculation settings; without it (e.g. before setup) clock hours are used.
+ */
+val LocalDayPartSource = staticCompositionLocalOf<DayPartSource?> { null }
+
 @Composable
 fun rememberWaqtFormatter(): WaqtFormatter {
     val language = currentAppLanguage()
     val context = LocalContext.current
-    return remember(language, context.resources) { waqtFormatter(context, language) }
+    val dayParts = LocalDayPartSource.current
+    return remember(language, context.resources, dayParts) { waqtFormatter(context, language, dayParts) }
 }
 
 /** Non-Compose version for notifications and services, using [context]'s resources. */
 fun waqtFormatter(
     context: Context,
     language: AppLanguage = context.appLanguage(),
+    dayParts: DayPartSource? = null,
 ): WaqtFormatter {
     val resources = context.resources
     return WaqtFormatter(
@@ -54,6 +63,7 @@ fun waqtFormatter(
                 hijriMonths = resources.getStringArray(R.array.hijri_months).toList(),
                 hijriEra = resources.getString(R.string.hijri_era),
             ),
+        dayParts = dayParts,
     )
 }
 

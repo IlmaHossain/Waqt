@@ -4,6 +4,7 @@
 package com.aimers.waqt.core.ui
 
 import com.aimers.waqt.core.domain.model.AppLanguage
+import com.aimers.waqt.core.domain.model.DayPart
 import com.aimers.waqt.core.domain.model.HijriDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -12,6 +13,7 @@ import org.junit.jupiter.params.provider.CsvSource
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 class WaqtFormatterTest {
     private val english =
@@ -116,5 +118,45 @@ class WaqtFormatterTest {
     fun `country names follow the UI language`() {
         assertEquals("Bangladesh", english.countryName("BD"))
         assertEquals("বাংলাদেশ", bangla.countryName("BD"))
+    }
+
+    private val dhaka = ZoneId.of("Asia/Dhaka")
+    private val at330pm =
+        LocalDate
+            .of(2026, 12, 3)
+            .atTime(15, 30)
+            .atZone(dhaka)
+            .toInstant()
+
+    private fun banglaWith(source: DayPartSource) =
+        WaqtFormatter(
+            AppLanguage.BANGLA,
+            FormatterLabels(
+                am = "",
+                pm = "",
+                dayParts = DayPartLabels("ভোর", "সকাল", "দুপুর", "বিকাল", "সন্ধ্যা", "রাত"),
+                gregorianMonths = (1..12).map { "m$it" },
+                weekdays = (1..7).map { "w$it" },
+                hijriMonths = (1..12).map { "h$it" },
+                hijriEra = "হিজরি",
+            ),
+            source,
+        )
+
+    @Test
+    fun `FR-LANG-03 Bangla uses the prayer-based day part when one is known`() {
+        // 3:30 PM by the clock rule is বিকাল; a Hanafi Asr at 3:35 makes it still দুপুর.
+        assertEquals("দুপুর ৩:৩০", banglaWith { _, _ -> DayPart.NOON }.time(at330pm, dhaka))
+    }
+
+    @Test
+    fun `FR-LANG-03 falls back to clock hours when the source has no answer`() {
+        assertEquals("বিকাল ৩:৩০", banglaWith { _, _ -> null }.time(at330pm, dhaka))
+        assertEquals("বিকাল ৩:৩০", bangla.time(at330pm, dhaka))
+    }
+
+    @Test
+    fun `FR-LANG-03 English ignores day parts`() {
+        assertEquals("3:30 PM", english.time(at330pm, dhaka))
     }
 }

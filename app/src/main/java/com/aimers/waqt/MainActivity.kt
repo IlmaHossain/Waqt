@@ -16,6 +16,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import com.aimers.waqt.core.designsystem.theme.LightWaqtColors
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.AppLanguage
 import com.aimers.waqt.core.domain.model.ThemeMode
+import com.aimers.waqt.core.ui.LocalDayPartSource
 import com.aimers.waqt.core.ui.currentAppLanguage
 import com.aimers.waqt.ui.WaqtApp
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val dayParts by viewModel.dayPartSource.collectAsStateWithLifecycle()
             val preferences = (state as? MainUiState.Ready)?.preferences
             val darkTheme =
                 when (preferences?.themeMode) {
@@ -59,9 +62,12 @@ class MainActivity : AppCompatActivity() {
                 // icon or text that takes the ambient content colour, such as the Settings stepper's
                 // − and + icons, falls back to black and disappears in dark mode.
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    // Preferences load from disk in a few milliseconds; until then show only the background.
-                    if (preferences != null) {
-                        WaqtApp(onboardingDone = preferences.onboardingDone, darkTheme = darkTheme)
+                    // Bangla times on every screen take their day part from the prayer times (FR-LANG-03).
+                    CompositionLocalProvider(LocalDayPartSource provides dayParts) {
+                        // Preferences load from disk in a few milliseconds; until then show only the background.
+                        if (preferences != null) {
+                            WaqtApp(onboardingDone = preferences.onboardingDone, darkTheme = darkTheme)
+                        }
                     }
                 }
             }

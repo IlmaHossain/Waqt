@@ -4,6 +4,10 @@
 
 package com.aimers.waqt.feature.home
 
+import android.content.res.Configuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -17,11 +21,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
+import com.aimers.waqt.core.domain.calculation.AdhanPrayerTimeCalculator
+import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.PrayerVirtue
 import com.aimers.waqt.core.domain.model.VirtueBoundary
 import com.aimers.waqt.core.domain.model.VirtueKind
 import com.aimers.waqt.core.domain.model.VirtueMarker
+import com.aimers.waqt.core.domain.usecase.GetDayPartUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.ui.DayPartSource
+import com.aimers.waqt.core.ui.LocalDayPartSource
 import com.aimers.waqt.core.ui.PrayerVirtueSheetContent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -29,6 +39,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 // Espresso (used by Compose test sync) still calls InputManager.getInstance(), gone on newer SDKs.
 @Config(sdk = [33])
@@ -222,5 +233,45 @@ class HomeScreenTest {
     fun FR_PT_09_lateEvening_ishaBeforeHalfTheNightIsNotMakruh() {
         show(HomeUiState.Ready(todayState(instant = "2026-12-03T21:00:00+06:00")))
         compose.onNode(hasText("Now · makruh time", substring = true)).assertDoesNotExist()
+    }
+
+    /** Home in Bangla, with day parts from the real prayer times in Dhaka (as the app provides them). */
+    private fun showBangla(state: HomeUiState) {
+        val getDayPart = GetDayPartUseCase(GetPrayerTimesForDateUseCase(AdhanPrayerTimeCalculator()))
+        val source = DayPartSource { instant, _ -> getDayPart(instant, dhakaLocation, CalculationSettings()) }
+        compose.setContent {
+            val base = LocalContext.current
+            val config = Configuration(LocalConfiguration.current).apply { setLocale(Locale.forLanguageTag("bn")) }
+            val bangla = base.createConfigurationContext(config)
+            CompositionLocalProvider(
+                LocalContext provides bangla,
+                LocalConfiguration provides config,
+                LocalDayPartSource provides source,
+            ) {
+                WaqtTheme(darkTheme = false, bangla = true) {
+                    HomeScreen(
+                        state = state,
+                        notificationsOn = true,
+                        onAllowNotifications = {},
+                        onOpenLocation = {},
+                        onToggleLanguage = {},
+                        onOpenNotifications = {},
+                        onBellToggle = { _, _ -> },
+                        onEditReminder = {},
+                        onOpenMonthlyTable = {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun FR_LANG_03_banglaTimes_takeTheirWordFromThePrayerTimes() {
+        showBangla(HomeUiState.Ready(todayState()))
+        // 3 Dec 2026, Dhaka, Hanafi. Isha at 6:31 PM starts রাত (clock hours said সন্ধ্যা until 8 PM).
+        compose.onNodeWithText("রাত ৬:৩১").assertExists()
+        compose.onNodeWithText("সন্ধ্যা ৬:৩১").assertDoesNotExist()
+        compose.onNodeWithText("বিকাল ৩:৩৫").assertExists()
+        compose.onNode(hasText("শেষ ভোর", substring = true)).assertExists()
     }
 }
