@@ -46,4 +46,6 @@
     <string name="home_virtue_sheet_title">%1$s: preferred and makruh times</string>
     <string name="home_table_show_makruh">Show when Asr becomes makruh</string>
     <string name="home_table_asr_makruh">Makruh</string>
+    <string name="home_table_show_excuse">Show when delaying Asr needs an excuse</string>
+    <string name="home_table_asr_excuse">Excuse</string>
 </resources>

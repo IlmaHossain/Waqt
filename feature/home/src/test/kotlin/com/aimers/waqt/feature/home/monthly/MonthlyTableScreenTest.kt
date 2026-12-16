@@ -23,6 +23,7 @@ import com.aimers.waqt.core.domain.calculation.AdhanPrayerTimeCalculator
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.Madhab
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.VirtueBoundary
 import com.aimers.waqt.core.domain.model.VirtueKind
 import com.aimers.waqt.core.domain.model.VirtueMarker
 import com.aimers.waqt.core.domain.model.VirtueRules
@@ -172,5 +173,27 @@ class MonthlyTableScreenTest {
         compose.onNodeWithText("Makruh").assertExists()
         compose.onNodeWithText("Sunrise").assertDoesNotExist()
         compose.onNodeWithText("Waiting for a scholar's check").performScrollTo().assertExists()
+    }
+
+    @Test
+    fun FR_PT_09_excuseOnlySchools_sayExcuseNotMakruh() {
+        val base = state()
+        show(
+            base.copy(
+                asrDisliked =
+                    base.days.associate { day ->
+                        day.date to
+                            VirtueMarker(
+                                VirtueKind.EXCUSE_ONLY_FROM,
+                                day[Prayer.ASR].start.plusSeconds(45 * 60),
+                                VirtueBoundary.DoubleShadow,
+                                needsScholarReview = false,
+                            )
+                    },
+            ),
+        )
+        compose.onNode(isToggleable()).performClick()
+        compose.onNodeWithText("Excuse").assertExists()
+        compose.onNodeWithText("Makruh").assertDoesNotExist()
     }
 }

@@ -138,9 +138,9 @@ private fun PrayerRow(
     val subtitle =
         when {
             prayer == Prayer.SUNRISE -> stringResource(R.string.home_sunrise_note)
-            isCurrent && virtue?.isDislikedAt(today.now, window.end) == true ->
+            isCurrent && today.inDislikedTime ->
                 stringResource(
-                    if (virtue.dislikedFrom?.kind == VirtueKind.EXCUSE_ONLY_FROM) {
+                    if (today.currentVirtue?.dislikedFrom?.kind == VirtueKind.EXCUSE_ONLY_FROM) {
                         R.string.home_row_now_excuse
                     } else {
                         R.string.home_row_now_makruh

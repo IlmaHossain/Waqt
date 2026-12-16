@@ -49,6 +49,7 @@ import com.aimers.waqt.core.designsystem.component.WaqtTopBar
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.VirtueKind
 import com.aimers.waqt.core.ui.ScholarReviewNote
 import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.core.ui.label
@@ -105,7 +106,7 @@ fun MonthlyTableScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(R.string.home_table_show_makruh),
+                        stringResource(state.toggleLabel()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
@@ -155,7 +156,7 @@ private fun Table(
                 modifier = Modifier.heightIn(min = 34.dp),
                 // Asr stands out in the design: its time depends on the madhab.
                 asrColor = WaqtTheme.colors.onAccentContainer,
-                extra = if (showMakruh) stringResource(R.string.home_table_asr_makruh) else null,
+                extra = if (showMakruh) stringResource(state.columnLabel()) else null,
             )
             state.days.forEach { day ->
                 DayRow(day, state, formatter, weekdays[day.date.dayOfWeek.value - 1], names, showMakruh)
@@ -180,7 +181,7 @@ private fun DayRow(
             ?.let { formatter.timeShort(it.at, state.location.zoneId) }
     val shape = RoundedCornerShape(6.dp)
     val times = columns(showMakruh).map { formatter.timeShort(day[it].start, state.location.zoneId) }
-    val makruhLabel = stringResource(R.string.home_table_asr_makruh)
+    val makruhLabel = stringResource(state.columnLabel())
     val spoken =
         formatter.gregorianDate(
             day.date,
@@ -283,3 +284,13 @@ private fun columns(showMakruh: Boolean): List<Prayer> =
 
 private const val MAKRUH_WEIGHT = 1.2f
 private const val DATE_WEIGHT = 1.2f
+
+/** Maliki and Hanbali call this part excuse-only, not makruh; the labels say which (FR-PT-09). */
+private fun MonthlyTableUiState.excuseOnly(): Boolean =
+    asrDisliked.values.firstOrNull()?.kind == VirtueKind.EXCUSE_ONLY_FROM
+
+private fun MonthlyTableUiState.columnLabel(): Int =
+    if (excuseOnly()) R.string.home_table_asr_excuse else R.string.home_table_asr_makruh
+
+private fun MonthlyTableUiState.toggleLabel(): Int =
+    if (excuseOnly()) R.string.home_table_show_excuse else R.string.home_table_show_makruh

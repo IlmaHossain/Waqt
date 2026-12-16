@@ -99,6 +99,7 @@ class ObserveTodayUseCase
                             hijriDate = hijri,
                             reminders = day.reminders,
                             virtues = day.virtues,
+                            previousIsha = day.previousIsha,
                             ramadan = ramadanTimes(now, hijri, day.windows),
                         ),
                     )
@@ -112,6 +113,7 @@ class ObserveTodayUseCase
             val windows: List<PrayerWindow>,
             val reminders: Map<Prayer, PrayerReminder>,
             val virtues: Map<Prayer, PrayerVirtue>,
+            val previousIsha: PrayerVirtue,
         )
 
         private fun buildDay(
@@ -120,8 +122,9 @@ class ObserveTodayUseCase
             inputs: Inputs,
         ): DayCache {
             val times = getPrayerTimesForDate(today, location, inputs.settings)
+            val yesterday = getPrayerTimesForDate(today.minusDays(1), location, inputs.settings)
             val windows =
-                getPrayerTimesForDate(today.minusDays(1), location, inputs.settings).windows +
+                yesterday.windows +
                     times.windows +
                     getPrayerTimesForDate(today.plusDays(1), location, inputs.settings).windows
             val rulesByPrayer = inputs.rules.associateBy { it.prayer }
@@ -143,7 +146,8 @@ class ObserveTodayUseCase
                     )
                 }
             val virtues = getPrayerVirtues(times, location, inputs.settings).associateBy { it.prayer }
-            return DayCache(times, windows, reminders, virtues)
+            val previousIsha = getPrayerVirtues(yesterday, location, inputs.settings).first { it.prayer == Prayer.ISHA }
+            return DayCache(times, windows, reminders, virtues, previousIsha)
         }
 
         private companion object {

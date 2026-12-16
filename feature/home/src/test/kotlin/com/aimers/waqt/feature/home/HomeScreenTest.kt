@@ -182,4 +182,17 @@ class HomeScreenTest {
         compose.onNode(hasText("A third of the way through the night", substring = true)).assertExists()
         compose.onNodeWithText("Waiting for a scholar's check").assertDoesNotExist()
     }
+
+    @Test
+    fun FR_PT_09_afterMidnight_lastNightsIshaIsMakruhPastHalfTheNight() {
+        // 1 AM on 4 Dec: yesterday's Isha is still current and past half the night (Hanafi makruh).
+        show(HomeUiState.Ready(todayState(instant = "2026-12-04T01:00:00+06:00")))
+        compose.onNode(hasText("Now · makruh time", substring = true)).assertExists()
+    }
+
+    @Test
+    fun FR_PT_09_lateEvening_ishaBeforeHalfTheNightIsNotMakruh() {
+        show(HomeUiState.Ready(todayState(instant = "2026-12-03T21:00:00+06:00")))
+        compose.onNode(hasText("Now · makruh time", substring = true)).assertDoesNotExist()
+    }
 }

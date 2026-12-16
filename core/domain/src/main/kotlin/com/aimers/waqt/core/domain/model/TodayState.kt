@@ -20,9 +20,32 @@ data class TodayState(
     val reminders: Map<Prayer, PrayerReminder>,
     /** Preferred / makruh / excuse-only times of each obligatory prayer, by school (FR-PT-09). */
     val virtues: Map<Prayer, PrayerVirtue> = emptyMap(),
+    /** Last night's Isha, which is still the current prayer between midnight and Fajr. */
+    val previousIsha: PrayerVirtue? = null,
     /** Set while the (Maghrib-aware) Hijri month is Ramadan (FR-HOME-08). */
     val ramadan: RamadanTimes? = null,
 ) {
+    /**
+     * The preferred / makruh times for the prayer happening now: last night's Isha after midnight,
+     * otherwise today's (FR-PT-09).
+     */
+    val currentVirtue: PrayerVirtue?
+        get() {
+            val current = moment.current ?: return null
+            return if (current.prayer == Prayer.ISHA && current.start != times[Prayer.ISHA].start) {
+                previousIsha
+            } else {
+                virtues[current.prayer]
+            }
+        }
+
+    /** True while the current prayer is in its makruh or excuse-only part. */
+    val inDislikedTime: Boolean
+        get() {
+            val current = moment.current ?: return false
+            return currentVirtue?.isDislikedAt(now, current.end) == true
+        }
+
     /** Dhuhr is labelled Jumu'ah on Fridays in the location's zone (FR-HOME-05). */
     val isJumuah: Boolean get() = times.isFriday
 }
