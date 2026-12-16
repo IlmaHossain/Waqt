@@ -202,6 +202,7 @@ class CalendarScreenTest {
             ),
         )
         compose.onNodeWithText("Shab-e-Barat begins tonight after Maghrib").assertExists()
-        compose.onNode(hasText("The night begins on the evening of Saturday, 23 January 2027", substring = true)).assertExists()
+        val evening = "The night begins on the evening of Saturday, 23 January 2027"
+        compose.onNode(hasText(evening, substring = true)).assertExists()
     }
 }
