@@ -87,12 +87,29 @@ class MappersTest {
                     Prayer.ASR,
                     true,
                     trigger,
-                    AdhanSound.MADINAH,
+                    AdhanSound.SHORT_TAKBIR,
                     preReminderMinutes = 10,
-                    playOnSilent = false,
                 )
             assertEquals(rule, rule.toEntity().toDomain())
         }
+    }
+
+    @Test
+    fun `FR-ADH-06 a stored voice without its own recording reads as Makkah`() {
+        AdhanSound.fullAdhans.filter { it !in AdhanSound.recordedAdhans }.forEach { voice ->
+            val rule = ReminderRule(Prayer.ASR, true, ReminderTrigger.AtStart, voice)
+            assertEquals(AdhanSound.MAKKAH, rule.toEntity().toDomain()?.sound, "$voice")
+        }
+    }
+
+    @Test
+    fun `FR-ADH-17 a stored per-prayer silent override is ignored in v1_0`() {
+        val entity = ReminderRule(Prayer.ASR, true, ReminderTrigger.AtStart, AdhanSound.MAKKAH).toEntity()
+        assertEquals(null, entity.playOnSilent)
+        assertEquals(
+            ReminderRule(Prayer.ASR, true, ReminderTrigger.AtStart, AdhanSound.MAKKAH),
+            entity.copy(playOnSilent = false).toDomain(),
+        )
     }
 
     @Test

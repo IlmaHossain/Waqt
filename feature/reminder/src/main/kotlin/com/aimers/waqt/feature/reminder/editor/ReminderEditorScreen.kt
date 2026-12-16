@@ -1,7 +1,8 @@
-// Reminder editor (Reminder.png, UC-02): on/off switch, today's window bar with the reminder
-// marker (FR-ADH-03), four trigger modes (FR-ADH-02), the time wheel or minutes stepper, sound,
-// early heads-up (FR-ADH-05), the per-prayer silent override (FR-ADH-17) and the clamp
-// note/warning (FR-ADH-04).
+// Reminder editor (Reminder.png, UC-02), shown as a modal bottom sheet over the screen that
+// opened it: on/off switch, today's window bar with the reminder marker (FR-ADH-03) and makruh
+// band (FR-PT-09), four trigger modes (FR-ADH-02), the time wheel or minutes stepper, sound,
+// early heads-up (FR-ADH-05) and the clamp note/warning (FR-ADH-04). Unsaved edits ask before
+// the sheet is swiped away.
 
 package com.aimers.waqt.feature.reminder.editor
 
@@ -10,46 +11,55 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimers.waqt.core.designsystem.component.PrimaryButton
@@ -67,8 +77,10 @@ import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.reminder.R
 import com.aimers.waqt.feature.reminder.components.MinutesStepper
 import com.aimers.waqt.feature.reminder.components.SoundIcon
+import kotlinx.coroutines.launch
 import java.time.Duration
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReminderEditorRoute(
     onClose: () -> Unit,
@@ -78,26 +90,92 @@ fun ReminderEditorRoute(
     viewModel: ReminderEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val closeLabel = stringResource(R.string.editor_close_sheet)
     LaunchedEffect(pickedSound) {
         pickedSound?.let {
             viewModel.onSoundPicked(it)
             onPickedSoundConsumed()
         }
     }
-    LaunchedEffect(viewModel) { viewModel.savedEvents.collect { onClose() } }
-    ReminderEditorScreen(
-        state = state,
-        onClose = onClose,
-        onEnabled = viewModel::setEnabled,
-        onMode = viewModel::setMode,
-        onMinutes = viewModel::setMinutes,
-        onExactTime = { viewModel.setExactTime(it) },
-        onOpenSoundPicker = { state.rule?.let { onOpenSoundPicker(it.sound.name) } },
-        onHeadsUp = viewModel::setHeadsUp,
-        onHeadsUpMinutes = viewModel::changeHeadsUpMinutes,
-        onPlayOnSilent = viewModel::setPlayOnSilent,
-        onSave = viewModel::save,
-    )
+    val sheetState =
+        rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            // A swipe or scrim tap with unsaved edits asks first instead of closing.
+            confirmValueChange = { target ->
+                if (target == SheetValue.Hidden && state.hasUnsavedChanges) {
+                    viewModel.requestDiscard()
+                    false
+                } else {
+                    true
+                }
+            },
+        )
+    val scope = rememberCoroutineScope()
+    val close: () -> Unit = {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { onClose() }
+    }
+    LaunchedEffect(viewModel) { viewModel.savedEvents.collect { close() } }
+    val askDiscard by viewModel.askDiscard.collectAsStateWithLifecycle()
+    if (askDiscard) {
+        AlertDialog(
+            onDismissRequest = viewModel::keepEditing,
+            title = { Text(stringResource(R.string.editor_discard_title)) },
+            text = { Text(stringResource(R.string.editor_discard_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.keepEditing()
+                    onClose()
+                }) { Text(stringResource(R.string.editor_discard_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::keepEditing) { Text(stringResource(R.string.editor_discard_keep)) }
+            },
+        )
+    }
+    // The nav dialog window must not dim too; the sheet draws its own scrim.
+    (LocalView.current.parent as? DialogWindowProvider)?.window?.let { window ->
+        SideEffect { window.setDimAmount(0f) }
+    }
+    val closeOrAsk: () -> Unit = { if (state.hasUnsavedChanges) viewModel.requestDiscard() else close() }
+    ModalBottomSheet(
+        // Back (and anything else that hides the sheet) lands here: with unsaved edits the sheet
+        // comes back up and asks first, so a change is never lost silently.
+        onDismissRequest = {
+            if (state.hasUnsavedChanges) {
+                viewModel.requestDiscard()
+                scope.launch { sheetState.show() }
+            } else {
+                onClose()
+            }
+        },
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = closeLabel
+                        onClick(closeLabel) {
+                            closeOrAsk()
+                            true
+                        }
+                    },
+            )
+        },
+    ) {
+        ReminderEditorScreen(
+            state = state,
+            onClose = { if (state.hasUnsavedChanges) viewModel.requestDiscard() else close() },
+            onEnabled = viewModel::setEnabled,
+            onMode = viewModel::setMode,
+            onMinutes = viewModel::setMinutes,
+            onExactTime = { viewModel.setExactTime(it) },
+            onOpenSoundPicker = { state.rule?.let { onOpenSoundPicker(it.sound.name) } },
+            onHeadsUp = viewModel::setHeadsUp,
+            onHeadsUpMinutes = viewModel::changeHeadsUpMinutes,
+            onSave = viewModel::save,
+        )
+    }
 }
 
 @Composable
@@ -111,7 +189,6 @@ fun ReminderEditorScreen(
     onOpenSoundPicker: () -> Unit,
     onHeadsUp: (Boolean) -> Unit,
     onHeadsUpMinutes: (Int) -> Unit,
-    onPlayOnSilent: (Boolean?) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -121,40 +198,17 @@ fun ReminderEditorScreen(
     val window = state.window
     val times = state.times
     val name = state.prayer.label()
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(colors.heroDeep),
-    ) {
-        // The dimmed strip above the sheet, as in Reminder.png.
-        Text(
-            times?.let { formatter.gregorianDate(it.date) }.orEmpty(),
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Normal),
-            color = Color.White.copy(alpha = 0.35f),
-            modifier =
-                Modifier
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 24.dp, top = 20.dp, bottom = 20.dp),
-        )
+    Column(modifier) {
         Column(
             Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp),
+                .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         ) {
-            Box(
-                Modifier
-                    .align(
-                        Alignment.CenterHorizontally,
-                    ).size(width = 36.dp, height = 4.dp)
-                    .background(colors.outline, RoundedCornerShape(4.dp)),
-            )
             Column(
                 Modifier
-                    .weight(1f)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 16.dp),
+                    .padding(top = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -264,8 +318,6 @@ fun ReminderEditorScreen(
                         }
                         RowDivider(Modifier.padding(start = 48.dp))
                         HeadsUpRow(rule, name, formatter, onHeadsUp, onHeadsUpMinutes)
-                        RowDivider(Modifier.padding(start = 48.dp))
-                        SilentOverride(rule, onPlayOnSilent)
                     }
                     ClampNote(state, formatter)
                 }
@@ -489,50 +541,6 @@ private fun HeadsUpRow(
                 modifier = Modifier.padding(start = 48.dp, bottom = 8.dp),
             )
         }
-    }
-}
-
-/**
- * Per-prayer "play on silent" override (FR-ADH-17).
- * TODO(SRS-question): FR-ADH-17's per-prayer override is "not drawn yet" in Reminder.png.
- */
-@Composable
-private fun SilentOverride(
-    rule: ReminderRule,
-    onPlayOnSilent: (Boolean?) -> Unit,
-) {
-    Column(Modifier.padding(vertical = 12.dp)) {
-        Text(
-            stringResource(R.string.editor_silent_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        WaqtSegmentedControl(
-            options =
-                listOf(
-                    stringResource(R.string.editor_silent_follow),
-                    stringResource(R.string.editor_silent_play),
-                    stringResource(R.string.editor_silent_quiet),
-                ),
-            selectedIndex =
-                when (rule.playOnSilent) {
-                    null -> 0
-                    true -> 1
-                    false -> 2
-                },
-            onSelect = {
-                onPlayOnSilent(
-                    when (it) {
-                        1 -> true
-                        2 -> false
-                        else -> null
-                    },
-                )
-            },
-            groupLabel = stringResource(R.string.editor_silent_title),
-            optionStyles = List(3) { MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp) },
-            modifier = Modifier.padding(top = 8.dp),
-        )
     }
 }
 

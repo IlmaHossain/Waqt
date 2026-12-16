@@ -106,8 +106,8 @@
     <!-- Adhan sounds (FR-ADH-06) -->
     <string name="sound_makkah">Adhan</string>
     <string name="sound_madinah">Madinah</string>
-    <string name="sound_alafasy">Mishary Alafasy</string>
-    <string name="sound_abdul_basit">Abdul Basit</string>
+    <string name="sound_alafasy">Kuwaiti style</string>
+    <string name="sound_abdul_basit">Egyptian style</string>
     <string name="sound_bangladesh">Local muezzin</string>
     <string name="sound_takbir">Takbir only</string>
     <string name="sound_chime">Soft chime</string>

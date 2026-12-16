@@ -49,6 +49,8 @@ data class ReminderEditorUiState(
     val resolved: ResolvedReminder? = null,
     /** This prayer's preferred / makruh / excuse-only times by school (FR-PT-09). */
     val virtue: PrayerVirtue? = null,
+    /** The draft differs from the saved rule; closing without saving asks first. */
+    val hasUnsavedChanges: Boolean = false,
 ) {
     /** The resolved reminder falls in the makruh or excuse-only part of the window. */
     val remindsInDislikedTime: Boolean
@@ -86,13 +88,16 @@ class ReminderEditorViewModel
     ) : ViewModel() {
         private val prayer = savedStateHandle.toRoute<ReminderEditorDestination>().prayer
         private val draft = MutableStateFlow<ReminderRule?>(null)
+
+        /** The rule as saved, to tell whether the draft has unsaved changes. */
+        private val original = MutableStateFlow<ReminderRule?>(null)
         private val saved = Channel<Unit>(Channel.BUFFERED)
 
         /** Emits once the rule is saved; the screen then closes. */
         val savedEvents: Flow<Unit> = saved.receiveAsFlow()
 
         val uiState: StateFlow<ReminderEditorUiState> =
-            combine(draft, observeTodayTimes.withVirtues()) { rule, today ->
+            combine(draft, original, observeTodayTimes.withVirtues()) { rule, saved, today ->
                 val times = today?.first
                 val window = times?.get(prayer)
                 ReminderEditorUiState(
@@ -101,6 +106,7 @@ class ReminderEditorViewModel
                     window = window,
                     times = times,
                     virtue = today?.second?.get(prayer),
+                    hasUnsavedChanges = rule != null && saved != null && rule != saved,
                     resolved =
                         if (rule != null &&
                             window != null
@@ -115,6 +121,7 @@ class ReminderEditorViewModel
         init {
             viewModelScope.launch {
                 val rule = observeRules().first().first { it.prayer == prayer }
+                original.value = rule
                 draft.compareAndSet(null, rule)
             }
             // A sound chosen in the sound picker comes back through the saved state.
@@ -188,8 +195,18 @@ class ReminderEditorViewModel
                     ?: rule
             }
 
-        /** `null` follows the global "Play adhan when phone is on silent" setting (FR-ADH-17). */
-        fun setPlayOnSilent(value: Boolean?) = draft.update { it?.copy(playOnSilent = value) }
+        private val discard = MutableStateFlow(false)
+
+        /** True while "Discard changes?" is showing. */
+        val askDiscard: StateFlow<Boolean> = discard
+
+        fun requestDiscard() {
+            discard.value = true
+        }
+
+        fun keepEditing() {
+            discard.value = false
+        }
 
         fun save() {
             val rule = draft.value ?: return

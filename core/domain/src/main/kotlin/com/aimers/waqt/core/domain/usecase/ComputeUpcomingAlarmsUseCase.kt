@@ -56,7 +56,7 @@ class ComputeUpcomingAlarmsUseCase
                                 triggerAt = resolved.triggerAt,
                                 sound = rule.sound,
                                 fajrVersion = rule.prayer == Prayer.FAJR,
-                                playOnSilent = rule.playOnSilent,
+                                playOnSilent = null, // per-prayer override deferred to v1.1 (FR-ADH-17)
                                 clamped = resolved.wasClamped,
                             )
                         val heads =
@@ -68,7 +68,7 @@ class ComputeUpcomingAlarmsUseCase
                                     triggerAt = window.start.minus(Duration.ofMinutes(minutes.toLong())),
                                     sound = rule.sound,
                                     fajrVersion = false,
-                                    playOnSilent = rule.playOnSilent,
+                                    playOnSilent = null, // per-prayer override deferred to v1.1 (FR-ADH-17)
                                 )
                             }
                         listOfNotNull(adhan, heads)

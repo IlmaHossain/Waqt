@@ -53,7 +53,8 @@ internal fun ReminderRule.toEntity(): ReminderRuleEntity {
             is ReminderTrigger.BeforeEnd -> "BEFORE_END" to t.minutes
             is ReminderTrigger.ExactTime -> "EXACT_TIME" to t.time.hour * MINUTES_PER_HOUR + t.time.minute
         }
-    return ReminderRuleEntity(prayer.name, enabled, type, value, sound.name, preReminderMinutes, playOnSilent)
+    // The play_on_silent column stays for v1.1's per-prayer override; v1.0 writes null (FR-ADH-17).
+    return ReminderRuleEntity(prayer.name, enabled, type, value, sound.name, preReminderMinutes, playOnSilent = null)
 }
 
 internal fun ReminderRuleEntity.toDomain(): ReminderRule? {
@@ -72,8 +73,10 @@ internal fun ReminderRuleEntity.toDomain(): ReminderRule? {
         prayer = prayer,
         enabled = enabled,
         trigger = trigger,
-        sound = AdhanSound.entries.firstOrNull { it.name == sound } ?: DefaultReminderRules.forPrayer(prayer).sound,
+        sound =
+            (AdhanSound.entries.firstOrNull { it.name == sound } ?: DefaultReminderRules.forPrayer(prayer).sound)
+                // A voice without its own licensed recording yet plays as the recorded one (FR-ADH-06).
+                .let { if (it.isFullAdhan && it !in AdhanSound.recordedAdhans) AdhanSound.MAKKAH else it },
         preReminderMinutes = preReminderMinutes?.takeIf { it in ReminderRule.PRE_REMINDER_RANGE },
-        playOnSilent = playOnSilent,
     )
 }

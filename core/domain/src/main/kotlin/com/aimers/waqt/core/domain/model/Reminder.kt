@@ -52,7 +52,11 @@ enum class AdhanSound {
     companion object {
         val fullAdhans: List<AdhanSound> = entries.filter { it.isFullAdhan }
 
-        /** Voices with a bundled recording; only these are offered. MAKKAH is the stored default's id. */
+        /**
+         * Voices with a bundled, licensed recording; only these are offered, and a stored rule
+         * with any other voice reads as MAKKAH. TODO(SRS-question): FR-ADH-06 asks for five
+         * voices; more arrive once recordings are commissioned (open issue 2, decided 15 Dec 2026).
+         */
         val recordedAdhans: List<AdhanSound> get() = listOf(MAKKAH)
     }
 }
@@ -62,8 +66,9 @@ enum class AdhanSound {
  *
  * @property preReminderMinutes early heads-up this many minutes before the prayer starts, or
  *   `null` for none (FR-ADH-05).
- * @property playOnSilent per-prayer override of "Play adhan when phone is on silent"; `null`
- *   follows the global setting (FR-ADH-17).
+ *
+ * The per-prayer "play on silent" override (FR-ADH-17) is deferred to v1.1; every prayer follows
+ * the global setting.
  */
 data class ReminderRule(
     val prayer: Prayer,
@@ -71,7 +76,6 @@ data class ReminderRule(
     val trigger: ReminderTrigger,
     val sound: AdhanSound,
     val preReminderMinutes: Int? = null,
-    val playOnSilent: Boolean? = null,
 ) {
     init {
         require(preReminderMinutes == null || preReminderMinutes in PRE_REMINDER_RANGE) {

@@ -27,10 +27,6 @@
     <string name="editor_heads_up">আগাম রিমাইন্ডার</string>
     <string name="editor_heads_up_detail">%2$s শুরুর %1$s মিনিট আগে</string>
     <string name="editor_heads_up_minutes">কত মিনিট আগে</string>
-    <string name="editor_silent_title">ফোন সাইলেন্ট থাকলে</string>
-    <string name="editor_silent_follow">সেটিং অনুযায়ী</string>
-    <string name="editor_silent_play">আজান বাজবে</string>
-    <string name="editor_silent_quiet">চুপ থাকবে</string>
     <string name="editor_clamp_info">সারা বছর %1$s-এর সময় বদলায়। %2$s সময়ের বাইরে পড়লে আমরা সবচেয়ে কাছের বৈধ সময়ে মনে করিয়ে দেব।</string>
     <string name="editor_clamped_today">আজকের সময়ের মধ্যে এই সময়টি নেই, তাই %1$s-এ মনে করিয়ে দেব।</string>
     <string name="editor_cancel">বাতিল</string>
@@ -58,4 +54,9 @@
     <string name="summary_before_end">শেষের %1$s মিনিট আগে</string>
     <string name="sound_credits">আজান: “Beautiful adhan”, Adam-synagda (CC0)। ফজরের আজান: “Eid al-Fitr Fajr azan at Malmö Mosque”, Islamic Center Malmö, CC BY 3.0 (creativecommons.org/licenses/by/3.0), কেটে ছোট ও রূপান্তর করা। দুটিই Wikimedia Commons থেকে।</string>
     <string name="editor_in_makruh_time">এই রিমাইন্ডারটি আপনার মাযহাবের মাকরূহ সময়ে পড়েছে। চাইলে তবুও সেভ করতে পারেন; তখন পড়া নামাজও আদায় হয়।</string>
+    <string name="editor_close_sheet">রিমাইন্ডার এডিটর বন্ধ করুন</string>
+    <string name="editor_discard_title">পরিবর্তন বাদ দেবেন?</string>
+    <string name="editor_discard_body">এই রিমাইন্ডারের পরিবর্তনগুলো এখনো সেভ হয়নি।</string>
+    <string name="editor_discard_confirm">বাদ দিন</string>
+    <string name="editor_discard_keep">সম্পাদনা চালিয়ে যান</string>
 </resources>

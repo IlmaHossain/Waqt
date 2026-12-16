@@ -53,7 +53,6 @@ class ReminderEditorScreenTest {
     private val minutes = mutableListOf<Int>()
     private val enabled = mutableListOf<Boolean>()
     private val headsUp = mutableListOf<Boolean>()
-    private val silent = mutableListOf<Boolean?>()
     private var saves = 0
     private var closes = 0
     private var soundPickerOpens = 0
@@ -61,11 +60,9 @@ class ReminderEditorScreenTest {
     private fun rule(
         trigger: ReminderTrigger = ReminderTrigger.AtStart,
         preReminderMinutes: Int? = null,
-        playOnSilent: Boolean? = null,
     ) = DefaultReminderRules.forPrayer(Prayer.ASR).copy(
         trigger = trigger,
         preReminderMinutes = preReminderMinutes,
-        playOnSilent = playOnSilent,
     )
 
     private val asrVirtue =
@@ -95,7 +92,6 @@ class ReminderEditorScreenTest {
                     onOpenSoundPicker = { soundPickerOpens++ },
                     onHeadsUp = { headsUp += it },
                     onHeadsUpMinutes = {},
-                    onPlayOnSilent = { silent += it },
                     onSave = { saves++ },
                 )
             }
@@ -206,12 +202,9 @@ class ReminderEditorScreenTest {
     }
 
     @Test
-    fun FR_ADH_17_silentOverride_reportsEachChoice() {
-        show(state(rule(playOnSilent = false)))
-        click("Play adhan")
-        click("Use setting")
-        click("Stay quiet")
-        assertEquals(listOf(true, null, false), silent)
+    fun FR_ADH_17_noPerPrayerSilentOverride_inV1() {
+        show(state(rule()))
+        compose.onNodeWithText("When the phone is on silent").assertDoesNotExist()
     }
 
     @Test

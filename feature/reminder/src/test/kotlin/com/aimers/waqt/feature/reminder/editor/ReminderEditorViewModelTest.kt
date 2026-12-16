@@ -263,21 +263,19 @@ class ReminderEditorViewModelTest {
         }
 
     @Test
-    fun `FR-ADH-17 per-prayer silent override can be set and cleared`() =
+    fun `UC-02 unsaved changes are tracked, and discard is asked then cancelled`() =
         runTest {
             val viewModel = viewModel()
             viewModel.loaded {
-                it.setPlayOnSilent(false)
-                assertEquals(
-                    false,
-                    it.uiState.value.rule!!
-                        .playOnSilent,
-                )
-                it.setPlayOnSilent(null)
-                assertNull(
-                    it.uiState.value.rule!!
-                        .playOnSilent,
-                )
+                assertFalse(it.uiState.value.hasUnsavedChanges)
+                it.setEnabled(false)
+                assertTrue(it.uiState.value.hasUnsavedChanges)
+                it.setEnabled(true)
+                assertFalse("back to the saved rule", it.uiState.value.hasUnsavedChanges)
+                it.requestDiscard()
+                assertTrue(it.askDiscard.value)
+                it.keepEditing()
+                assertFalse(it.askDiscard.value)
             }
         }
 

@@ -105,8 +105,8 @@
     <!-- আজানের শব্দ -->
     <string name="sound_makkah">আজান</string>
     <string name="sound_madinah">মদিনা</string>
-    <string name="sound_alafasy">মিশারি আলাফাসি</string>
-    <string name="sound_abdul_basit">আব্দুল বাসিত</string>
+    <string name="sound_alafasy">কুয়েতি ধাঁচ</string>
+    <string name="sound_abdul_basit">মিশরীয় ধাঁচ</string>
     <string name="sound_bangladesh">স্থানীয় মুয়াজ্জিন</string>
     <string name="sound_takbir">শুধু তাকবির</string>
     <string name="sound_chime">মৃদু ঘণ্টাধ্বনি</string>
