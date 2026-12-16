@@ -137,4 +137,6 @@
     <string name="outcome_snoozed">স্নুজ করা হয়েছে</string>
     <string name="outcome_notified">শুধু নোটিফিকেশন (সাইলেন্ট, ডু নট ডিস্টার্ব বা শব্দের পছন্দ)</string>
     <string name="outcome_missed">বাজেনি: ফোন এটি চালাতে দেয়নি</string>
+    <string name="settings_hijri_bangladesh_default">বাংলাদেশের ডিফল্ট: সৌদি আরবের এক দিন পরে</string>
+    <string name="settings_hijri_reset">ডিফল্টে ফিরুন</string>
 </resources>

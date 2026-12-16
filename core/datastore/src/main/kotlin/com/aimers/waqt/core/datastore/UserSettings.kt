@@ -28,6 +28,8 @@ data class UserSettings(
     @ProtoNumber(14) val playOnSilent: Boolean = true,
     @ProtoNumber(15) val playDuringDnd: Boolean = false,
     @ProtoNumber(16) val autostartConfirmed: Boolean = false,
+    /** The user chose [hijriOffsetDays] themselves; false = use the location's default (FR-CAL-03). */
+    @ProtoNumber(17) val hijriOffsetSet: Boolean = false,
     // Current location (FR-LOC-03)
     @ProtoNumber(20) val location: StoredLocation? = null,
     @ProtoNumber(21) val locationMode: String = "GPS",

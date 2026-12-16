@@ -57,6 +57,9 @@ internal fun UserSettings.toAppPreferences(): AppPreferences =
         themeMode = enumOrNull<ThemeMode>(themeMode) ?: ThemeMode.SYSTEM,
         useDynamicColor = useDynamicColor,
         hijriOffsetDays = hijriOffsetDays.coerceIn(AppPreferences.HIJRI_OFFSET_RANGE),
+        // Before v1.2 there was no flag: a stored non-zero offset was the user's choice; a 0 now
+        // means "use the location's default" (−1 in Bangladesh), as decided on 16 Dec 2026.
+        hijriOffsetUserSet = hijriOffsetSet || hijriOffsetDays != 0,
         onboardingDone = onboardingDone,
         playOnSilent = playOnSilent,
         playDuringDnd = playDuringDnd,
@@ -68,6 +71,7 @@ internal fun UserSettings.withAppPreferences(preferences: AppPreferences): UserS
         themeMode = preferences.themeMode.name,
         useDynamicColor = preferences.useDynamicColor,
         hijriOffsetDays = preferences.hijriOffsetDays,
+        hijriOffsetSet = preferences.hijriOffsetUserSet,
         onboardingDone = preferences.onboardingDone,
         playOnSilent = preferences.playOnSilent,
         playDuringDnd = preferences.playDuringDnd,

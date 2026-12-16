@@ -6,6 +6,7 @@ package com.aimers.waqt.feature.settings
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,6 +92,7 @@ fun SettingsRoute(
         onMadhab = viewModel::setMadhab,
         onLanguage = viewModel::setLanguage,
         onHijriOffset = viewModel::changeHijriOffset,
+        onResetHijriOffset = viewModel::resetHijriOffset,
         onThemeMode = viewModel::setThemeMode,
         onDynamicColor = viewModel::setDynamicColor,
     )
@@ -106,6 +109,7 @@ fun SettingsScreen(
     onMadhab: (Madhab) -> Unit,
     onLanguage: (AppLanguage) -> Unit,
     onHijriOffset: (Int) -> Unit,
+    onResetHijriOffset: () -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -242,13 +246,36 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
+                        val zone = state.location?.zoneId
+                        val default = zone?.let(AppPreferences::defaultHijriOffset) ?: 0
                         Text(
-                            stringResource(R.string.settings_hijri_subtitle),
+                            stringResource(
+                                when {
+                                    state.preferences.hijriOffsetUserSet -> R.string.settings_hijri_subtitle
+                                    default != 0 -> R.string.settings_hijri_bangladesh_default
+                                    else -> R.string.settings_hijri_subtitle
+                                },
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (state.preferences.hijriOffsetUserSet) {
+                            Text(
+                                stringResource(R.string.settings_hijri_reset),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = WaqtTheme.colors.primaryText,
+                                modifier =
+                                    Modifier
+                                        .heightIn(min = 48.dp)
+                                        .clickable(role = Role.Button, onClick = onResetHijriOffset)
+                                        .wrapContentHeight(),
+                            )
+                        }
                     }
-                    val offset = state.preferences.hijriOffsetDays
+                    val offset =
+                        state.preferences.effectiveHijriOffset(
+                            state.location?.zoneId ?: java.time.ZoneOffset.UTC,
+                        )
                     Stepper(
                         valueText =
                             if (offset ==

@@ -62,10 +62,15 @@ class CalendarViewModel
         /** `null` until a location is known. */
         val uiState: StateFlow<CalendarUiState?> =
             combine(
-                observeToday().filterNotNull().map { it.times.date to it.hijriDate }.distinctUntilChanged(),
-                observePreferences().map { it.hijriOffsetDays }.distinctUntilChanged(),
+                observeToday()
+                    .filterNotNull()
+                    .map { Triple(it.times.date, it.hijriDate, it.location.zoneId) }
+                    .distinctUntilChanged(),
+                observePreferences(),
                 choice,
-            ) { (today, todayHijri), offset, choice ->
+            ) { (today, todayHijri, zone), preferences, choice ->
+                // The user's offset, else the location's default (−1 in Bangladesh, FR-CAL-03).
+                val offset = preferences.effectiveHijriOffset(zone)
                 val month = choice.month?.let(YearMonth::parse) ?: YearMonth.from(today)
                 val selected = choice.selected?.let(LocalDate::ofEpochDay) ?: today
                 CalendarUiState(

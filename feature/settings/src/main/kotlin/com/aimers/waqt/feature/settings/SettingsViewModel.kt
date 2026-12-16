@@ -90,12 +90,26 @@ class SettingsViewModel
 
         fun setLanguage(language: AppLanguage) = appLanguage.set(language)
 
+        /** Steps from the offset in effect (the location's default until the user sets one), FR-CAL-03. */
         fun changeHijriOffset(delta: Int) =
             launch {
+                val zone = uiState.value.location?.zoneId ?: java.time.ZoneOffset.UTC
                 updateAppPreferences {
-                    it.copy(hijriOffsetDays = (it.hijriOffsetDays + delta).coerceIn(AppPreferences.HIJRI_OFFSET_RANGE))
+                    it.copy(
+                        hijriOffsetDays =
+                            (
+                                it.effectiveHijriOffset(
+                                    zone,
+                                ) + delta
+                            ).coerceIn(AppPreferences.HIJRI_OFFSET_RANGE),
+                        hijriOffsetUserSet = true,
+                    )
                 }
             }
+
+        /** Back to the location's default (−1 in Bangladesh, 0 elsewhere). */
+        fun resetHijriOffset() =
+            launch { updateAppPreferences { it.copy(hijriOffsetDays = 0, hijriOffsetUserSet = false) } }
 
         fun setThemeMode(mode: ThemeMode) = launch { updateAppPreferences { it.copy(themeMode = mode) } }
 

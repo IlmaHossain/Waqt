@@ -47,7 +47,9 @@ import java.time.ZoneOffset
 class CalendarViewModelTest {
     private val dhaka = GeoLocation(latitude = 23.8103, longitude = 90.4125, zoneId = ZoneId.of("Asia/Dhaka"))
     private val date = LocalDate.of(2026, 12, 3)
-    private val preferences = MutableStateFlow(AppPreferences())
+
+    // Explicit 0: plain Umm al-Qura dates, so expectations match HijrahDate directly.
+    private val preferences = MutableStateFlow(AppPreferences(hijriOffsetUserSet = true))
 
     @BeforeEach fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -135,9 +137,21 @@ class CalendarViewModelTest {
         runTest {
             viewModel("10:00").uiState.test {
                 expectMostRecentItem()
-                preferences.value = AppPreferences(hijriOffsetDays = -1)
+                preferences.value = AppPreferences(hijriOffsetDays = -1, hijriOffsetUserSet = true)
                 val state = expectMostRecentItem()!!
                 assertEquals(hijriFor(date.minusDays(1), 0), state.selectedHijri)
+                assertEquals(hijriFor(date.minusDays(1), 0), state.calendar.days[2].hijri)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `FR-CAL-03 in Dhaka with no offset set, the Bangladesh default of -1 applies`() =
+        runTest {
+            viewModel("10:00").uiState.test {
+                expectMostRecentItem()
+                preferences.value = AppPreferences()
+                val state = expectMostRecentItem()!!
                 assertEquals(hijriFor(date.minusDays(1), 0), state.calendar.days[2].hijri)
                 cancelAndIgnoreRemainingEvents()
             }

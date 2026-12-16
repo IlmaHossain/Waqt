@@ -139,4 +139,6 @@
     <string name="outcome_snoozed">Snoozed</string>
     <string name="outcome_notified">Notification only (silent, Do Not Disturb or sound choice)</string>
     <string name="outcome_missed">Missed: the phone didn\'t let it run</string>
+    <string name="settings_hijri_bangladesh_default">Bangladesh default: one day behind Saudi Arabia</string>
+    <string name="settings_hijri_reset">Reset to default</string>
 </resources>

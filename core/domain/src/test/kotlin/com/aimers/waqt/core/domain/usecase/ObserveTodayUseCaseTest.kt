@@ -17,6 +17,7 @@ import com.aimers.waqt.core.domain.calculation.AdhanPrayerTimeCalculator
 import com.aimers.waqt.core.domain.dhakaInstant
 import com.aimers.waqt.core.domain.getPrayerTimesForDate
 import com.aimers.waqt.core.domain.model.AdhanSound
+import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.HijriDate
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
@@ -42,7 +43,8 @@ class ObserveTodayUseCaseTest {
         return ObserveTodayUseCase(
             locationRepository = locations,
             calculationSettingsRepository = FakeCalculationSettingsRepository(),
-            appPreferencesRepository = FakeAppPreferencesRepository(),
+            // Plain Umm al-Qura dates (explicit 0), so Ramadan starts match HijrahDate.
+            appPreferencesRepository = FakeAppPreferencesRepository(AppPreferences(hijriOffsetUserSet = true)),
             reminderRuleRepository = reminders,
             getPrayerTimesForDate = getPrayerTimes,
             getHijriDate = GetHijriDateUseCase(getPrayerTimes),
@@ -144,7 +146,8 @@ class RamadanTimesTest {
         ObserveTodayUseCase(
             locationRepository = FakeLocationRepository(DHAKA),
             calculationSettingsRepository = FakeCalculationSettingsRepository(),
-            appPreferencesRepository = FakeAppPreferencesRepository(),
+            // Plain Umm al-Qura dates (explicit 0), so Ramadan starts match HijrahDate.
+            appPreferencesRepository = FakeAppPreferencesRepository(AppPreferences(hijriOffsetUserSet = true)),
             reminderRuleRepository = FakeReminderRuleRepository(),
             getPrayerTimesForDate = times,
             getHijriDate = GetHijriDateUseCase(times),

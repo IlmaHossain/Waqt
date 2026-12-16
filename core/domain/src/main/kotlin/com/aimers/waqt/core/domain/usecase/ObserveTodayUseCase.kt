@@ -4,6 +4,7 @@
 
 package com.aimers.waqt.core.domain.usecase
 
+import com.aimers.waqt.core.domain.model.AppPreferences
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
 import com.aimers.waqt.core.domain.model.DefaultReminderRules
@@ -50,7 +51,7 @@ class ObserveTodayUseCase
         private data class Inputs(
             val location: GeoLocation?,
             val settings: CalculationSettings,
-            val hijriOffsetDays: Int,
+            val preferences: AppPreferences,
             val rules: List<ReminderRule>,
         )
 
@@ -60,7 +61,13 @@ class ObserveTodayUseCase
             combine(
                 locationRepository.currentLocation,
                 calculationSettingsRepository.settings,
-                appPreferencesRepository.preferences.map { it.hijriOffsetDays }.distinctUntilChanged(),
+                appPreferencesRepository.preferences
+                    .map {
+                        AppPreferences(
+                            hijriOffsetDays = it.hijriOffsetDays,
+                            hijriOffsetUserSet = it.hijriOffsetUserSet,
+                        )
+                    }.distinctUntilChanged(),
                 reminderRuleRepository.rules,
                 ::Inputs,
             ).flatMapLatest { inputs ->
@@ -82,7 +89,7 @@ class ObserveTodayUseCase
                         day = buildDay(today, location, inputs)
                         cachedDate = today
                     }
-                    val hijri = getHijriDate(now, day.times, inputs.hijriOffsetDays)
+                    val hijri = getHijriDate(now, day.times, inputs.preferences.effectiveHijriOffset(location.zoneId))
                     emit(
                         TodayState(
                             now = now,

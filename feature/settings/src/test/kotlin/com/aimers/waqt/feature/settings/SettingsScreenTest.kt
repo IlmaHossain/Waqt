@@ -58,6 +58,7 @@ class SettingsScreenTest {
     private val navigated = mutableListOf<String>()
     private val madhabs = mutableListOf<Madhab>()
     private val languages = mutableListOf<AppLanguage>()
+    private var resets = 0
     private val offsets = mutableListOf<Int>()
     private val themes = mutableListOf<ThemeMode>()
     private val dynamic = mutableListOf<Boolean>()
@@ -95,6 +96,7 @@ class SettingsScreenTest {
                     onMadhab = { madhabs += it },
                     onLanguage = { languages += it },
                     onHijriOffset = { offsets += it },
+                    onResetHijriOffset = { resets++ },
                     onThemeMode = { themes += it },
                     onDynamicColor = { dynamic += it },
                 )
@@ -200,7 +202,7 @@ class SettingsScreenTest {
 
     @Test
     fun FR_CAL_03_hijriStepper_showsTheOffsetAndReportsSteps() {
-        show(state(preferences = AppPreferences(hijriOffsetDays = 0)))
+        show(state(preferences = AppPreferences(hijriOffsetDays = 0, hijriOffsetUserSet = true)))
         expectText("0 days")
         compose.onNodeWithContentDescription("Increase Hijri adjustment").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Decrease Hijri adjustment").performScrollTo().performClick()
@@ -209,14 +211,14 @@ class SettingsScreenTest {
 
     @Test
     fun FR_CAL_03_hijriStepper_stopsAtMinusTwo() {
-        show(state(preferences = AppPreferences(hijriOffsetDays = -2)))
+        show(state(preferences = AppPreferences(hijriOffsetDays = -2, hijriOffsetUserSet = true)))
         compose.onNodeWithContentDescription("Decrease Hijri adjustment").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithContentDescription("Increase Hijri adjustment").performScrollTo().assertIsEnabled()
     }
 
     @Test
     fun FR_CAL_03_hijriStepper_stopsAtPlusTwo() {
-        show(state(preferences = AppPreferences(hijriOffsetDays = 2)))
+        show(state(preferences = AppPreferences(hijriOffsetDays = 2, hijriOffsetUserSet = true)))
         compose.onNodeWithContentDescription("Increase Hijri adjustment").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithContentDescription("Decrease Hijri adjustment").performScrollTo().assertIsEnabled()
     }
@@ -279,5 +281,19 @@ class SettingsScreenTest {
         show(state(failing = listOf(ReliabilityCheck.NOTIFICATIONS, ReliabilityCheck.BATTERY)))
         expectText("Notifications are off · 2 left to fix")
         compose.onNodeWithText("All checks passed").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_CAL_03_hijri_showsTheBangladeshDefault_andResetWhenUserSet() {
+        show(state(preferences = AppPreferences()))
+        expectText("Bangladesh default", substring = true)
+        compose.onNodeWithText("Reset to default").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_CAL_03_hijri_resetIsOfferedOnceTheUserChoseAnOffset() {
+        show(state(preferences = AppPreferences(hijriOffsetDays = 1, hijriOffsetUserSet = true)))
+        click("Reset to default")
+        assertEquals(1, resets)
     }
 }

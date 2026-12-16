@@ -58,7 +58,14 @@ class MappersTest {
 
     @Test
     fun `app preferences round trip and Hijri offset is clamped`() {
-        val prefs = AppPreferences(ThemeMode.DARK, useDynamicColor = true, hijriOffsetDays = -1, onboardingDone = true)
+        val prefs =
+            AppPreferences(
+                ThemeMode.DARK,
+                useDynamicColor = true,
+                hijriOffsetDays = -1,
+                hijriOffsetUserSet = true,
+                onboardingDone = true,
+            )
         assertEquals(prefs, UserSettings().withAppPreferences(prefs).toAppPreferences())
         assertEquals(2, UserSettings(hijriOffsetDays = 9).toAppPreferences().hijriOffsetDays)
     }
@@ -144,5 +151,21 @@ class MappersTest {
         assertEquals("a* b*", toFtsPrefixQuery("a\" OR b*"))
         assertEquals("চট্ট*", toFtsPrefixQuery("চট্ট"))
         assertNull(toFtsPrefixQuery(" \"* "))
+    }
+
+    @Test
+    fun `FR-CAL-03 pre-v1_2 settings - a stored 0 uses the default, a non-zero offset stays the user's`() {
+        assertEquals(false, UserSettings(hijriOffsetDays = 0).toAppPreferences().hijriOffsetUserSet)
+        val old = UserSettings(hijriOffsetDays = -2).toAppPreferences()
+        assertEquals(true, old.hijriOffsetUserSet)
+        assertEquals(-2, old.hijriOffsetDays)
+    }
+
+    @Test
+    fun `FR-CAL-03 an explicit 0 chosen by the user round trips`() {
+        val prefs =
+            com.aimers.waqt.core.domain.model
+                .AppPreferences(hijriOffsetDays = 0, hijriOffsetUserSet = true)
+        assertEquals(prefs, UserSettings().withAppPreferences(prefs).toAppPreferences())
     }
 }
