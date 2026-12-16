@@ -17,6 +17,7 @@
     <string name="qibla_slightly">%1$s, slightly %2$s</string>
     <string name="qibla_dial_description">Kaaba guide. The Qibla is at %1$s degrees from north.</string>
     <string name="qibla_distance">Distance to Makkah</string>
+    <string name="qibla_distance_detail">In a straight line</string>
     <string name="qibla_km">%1$s km</string>
     <string name="qibla_north">north</string>
     <string name="qibla_northeast">northeast</string>

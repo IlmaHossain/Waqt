@@ -446,6 +446,7 @@ private fun InfoCards(
                     )
                 }.orEmpty(),
             modifier = Modifier.weight(1f).fillMaxHeight(),
+            detail = stringResource(R.string.qibla_distance_detail),
         )
         // The bearing in degrees stays available (FR-QIB-04), with the direction in words under it.
         Card(

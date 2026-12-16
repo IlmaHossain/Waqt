@@ -18,6 +18,7 @@
     <string name="qibla_slightly">%1$s, একটু %2$s ঘেঁষে</string>
     <string name="qibla_dial_description">কাবা নির্দেশক। কিবলা উত্তর থেকে %1$s ডিগ্রি।</string>
     <string name="qibla_distance">মক্কার দূরত্ব</string>
+    <string name="qibla_distance_detail">সোজা পথে</string>
     <string name="qibla_km">%1$s কিমি</string>
     <string name="qibla_north">উত্তর</string>
     <string name="qibla_northeast">উত্তর-পূর্ব</string>

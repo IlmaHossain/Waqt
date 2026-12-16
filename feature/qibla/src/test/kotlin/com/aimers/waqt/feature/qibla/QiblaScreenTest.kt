@@ -197,6 +197,7 @@ class QiblaScreenTest {
         expectText("Distance to Makkah")
         expectText("km", substring = true)
         expectText("5,172", substring = true)
+        expectText("In a straight line")
     }
 
     @Test
