@@ -110,7 +110,7 @@ class ReliabilityScreenTest {
     fun FR_ADH_16_noExactAlarms_isFlaggedWithItsConsequence() {
         show(checklist(ReliabilityCheck.EXACT_ALARMS))
         compose
-            .onNodeWithText("Off: adhan may be late or come as a silent notification")
+            .onNodeWithText("Off: adhan may be up to an hour late, or come as a silent notification")
             .performScrollTo()
             .assertExists()
     }

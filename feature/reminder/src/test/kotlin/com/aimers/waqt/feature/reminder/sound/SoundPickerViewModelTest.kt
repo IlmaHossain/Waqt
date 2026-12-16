@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test
 class SoundPickerViewModelTest {
     private class FakePlayer : SoundPreviewPlayer {
         override val playing: StateFlow<AdhanSound?> get() = state
+        override val canVibrate: Boolean = true
         private val state = MutableStateFlow<AdhanSound?>(null)
         val plays = mutableListOf<Pair<AdhanSound, Boolean>>()
         var stops = 0
@@ -112,5 +113,15 @@ class SoundPickerViewModelTest {
         store.clear()
         assertNull(viewModel.previewing.value)
         assertEquals(1, player.stops)
+    }
+
+    @Test
+    fun `FR-ADH-08 D10 vibrate only previews by vibrating, and a second tap stops it`() {
+        val viewModel = viewModel()
+        assertEquals(true, viewModel.canVibrate)
+        viewModel.togglePreview(AdhanSound.VIBRATE_ONLY, Prayer.ASR)
+        assertEquals(AdhanSound.VIBRATE_ONLY, viewModel.previewing.value)
+        viewModel.togglePreview(AdhanSound.VIBRATE_ONLY, Prayer.ASR)
+        assertNull(viewModel.previewing.value)
     }
 }

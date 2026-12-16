@@ -40,5 +40,5 @@
     <string name="perm_exact_setting_name">অ্যালার্ম ও রিমাইন্ডার সেট করার অনুমতি দিন</string>
     <string name="perm_exact_hint">এটি চালু করুন, তারপর পেছনে চেপে এখানে ফিরে আসুন।</string>
     <string name="perm_exact_open">সেটিংস খুলুন</string>
-    <string name="perm_exact_skip">বাদ দিন · আজান দেরিতে বা নীরবে আসতে পারে</string>
+    <string name="perm_exact_skip">বাদ দিন · আজান এক ঘণ্টা পর্যন্ত দেরিতে আসতে পারে</string>
 </resources>

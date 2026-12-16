@@ -39,6 +39,7 @@ class SoundPickerScreenTest {
         current: AdhanSound = AdhanSound.MAKKAH,
         previewing: AdhanSound? = null,
         prayer: Prayer = Prayer.ASR,
+        canVibrate: Boolean = true,
     ) {
         compose.setContent {
             WaqtTheme(darkTheme = false) {
@@ -49,6 +50,7 @@ class SoundPickerScreenTest {
                     onPick = { picked += it },
                     onTogglePreview = { previews += it },
                     onBack = { backs++ },
+                    canVibrate = canVibrate,
                 )
             }
         }
@@ -107,11 +109,19 @@ class SoundPickerScreenTest {
     }
 
     @Test
-    fun FR_ADH_08_takbirAndChimeCanBePreviewedButVibrateAndSilentCannot() {
+    fun FR_ADH_08_takbirChimeAndVibrateCanBePreviewedButSilentCannot() {
         show()
         compose.onNodeWithContentDescription("Play preview of Takbir only").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Play preview of Soft chime").performScrollTo().performClick()
-        assertEquals(listOf(AdhanSound.SHORT_TAKBIR, AdhanSound.SOFT_CHIME), previews)
+        compose.onNodeWithContentDescription("Play preview of Vibrate only").performScrollTo().performClick()
+        assertEquals(listOf(AdhanSound.SHORT_TAKBIR, AdhanSound.SOFT_CHIME, AdhanSound.VIBRATE_ONLY), previews)
+        compose.onAllNodesWithContentDescription("Play preview of", substring = true).assertCountEquals(4)
+    }
+
+    @Test
+    fun FR_ADH_08_noVibratePreviewOnAPhoneWithoutAVibrator() {
+        show(canVibrate = false)
+        compose.onNodeWithContentDescription("Play preview of Vibrate only").assertDoesNotExist()
         compose.onAllNodesWithContentDescription("Play preview of", substring = true).assertCountEquals(3)
     }
 

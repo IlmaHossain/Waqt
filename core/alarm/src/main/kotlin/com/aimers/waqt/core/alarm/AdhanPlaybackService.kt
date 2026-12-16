@@ -278,7 +278,7 @@ class AdhanPlaybackService : LifecycleService() {
                 @Suppress("DEPRECATION")
                 getSystemService(Vibrator::class.java)
             }
-        val effect = VibrationEffect.createWaveform(VIBRATION_PATTERN, -1)
+        val effect = VibrationEffect.createWaveform(AlarmVibration.PATTERN, -1)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
         } else {
@@ -301,7 +301,6 @@ class AdhanPlaybackService : LifecycleService() {
 
         /** Safety stop if the player never reports the end. */
         private const val MAX_PLAY_MS = 6 * 60_000L
-        private val VIBRATION_PATTERN = longArrayOf(0, 600, 400, 600, 400, 600)
 
         fun playIntent(
             context: Context,

@@ -95,7 +95,7 @@
     <string name="check_notifications_fix">Needed for the adhan to show</string>
     <string name="check_exact">Alarms &amp; reminders</string>
     <string name="check_exact_ok">Exact alarms allowed</string>
-    <string name="check_exact_fix">Off: adhan may be late or come as a silent notification</string>
+    <string name="check_exact_fix">Off: adhan may be up to an hour late, or come as a silent notification</string>
     <string name="check_full_screen">Show on lock screen</string>
     <string name="check_full_screen_ok">Full-screen adhan allowed</string>
     <string name="check_full_screen_fix">Off: you get a notification instead</string>

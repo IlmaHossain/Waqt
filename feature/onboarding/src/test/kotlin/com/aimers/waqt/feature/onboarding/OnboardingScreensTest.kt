@@ -231,7 +231,7 @@ class OnboardingScreensTest {
         show { ExactAlarmPermissionScreen({ open++ }, { skip++ }) }
         compose.onNodeWithText("Let adhan play on time").assertExists()
         clickPinned("Open settings")
-        clickPinned("Skip · adhan may be late or silent")
+        clickPinned("Skip · adhan may be up to an hour late")
         assertEquals(1, open)
         assertEquals(1, skip)
     }

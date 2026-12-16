@@ -139,6 +139,9 @@ interface SoundPreviewPlayer {
     /** The sound currently previewing, or `null`. */
     val playing: StateFlow<AdhanSound?>
 
+    /** False on phones without a vibrator: "Vibrate only" then has no preview (FR-ADH-08). */
+    val canVibrate: Boolean
+
     fun play(
         sound: AdhanSound,
         fajrVersion: Boolean,

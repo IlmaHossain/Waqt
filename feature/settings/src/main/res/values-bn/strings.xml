@@ -93,7 +93,7 @@
     <string name="check_notifications_fix">আজান দেখাতে দরকার</string>
     <string name="check_exact">অ্যালার্ম ও রিমাইন্ডার</string>
     <string name="check_exact_ok">নির্দিষ্ট সময়ের অ্যালার্ম চালু</string>
-    <string name="check_exact_fix">বন্ধ: আজান দেরিতে বা শুধু নীরব নোটিফিকেশন হয়ে আসতে পারে</string>
+    <string name="check_exact_fix">বন্ধ: আজান এক ঘণ্টা পর্যন্ত দেরিতে, বা শব্দ ছাড়া নোটিফিকেশন হিসেবে আসতে পারে</string>
     <string name="check_full_screen">লক স্ক্রিনে দেখান</string>
     <string name="check_full_screen_ok">পূর্ণ-স্ক্রিন আজান চালু</string>
     <string name="check_full_screen_fix">বন্ধ: এর বদলে নোটিফিকেশন আসবে</string>

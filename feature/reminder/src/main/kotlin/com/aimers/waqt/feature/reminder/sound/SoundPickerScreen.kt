@@ -66,6 +66,7 @@ class SoundPickerViewModel
         private val preview: PreviewSoundUseCase,
     ) : ViewModel() {
         val previewing: StateFlow<AdhanSound?> = preview.playing
+        val canVibrate: Boolean get() = preview.canVibrate
 
         /** Fajr previews its own version (FR-ADH-07, FR-ADH-08). */
         fun togglePreview(
@@ -95,6 +96,7 @@ fun SoundPickerRoute(
         onPick = onPick,
         onTogglePreview = { viewModel.togglePreview(it, prayer) },
         onBack = onBack,
+        canVibrate = viewModel.canVibrate,
     )
 }
 
@@ -107,6 +109,7 @@ fun SoundPickerScreen(
     onTogglePreview: (AdhanSound) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    canVibrate: Boolean = true,
 ) {
     val colors = WaqtTheme.colors
     Column(
@@ -121,7 +124,7 @@ fun SoundPickerScreen(
                 stringResource(R.string.sound_section_full),
                 Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp),
             )
-            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, onTogglePreview)
+            SoundGroup(AdhanSound.recordedAdhans, current, previewing, onPick, onTogglePreview, canVibrate)
             SectionLabel(
                 stringResource(R.string.sound_section_short),
                 Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
@@ -134,6 +137,7 @@ fun SoundPickerScreen(
                 previewing,
                 onPick,
                 onTogglePreview,
+                canVibrate,
             )
             Row(
                 Modifier
@@ -173,6 +177,7 @@ private fun SoundGroup(
     previewing: AdhanSound?,
     onPick: (AdhanSound) -> Unit,
     onPreview: (AdhanSound) -> Unit,
+    canVibrate: Boolean,
 ) {
     val colors = WaqtTheme.colors
     Column(
@@ -216,8 +221,9 @@ private fun SoundGroup(
                         )
                     }
                 }
-                // Every option that makes a sound can be auditioned before saving (FR-ADH-08).
-                if (sound.hasAudio) {
+                // Every option that makes a sound can be auditioned before saving, and "Vibrate
+                // only" can be felt, on phones that vibrate (FR-ADH-08, owner decision D10).
+                if (sound.hasAudio || (sound == AdhanSound.VIBRATE_ONLY && canVibrate)) {
                     val playing = previewing == sound
                     val name = stringResource(sound.titleRes())
                     IconButton(onClick = { onPreview(sound) }, modifier = Modifier.size(48.dp)) {

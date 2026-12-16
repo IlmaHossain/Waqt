@@ -66,6 +66,9 @@ class PreviewSoundUseCase
     ) {
         val playing: StateFlow<AdhanSound?> get() = player.playing
 
+        /** "Vibrate only" previews by vibrating once in the alarm's pattern, if the phone can. */
+        val canVibrate: Boolean get() = player.canVibrate
+
         fun play(
             sound: AdhanSound,
             fajrVersion: Boolean,
