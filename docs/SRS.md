@@ -1,4 +1,4 @@
-# Waqt — Software Requirements Specification (SRS) v1.1
+# Waqt — Software Requirements Specification (SRS) v1.2
 
 Last updated: 4 Dec 2026 · Source of truth: the "Waqt — Software Requirements Specification" doc on claude.ai (this file is an export).
 
@@ -111,11 +111,12 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | --- | --- | --- |
 | FR-PT-01 | Calculate Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha for any date and location on the device. | Must |
 | FR-PT-02 | Support at least these methods: Karachi, MWL, ISNA, Umm al-Qura, Egyptian, Dubai, Moonsighting Committee, and custom Fajr/Isha angles. | Must |
-| FR-PT-03 | Support Hanafi (2× shadow) and Shafi'i/Maliki/Hanbali (1× shadow) Asr. | Must |
+| FR-PT-03 | Let the user choose one of four schools: Hanafi (Asr at 2× shadow), Shafi'i, Maliki or Hanbali (Asr at 1× shadow). | Must |
 | FR-PT-04 | Apply a high-latitude rule (middle of night, seventh of night, or twilight angle) automatically above 48° latitude, with manual override. | Should |
 | FR-PT-05 | Allow a manual adjustment of −30 to +30 minutes per prayer. | Should |
 | FR-PT-06 | Calculate an end time for each prayer: Fajr ends at sunrise, Dhuhr at Asr, Asr at Maghrib, Maghrib at Isha, Isha at next Fajr. | Must |
 | FR-PT-07 | Compute all times in the location's time zone, not the device's. | Must |
+| FR-PT-09 | For each prayer, show the parts of its window that the user's school marks as preferred ("Preferred until …"), makruh ("Makruh from …") or allowed only with an excuse ("Only with an excuse from …"), computed on the device from that day's sun positions. Show nothing for a prayer that has no such part in that school. Where a boundary is an approximation that a scholar has not yet confirmed, say so in a friendly note. | Should |
 
 ### 3.4 Home and timetable (HOME)
 
@@ -149,8 +150,8 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | FR-ADH-13 | Reschedule all alarms after reboot, app update, time change, time-zone change, settings change and location change. | Must |
 | FR-ADH-14 | Default reminders: after setup, enable reminders for Fajr, Dhuhr, Asr, Maghrib and Isha with trigger "At start" and the default full adhan (Makkah; its Fajr version for Fajr). Sunrise has no reminder by default. The user does not need to set any alarm for the adhan to play. | Must |
 | FR-ADH-15 | Turning off a prayer's bell disables only its alert; that prayer's times stay visible on Home, in the monthly timetable and in the calendar. | Must |
-| FR-ADH-16 | If notification permission is denied, show a persistent banner on Home ("Adhan is off — tap to allow") that opens the permission request or system settings. If exact alarms are denied, still schedule alarms (they may be a few minutes late) and flag it in the reliability checklist. | Must |
-| FR-ADH-17 | Provide a setting "Play adhan when phone is on silent", ON by default. When it is OFF and the phone's ringer is on vibrate, show the adhan notification with vibration only; when the ringer is on silent, show the notification with no sound or vibration. The setting applies to all prayers and can be overridden per prayer in the reminder editor. | Must |
+| FR-ADH-16 | If notification permission is denied, show a persistent banner on Home ("Adhan is off — tap to allow") that opens the permission request or system settings. If exact alarms are denied, still schedule alarms (they may be up to an hour late, or arrive as a silent notification, on Android 12 and later; the app says so in plain words) and flag it in the reliability checklist. | Must |
+| FR-ADH-17 | Provide a setting "Play adhan when phone is on silent", ON by default. When it is OFF and the phone's ringer is on vibrate, show the adhan notification with vibration only; when the ringer is on silent, show the notification with no sound or vibration. The setting applies to all prayers. (A per-prayer override is deferred to v1.1.) | Must |
 
 ### 3.6 Language and localization (LANG)
 
@@ -167,10 +168,10 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | --- | --- | --- |
 | FR-QIB-01 | Calculate the Qibla bearing from the current location using the great-circle formula. | Must |
 | FR-QIB-02 | Show a live compass that rotates with the phone and marks the Qibla direction, corrected from magnetic to true north. | Must |
-| FR-QIB-03 | Indicate alignment within ±3° by colour change, text and a haptic tick. | Must |
+| FR-QIB-03 | Indicate alignment within ±3° by colour change, text and a haptic tick. When compass accuracy is medium, also say "roughly facing" within ±10°, without the haptic tick. | Must |
 | FR-QIB-04 | Show the bearing in degrees and the distance to Makkah in km. | Should |
 | FR-QIB-05 | Detect low sensor accuracy and show a calibration prompt. | Must |
-| FR-QIB-06 | Without a magnetometer, show a map view with the Qibla line instead. | Could |
+| FR-QIB-06 | Without a magnetometer, show the Qibla bearing in degrees, the distance and a plain instruction. (The map view with a Qibla line is deferred to v1.1, because it needs the network.) | Could |
 
 ### 3.8 Calendar (CAL)
 
@@ -178,9 +179,9 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | --- | --- | --- |
 | FR-CAL-01 | Show a month grid with the Gregorian date and the Hijri date in each day cell. | Must |
 | FR-CAL-02 | Allow swapping which calendar is shown first. | Could |
-| FR-CAL-03 | Apply a user Hijri offset of −2 to +2 days. | Must |
+| FR-CAL-03 | Apply a user Hijri offset of −2 to +2 days. Until the user sets one, the default is −1 when the location's time zone is Asia/Dhaka (Bangladesh starts months one day after Umm al-Qura) and 0 elsewhere. | Must |
 | FR-CAL-04 | Advance the Hijri date at Maghrib, not midnight, where the current Hijri date is shown. | Should |
-| FR-CAL-05 | Mark Islamic events (Ramadan, Eid ul-Fitr, Eid ul-Adha, Arafah, Ashura, Shab-e-Barat, Shab-e-Qadr, Shab-e-Miraj, Islamic New Year, Mawlid) and list upcoming ones, labelled as subject to moon sighting. | Must |
+| FR-CAL-05 | Mark Islamic events (Ramadan, Eid ul-Fitr, Eid ul-Adha, Arafah, Ashura, Shab-e-Barat, Shab-e-Qadr, Shab-e-Miraj, Islamic New Year, Mawlid) and list upcoming ones, labelled as subject to moon sighting. Night events (Shab-e-Miraj, Shab-e-Barat, Shab-e-Qadr) are shown on their Hijri date, as Islamic Foundation Bangladesh lists them, and the evening before is marked "tonight". | Must |
 | FR-CAL-06 | Tapping a day shows its Hijri date and a link to that day's prayer times. | Should |
 
 ### 3.9 Settings and appearance (SET)
@@ -399,11 +400,11 @@ These decisions are needed before development starts; each affects the requireme
 | # | Question | Affects |
 | --- | --- | --- |
 | 1 | App icon. (Name decided on 4 Dec 2026: Waqt / ওয়াক্ত.) | Branding, store listing |
-| 2 | Which adhan recordings can be licensed or are freely redistributable, and who records the local Bangladeshi muezzin? | FR-ADH-06…07, NFR-10 |
-| 3 | Which official Bangladesh prayer timetable (e.g. Islamic Foundation Bangladesh) is the reference for the accuracy test? | NFR-01 |
-| 4 | Default Hijri offset for Bangladesh: fixed −1, 0, or fetched from remote config in a later release? | FR-CAL-03 |
-| 5 | Will Google Play accept the app under its alarm-app policy for `USE_EXACT_ALARM` and full-screen intents, or must it rely on the user granting them? | FR-ADH-09, FR-ONB-05 |
-| 6 | Is the Qibla map fallback worth its network dependency in v1.0, or should it move to v1.1? | FR-QIB-06, NFR-18 |
+| 2 | Which adhan recordings can be licensed or are freely redistributable, and who records the local Bangladeshi muezzin? **Decided 15 Dec 2026: commission recordings (a Bangladeshi muezzin first); until then the app shows only voices it has a licensed recording for, named by style, not by reciter.** | FR-ADH-06…07, NFR-10 |
+| 3 | Which official Bangladesh prayer timetable (e.g. Islamic Foundation Bangladesh) is the reference for the accuracy test? **Decided 15 Dec 2026: Islamic Foundation Bangladesh for Dhaka, Chattogram, Sylhet; East London Mosque for London; Kemenag for Jakarta. The IFB permanent timetable must still be obtained from IFB.** | NFR-01 |
+| 4 | Default Hijri offset for Bangladesh: fixed −1, 0, or fetched from remote config in a later release? **Decided 16 Dec 2026: default −1 for Asia/Dhaka, 0 elsewhere (FR-CAL-03). Checked against IFB's 2027 month-start list: all 13 months are Umm al-Qura − 1 day.** | FR-CAL-03 |
+| 5 | Will Google Play accept the app under its alarm-app policy for `USE_EXACT_ALARM` and full-screen intents, or must it rely on the user granting them? **Decided 15 Dec 2026: keep `SCHEDULE_EXACT_ALARM`, which the user grants.** | FR-ADH-09, FR-ONB-05 |
+| 6 | Is the Qibla map fallback worth its network dependency in v1.0, or should it move to v1.1? **Decided 15 Dec 2026: moved to v1.1 (FR-QIB-06).** | FR-QIB-06, NFR-18 |
 
 ### Revision history
 
@@ -411,3 +412,4 @@ These decisions are needed before development starts; each affects the requireme
 | --- | --- | --- |
 | 1.0 | 4 Dec 2026 | First full draft from the product plan and UI design |
 | 1.1 | 4 Dec 2026 | Added default reminders, permission-denied behaviour and silent-phone setting (FR-ADH-14…17, AT-11…13); app renamed to Waqt |
+| 1.2 | 16 Dec 2026 | Four schools and per-prayer makruh times (FR-PT-03, FR-PT-09); owner decisions on open issues 2–6 applied to FR-ADH-16, FR-ADH-17, FR-QIB-03, FR-QIB-06, FR-CAL-03, FR-CAL-05 |
