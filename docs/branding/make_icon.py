@@ -1,0 +1,196 @@
+# Generates the Waqt app icon (ticket 18, owner choice "G4" on 16 Dec 2026): a solid gold clock face
+# with hands at 10:10, hour marks at 3, 6 and 9, and a crescent at 12, on the app's deep green.
+# The hands, marks and crescent are real holes (even-odd fill), so the Android 13+ themed
+# (monochrome) icon shows them too. One set of polygons drives both outputs, so the preview PNG is
+# exactly what Android draws: the adaptive-icon vector drawables and a 512 x 512 Play Store PNG.
+# Pure Python, no image libraries. Run: python3 docs/branding/make_icon.py
+import math
+import pathlib
+import struct
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+GREEN = (0x0D, 0x43, 0x37)  # tokens.md `hero`
+GOLD = (0xE3, 0xC2, 0x6F)  # tokens.md `accentOnDark` (gold on dark surfaces)
+
+# Geometry on the 108 x 108 adaptive-icon canvas. The disc (radius 25) sits inside the 66 dp safe
+# zone (radius 33 around 54,54), so no launcher mask can crop it.
+C = (54.0, 54.0)
+DISC_R = 25.0
+TICK_OUT, TICK_IN, TICK_W = 21.5, 17.5, 2.8
+HAND_W = 3.4
+MINUTE = (12.0, 60.0)  # length, degrees clockwise from 12 -> 10:10
+HOUR = (9.0, 300.0)
+MOON_OUTER = (54.0, 38.0, 5.4)  # crescent = outer minus inner, where the 12 would be
+MOON_INNER = (56.9, 36.3, 4.5)
+STEPS = 72  # points per full circle
+
+
+def pt(cx, cy, r, deg):
+    a = math.radians(deg)
+    return (cx + r * math.sin(a), cy - r * math.cos(a))
+
+
+def circle(cx, cy, r, ccw=False):
+    pts = [pt(cx, cy, r, 360.0 * k / STEPS) for k in range(STEPS)]
+    return pts[::-1] if ccw else pts
+
+
+def arc(cx, cy, r, start, end, steps):
+    return [pt(cx, cy, r, start + (end - start) * k / steps) for k in range(steps + 1)]
+
+
+def stadium(a, b, w):
+    """A rounded bar from a to b."""
+    (ax, ay), (bx, by) = a, b
+    deg = math.degrees(math.atan2(bx - ax, -(by - ay)))
+    h = w / 2
+    return arc(bx, by, h, deg - 90, deg + 90, 12) + arc(ax, ay, h, deg + 90, deg + 270, 12)
+
+
+def angle_of(cx, cy, p):
+    return math.degrees(math.atan2(p[0] - cx, -(p[1] - cy))) % 360
+
+
+def crescent(outer, inner):
+    (x1, y1, r1), (x2, y2, r2) = outer, inner
+    d = math.hypot(x2 - x1, y2 - y1)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+    h = math.sqrt(r1 * r1 - a * a)
+    mx, my = x1 + a * (x2 - x1) / d, y1 + a * (y2 - y1) / d
+    p1 = (mx + h * (y2 - y1) / d, my - h * (x2 - x1) / d)
+    p2 = (mx - h * (y2 - y1) / d, my + h * (x2 - x1) / d)
+    o1, o2 = angle_of(x1, y1, p1), angle_of(x1, y1, p2)
+    i1, i2 = angle_of(x2, y2, p1), angle_of(x2, y2, p2)
+    # Outer circle the long way (away from the inner circle), inner circle back through the cut.
+    toward = angle_of(x1, y1, (x2, y2))
+    span = (o2 - o1) % 360
+    mid = (o1 + span / 2) % 360
+    if abs((mid - toward + 180) % 360 - 180) < 90:
+        o2 -= 360  # go the other way round
+    outer_pts = arc(x1, y1, r1, o1, o2 if o2 < o1 else o2, 48)
+    ispan = (i1 - i2) % 360
+    imid = (i2 + ispan / 2) % 360
+    away = angle_of(x2, y2, (x1, y1))
+    i_end = i1 if abs((imid - away + 180) % 360 - 180) < 90 else i1 - 360
+    inner_pts = arc(x2, y2, r2, i2, i_end if i_end > i2 else i_end + 360, 32)
+    return outer_pts + inner_pts
+
+
+def hands():
+    """Both hands as one V-shaped outline, so the two holes never overlap (even-odd safe)."""
+    p = C
+    h = HAND_W / 2
+    (l1, a1), (l2, a2) = MINUTE, HOUR
+    t1, t2 = pt(*p, l1, a1), pt(*p, l2, a2)
+    d1 = (math.sin(math.radians(a1)), -math.cos(math.radians(a1)))
+    d2 = (math.sin(math.radians(a2)), -math.cos(math.radians(a2)))
+    n1, n2 = (-d1[1], d1[0]), (-d2[1], d2[0])
+
+    def meet(pa, da, pb, db):
+        det = da[0] * (-db[1]) - da[1] * (-db[0])
+        t = ((pb[0] - pa[0]) * (-db[1]) - (pb[1] - pa[1]) * (-db[0])) / det
+        return (pa[0] + t * da[0], pa[1] + t * da[1])
+
+    def off(q, n, s):
+        return (q[0] + s * n[0] * h, q[1] + s * n[1] * h)
+
+    inner = meet(off(p, n1, -1), d1, off(p, n2, 1), d2)
+    outer = meet(off(p, n1, 1), d1, off(p, n2, -1), d2)
+    cap1 = arc(t1[0], t1[1], h, a1 + 90, a1 - 90, 12)  # round end of the minute hand
+    cap2 = arc(t2[0], t2[1], h, a2 + 90, a2 - 90, 12)
+    return [outer] + cap1[::-1][::-1] + [inner] + cap2 + [outer]
+
+
+def shapes():
+    disc = circle(*C, DISC_R)
+    marks = [stadium(pt(*C, TICK_OUT, a), pt(*C, TICK_IN, a), TICK_W) for a in (90, 180, 270)]
+    return [disc, *marks, hands(), crescent(MOON_OUTER, MOON_INNER)]
+
+
+def inside(x, y, polys):
+    """Even-odd rule over all polygons: the disc minus its holes."""
+    hit = False
+    for poly in polys:
+        for i in range(len(poly)):
+            (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                hit = not hit
+    return hit
+
+
+def f(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def path_data(polys):
+    return " ".join("M" + " L".join(f"{f(x)},{f(y)}" for x, y in poly) + " Z" for poly in polys)
+
+
+def foreground_xml(color, polys):
+    return f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated by docs/branding/make_icon.py: gold clock face with a crescent at 12 (ticket 18). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="{color}"
+        android:fillType="evenOdd"
+        android:pathData="{path_data(polys)}" />
+</vector>
+'''
+
+
+def background_xml():
+    return f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated by docs/branding/make_icon.py: the app's deep green (tokens.md `hero`). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF{GREEN[0]:02X}{GREEN[1]:02X}{GREEN[2]:02X}"
+        android:pathData="M0,0h108v108h-108z" />
+</vector>
+'''
+
+
+def png(path, size, polys, crop=18.0, samples=3):
+    """Square PNG of the icon. `crop` trims the adaptive canvas (18 = the 72 dp visible area)."""
+    span = 108.0 - 2 * crop
+    rows = []
+    for j in range(size):
+        row = bytearray([0])
+        for i in range(size):
+            hits = 0
+            for sj in range(samples):
+                for si in range(samples):
+                    x = crop + (i + (si + 0.5) / samples) / size * span
+                    y = crop + (j + (sj + 0.5) / samples) / size * span
+                    hits += inside(x, y, polys)
+            a = hits / (samples * samples)
+            row += bytes(round(g * a + b * (1 - a)) for g, b in zip(GOLD, GREEN))
+        rows.append(bytes(row))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    path.write_bytes(
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+        + chunk(b"IEND", b"")
+    )
+
+
+if __name__ == "__main__":
+    polys = shapes()
+    res = ROOT / "app/src/main/res/drawable"
+    (res / "ic_launcher_foreground.xml").write_text(foreground_xml("#FF%02X%02X%02X" % GOLD, polys))
+    (res / "ic_launcher_background.xml").write_text(background_xml())
+    # Themed icons (Android 13+) tint this single-colour layer; the holes stay holes.
+    (res / "ic_launcher_monochrome.xml").write_text(foreground_xml("#FF000000", polys))
+    png(ROOT / "docs/branding/waqt-icon-512.png", 512, polys)
+    print("polygons:", len(polys), "points:", sum(len(p) for p in polys))
