@@ -13,23 +13,12 @@
     <string name="qibla_calibrate_body">ফোনটি কয়েকবার ইংরেজি 8-এর মতো ঘোরান। ধাতু, চুম্বক ও চুম্বকযুক্ত কভার থেকে দূরে রাখুন।</string>
     <string name="qibla_calibrate_dismiss">এখন নয়</string>
     <string name="qibla_facing_qibla">কিবলার দিকে আছেন</string>
-    <string name="qibla_turn_right">ডানে %1$s° ঘুরুন</string>
-    <string name="qibla_turn_left">বাঁয়ে %1$s° ঘুরুন</string>
-    <string name="qibla_is">কিবলার দিক: %1$s</string>
-    <string name="qibla_facing">আপনি %1$s° মুখী</string>
+    <string name="qibla_turn_right">ডানে ঘুরুন</string>
+    <string name="qibla_turn_left">বাঁয়ে ঘুরুন</string>
     <string name="qibla_slightly">%1$s, একটু %2$s ঘেঁষে</string>
-    <string name="qibla_dial_description">কম্পাস। কিবলা উত্তর থেকে %1$s ডিগ্রি।</string>
+    <string name="qibla_dial_description">কাবা নির্দেশক। কিবলা উত্তর থেকে %1$s ডিগ্রি।</string>
     <string name="qibla_distance">মক্কার দূরত্ব</string>
     <string name="qibla_km">%1$s কিমি</string>
-    <string name="qibla_accuracy">সেন্সরের নির্ভুলতা</string>
-    <string name="qibla_accuracy_high">উচ্চ</string>
-    <string name="qibla_accuracy_medium">মাঝারি</string>
-    <string name="qibla_accuracy_low">কম</string>
-    <string name="qibla_accuracy_none">কম্পাস নেই</string>
-    <string name="qibla_n">উ</string>
-    <string name="qibla_e">পূ</string>
-    <string name="qibla_s">দ</string>
-    <string name="qibla_w">প</string>
     <string name="qibla_north">উত্তর</string>
     <string name="qibla_northeast">উত্তর-পূর্ব</string>
     <string name="qibla_east">পূর্ব</string>
@@ -39,4 +28,10 @@
     <string name="qibla_west">পশ্চিম</string>
     <string name="qibla_northwest">উত্তর-পশ্চিম</string>
     <string name="qibla_roughly_facing">মোটামুটি কিবলার দিকে (±%1$s°)</string>
+    <string name="qibla_guide_left">ফোনটি সমতলে ধরে ধীরে বাঁয়ে ঘোরান, যতক্ষণ না কাবা উপরের তীরের নিচে আসে।</string>
+    <string name="qibla_guide_right">ফোনটি সমতলে ধরে ধীরে ডানে ঘোরান, যতক্ষণ না কাবা উপরের তীরের নিচে আসে।</string>
+    <string name="qibla_guide_aligned">কাবা এখন ঠিক আপনার সামনে।</string>
+    <string name="qibla_guide_roughly">প্রায় হয়ে গেছে। ধীরে ঘোরান, যতক্ষণ না কাবা তীরের নিচে আসে।</string>
+    <string name="qibla_degrees_to_go">আর %1$s° বাকি</string>
+    <string name="qibla_direction">কিবলার দিক</string>
 </resources>

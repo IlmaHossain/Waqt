@@ -1,7 +1,7 @@
-// Compose UI tests for the stateless Qibla screen (Robolectric, JVM): the status pill for
-// waiting, turning, aligned and calibration (FR-QIB-03, FR-QIB-05), the phone without a compass
-// (FR-QIB-06), no location and standing at the Kaaba, and the distance and accuracy cards
-// (FR-QIB-01, FR-QIB-04), and the calibration card with its dismissal (FR-QIB-05).
+// Compose UI tests for the stateless Qibla screen, "Kaaba guide" layout (Robolectric, JVM): the
+// status pill and plain-language hint for waiting, turning, aligned and calibration (FR-QIB-03,
+// FR-QIB-05), the phone without a compass (FR-QIB-06), no location and standing at the Kaaba, the
+// distance and direction cards (FR-QIB-01, FR-QIB-04), and the calibration card (FR-QIB-05).
 
 package com.aimers.waqt.feature.qibla
 
@@ -82,11 +82,10 @@ class QiblaScreenTest {
     @Test
     fun FR_QIB_06_withoutACompass_showsTheBearingAndDistanceButNoDial() {
         show(QiblaUiState(dhaka, direction, compassAvailable = false))
-        expectText("This phone has no compass.", substring = true)
-        expectText("278", substring = true)
+        expectText("The Qibla is 278° from true north", substring = true)
         expectText("Distance to Makkah")
-        expectText("No compass")
-        compose.onNodeWithContentDescription("Compass.", substring = true).assertDoesNotExist()
+        expectText("Qibla direction")
+        compose.onNodeWithContentDescription("Kaaba guide.", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -99,27 +98,32 @@ class QiblaScreenTest {
     fun FR_QIB_01_showsTheBearingAndTheDialDescription() {
         show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
         expectText("278°")
-        compose.onNodeWithContentDescription("Compass. The Qibla is at 278 degrees from north.").assertExists()
-        expectText("facing 250°", substring = true)
+        compose.onNodeWithContentDescription("Kaaba guide. The Qibla is at 278 degrees from north.").assertExists()
     }
 
     @Test
     fun FR_QIB_03_pointingLeftOfTheQibla_saysTurnRight() {
         show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
-        expectText("Turn right 28°")
+        expectText("Turn right")
+        expectText("Hold the phone flat and turn slowly to the right", substring = true)
+        expectText("28° to go")
     }
 
     @Test
     fun FR_QIB_03_pointingRightOfTheQibla_saysTurnLeft() {
         show(ready(CompassHeading(300f, CompassAccuracy.HIGH)))
-        expectText("Turn left 22°")
+        expectText("Turn left")
+        expectText("Hold the phone flat and turn slowly to the left", substring = true)
+        expectText("22° to go")
     }
 
     @Test
     fun FR_QIB_03_whenAligned_saysFacingTheQibla() {
         show(ready(CompassHeading(278f, CompassAccuracy.HIGH), aligned = true))
         expectText("Facing the Qibla")
+        expectText("The Kaaba is straight ahead of you.")
         compose.onNode(hasText("Turn ", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("to go", substring = true)).assertDoesNotExist()
     }
 
     @Test
@@ -172,23 +176,20 @@ class QiblaScreenTest {
         expectText("Calibrate the compass")
     }
 
-    private fun expectAccuracy(
-        accuracy: CompassAccuracy,
-        label: String,
-    ) {
-        show(ready(CompassHeading(250f, accuracy)))
-        expectText("Sensor accuracy")
-        expectText(label)
+    @Test
+    fun FR_QIB_04_directionCardShowsDegreesAndWords() {
+        show(ready(CompassHeading(250f, CompassAccuracy.HIGH)))
+        expectText("Qibla direction")
+        expectText("278°")
+        expectText("West, slightly north")
     }
 
     @Test
-    fun FR_QIB_04_accuracyCard_high() = expectAccuracy(CompassAccuracy.HIGH, "High")
-
-    @Test
-    fun FR_QIB_04_accuracyCard_medium() = expectAccuracy(CompassAccuracy.MEDIUM, "Medium")
-
-    @Test
-    fun FR_QIB_04_accuracyCard_low() = expectAccuracy(CompassAccuracy.LOW, "Low")
+    fun beforeTheFirstReading_givesNoTurnHint() {
+        show(ready())
+        compose.onNode(hasText("to go", substring = true)).assertDoesNotExist()
+        compose.onNode(hasText("Hold the phone flat and turn", substring = true)).assertDoesNotExist()
+    }
 
     @Test
     fun FR_QIB_01_distanceCardShowsKilometres() {
@@ -203,5 +204,6 @@ class QiblaScreenTest {
         show(ready(CompassHeading(272f, CompassAccuracy.MEDIUM), roughly = true))
         compose.onNodeWithText("Roughly facing the Qibla (±10°)").assertExists()
         compose.onNodeWithText("Facing the Qibla").assertDoesNotExist()
+        expectText("Almost there.", substring = true)
     }
 }

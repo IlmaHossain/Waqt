@@ -12,23 +12,12 @@
     <string name="qibla_calibrate_body">Move your phone in a figure 8 a few times. Keep it away from metal, magnets and magnetic cases.</string>
     <string name="qibla_calibrate_dismiss">Not now</string>
     <string name="qibla_facing_qibla">Facing the Qibla</string>
-    <string name="qibla_turn_right">Turn right %1$s°</string>
-    <string name="qibla_turn_left">Turn left %1$s°</string>
-    <string name="qibla_is">Qibla is %1$s</string>
-    <string name="qibla_facing">facing %1$s°</string>
+    <string name="qibla_turn_right">Turn right</string>
+    <string name="qibla_turn_left">Turn left</string>
     <string name="qibla_slightly">%1$s, slightly %2$s</string>
-    <string name="qibla_dial_description">Compass. The Qibla is at %1$s degrees from north.</string>
+    <string name="qibla_dial_description">Kaaba guide. The Qibla is at %1$s degrees from north.</string>
     <string name="qibla_distance">Distance to Makkah</string>
     <string name="qibla_km">%1$s km</string>
-    <string name="qibla_accuracy">Sensor accuracy</string>
-    <string name="qibla_accuracy_high">High</string>
-    <string name="qibla_accuracy_medium">Medium</string>
-    <string name="qibla_accuracy_low">Low</string>
-    <string name="qibla_accuracy_none">No compass</string>
-    <string name="qibla_n">N</string>
-    <string name="qibla_e">E</string>
-    <string name="qibla_s">S</string>
-    <string name="qibla_w">W</string>
     <string name="qibla_north">north</string>
     <string name="qibla_northeast">northeast</string>
     <string name="qibla_east">east</string>
@@ -38,4 +27,10 @@
     <string name="qibla_west">west</string>
     <string name="qibla_northwest">northwest</string>
     <string name="qibla_roughly_facing">Roughly facing the Qibla (±%1$s°)</string>
+    <string name="qibla_guide_left">Hold the phone flat and turn slowly to the left until the Kaaba is under the arrow at the top.</string>
+    <string name="qibla_guide_right">Hold the phone flat and turn slowly to the right until the Kaaba is under the arrow at the top.</string>
+    <string name="qibla_guide_aligned">The Kaaba is straight ahead of you.</string>
+    <string name="qibla_guide_roughly">Almost there. Turn slowly until the Kaaba is under the arrow.</string>
+    <string name="qibla_degrees_to_go">%1$s° to go</string>
+    <string name="qibla_direction">Qibla direction</string>
 </resources>

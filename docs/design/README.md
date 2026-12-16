@@ -12,7 +12,7 @@ Sample data on the screens is Dhaka on Thursday 3 December 2026 (Karachi method,
 | `HomeBangla.png` | Home in Bangla (Bangla numerals and day-part words) | `:feature:home` | FR-LANG-01…03 |
 | `Reminder.png` | Asr reminder editor sheet: window bar, 4 trigger modes, time wheel, sound, early heads-up, clamp note | `:feature:reminder` | FR-ADH-01…05 (the per-prayer silent override from FR-ADH-17 is not drawn yet) |
 | `Adhan.png` | Full-screen adhan alert on lock screen with Stop / Snooze | `:core:alarm` | FR-ADH-09…10 |
-| `Qibla.png` | Qibla compass: dial, Kaaba marker, alignment pill, bearing, distance | `:feature:qibla` | FR-QIB-01…05 |
+| `Qibla.png` | Qibla compass: dial, Kaaba marker, alignment pill, bearing, distance. **Superseded 16 Dec 2026** by the owner-approved "Kaaba guide" (option A, https://claude.ai/artifact/QRCniavh2kbX3MXoi8XwHC): no letters or ticks, large Kaaba on the rim, turn instruction in words, vibration on alignment | `:feature:qibla` | FR-QIB-01…05 |
 | `Calendar.png` | Month grid with Gregorian + Hijri per day, selected-day strip, upcoming events | `:feature:calendar` | FR-CAL-01…06 |
 | `Settings.png` | Settings: location, method, madhab segmented, language, Hijri offset, notifications, reliability warning | `:feature:settings` | FR-SET-01, FR-REL-03 |
 | `OnboardLanguage.png` | Onboarding 1/3: choose Bangla or English | `:feature:onboarding` | FR-ONB-01…02 |

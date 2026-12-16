@@ -1,5 +1,5 @@
-// :feature:qibla — Qibla tab (Qibla.png, FR-QIB-01…05): live compass dial with the Kaaba marker,
-// alignment within ±3° with a haptic tick, bearing, distance to Makkah, sensor accuracy and a
+// :feature:qibla — Qibla tab (FR-QIB-01…05): the "Kaaba guide", a large Kaaba that moves around a plain circle,
+// alignment within ±3° with a vibration, bearing, distance to Makkah and a
 // calibration prompt. Without a compass it shows the bearing in words (FR-QIB-06 map is not built).
 
 plugins {

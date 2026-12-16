@@ -1,4 +1,4 @@
-# Waqt — Software Requirements Specification (SRS) v1.3
+# Waqt — Software Requirements Specification (SRS) v1.4
 
 Last updated: 4 Dec 2026 · Source of truth: the "Waqt — Software Requirements Specification" doc on claude.ai (this file is an export).
 
@@ -167,8 +167,8 @@ Each requirement has an ID used in testing and traceability. "The system shall" 
 | ID | Requirement | Priority |
 | --- | --- | --- |
 | FR-QIB-01 | Calculate the Qibla bearing from the current location using the great-circle formula. | Must |
-| FR-QIB-02 | Show a live compass that rotates with the phone and marks the Qibla direction, corrected from magnetic to true north. | Must |
-| FR-QIB-03 | Indicate alignment within ±3° by colour change, text and a haptic tick. When compass accuracy is medium, also say "roughly facing" within ±10°, without the haptic tick. | Must |
+| FR-QIB-02 | Show a live compass that rotates with the phone and marks the Qibla direction, corrected from magnetic to true north. Shown as a "Kaaba guide" for older users: a large Kaaba moves around a plain circle as the phone turns, and the user turns until it is under a fixed arrow at the top, with "Turn left / Turn right" in words. No compass letters or tick marks. | Must |
+| FR-QIB-03 | Indicate alignment within ±3° by colour change, text and one short vibration (felt even when system touch feedback is off). When compass accuracy is medium, also say "roughly facing" within ±10°, without the haptic tick. | Must |
 | FR-QIB-04 | Show the bearing in degrees and the distance to Makkah in km. | Should |
 | FR-QIB-05 | Detect low sensor accuracy and show a calibration prompt. | Must |
 | FR-QIB-06 | Without a magnetometer, show the Qibla bearing in degrees, the distance and a plain instruction. (The map view with a Qibla line is deferred to v1.1, because it needs the network.) | Could |
@@ -414,3 +414,4 @@ These decisions are needed before development starts; each affects the requireme
 | 1.1 | 4 Dec 2026 | Added default reminders, permission-denied behaviour and silent-phone setting (FR-ADH-14…17, AT-11…13); app renamed to Waqt |
 | 1.2 | 16 Dec 2026 | Four schools and per-prayer makruh times (FR-PT-03, FR-PT-09); owner decisions on open issues 2–6 applied to FR-ADH-16, FR-ADH-17, FR-QIB-03, FR-QIB-06, FR-CAL-03, FR-CAL-05 |
 | 1.3 | 16 Dec 2026 | Bangla day-part words follow the prayer times (FR-LANG-03, owner decision D8) |
+| 1.4 | 16 Dec 2026 | Owner change requests: Qibla "Kaaba guide" layout with a vibration on alignment (FR-QIB-02, FR-QIB-03); Bangla digits drawn with Noto Sans Bengali (FR-LANG-02) |
