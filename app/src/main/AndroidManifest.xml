@@ -16,6 +16,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:label="@string/app_name"
             android:theme="@style/Theme.Waqt"
             android:windowSoftInputMode="adjustResize">
