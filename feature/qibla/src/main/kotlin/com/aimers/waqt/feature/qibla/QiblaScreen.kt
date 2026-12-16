@@ -21,11 +21,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -253,7 +256,7 @@ private fun StatusPill(
             Guide.Aligned -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
             Guide.Calibrate -> colors.warningContainer to colors.onWarningContainer
             is Guide.Turn -> colors.accentContainer to colors.onAccentContainer
-            else -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
+            else -> MaterialTheme.colorScheme.surfaceContainer to MaterialTheme.colorScheme.onSurface
         }
     Row(
         modifier
@@ -308,7 +311,7 @@ private fun GuideText(
     if (hint != null) {
         Text(
             hint,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp),
@@ -339,7 +342,7 @@ private fun KaabaGuide(
     modifier: Modifier = Modifier,
 ) {
     val colors = WaqtTheme.colors
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.surfaceContainer
     val onSurface = MaterialTheme.colorScheme.onSurface
     val primary = MaterialTheme.colorScheme.primary
     val heading = state.heading
@@ -425,7 +428,10 @@ private fun InfoCards(
     formatter: WaqtFormatter,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 24.dp),
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Card(
@@ -439,13 +445,13 @@ private fun InfoCards(
                         ),
                     )
                 }.orEmpty(),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         // The bearing in degrees stays available (FR-QIB-04), with the direction in words under it.
         Card(
             stringResource(R.string.qibla_direction),
             formatter.digits("${bearing.roundToInt()}°"),
-            Modifier.weight(1f),
+            Modifier.weight(1f).fillMaxHeight(),
             detail = directionWords(bearing).replaceFirstChar { it.titlecase() },
         )
     }
@@ -460,7 +466,8 @@ private fun Card(
 ) {
     Column(
         modifier
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+            // surfaceContainer, not surface: with dynamic colour, surface matches the background.
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Text(
@@ -580,7 +587,7 @@ private fun Message(text: String) {
             Modifier
                 .padding(16.dp)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(18.dp))
                 .padding(16.dp),
     )
 }
