@@ -257,12 +257,12 @@ private fun StatusPill(
         }
     Row(
         modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = 40.dp)
             .background(container, CircleShape)
-            .padding(horizontal = 22.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val icon =
             when (guide) {
@@ -277,7 +277,7 @@ private fun StatusPill(
                 contentDescription = null,
                 tint = content,
                 modifier =
-                    Modifier.size(28.dp).graphicsLayer {
+                    Modifier.size(18.dp).graphicsLayer {
                         // The arrow is drawn turning left; mirror it for "turn right".
                         if (guide is Guide.Turn && guide.degrees > 0) scaleX = -1f
                     },
@@ -285,7 +285,7 @@ private fun StatusPill(
         }
         Text(
             text,
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleSmall,
             color = content,
             textAlign = TextAlign.Center,
         )
@@ -308,7 +308,7 @@ private fun GuideText(
     if (hint != null) {
         Text(
             hint,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 27.sp),
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp),
@@ -350,16 +350,16 @@ private fun KaabaGuide(
     val description =
         stringResource(R.string.qibla_dial_description, rememberWaqtFormatter().number(bearing.roundToInt()))
     Canvas(modifier.aspectRatio(1f).clearAndSetSemantics { contentDescription = description }) {
-        // Layout in units of a 380-wide square: rim radius 130, Kaaba disc radius 40, arrow 0–18.
+        // Layout in units of a 380-wide square: rim radius 130, Kaaba disc radius 40; lines are in dp.
         val u = size.minDimension / GUIDE_UNITS
         val c = center
         val rim = 130 * u
         drawCircle(if (aligned) colors.primaryContainer else surface, rim, c)
         drawCircle(
-            if (aligned) primary else colors.outline,
+            if (aligned) primary else colors.outlineVariant,
             rim,
             c,
-            style = Stroke(if (aligned) 6 * u else 2 * u),
+            style = Stroke(if (aligned) 2.dp.toPx() else 1.dp.toPx()),
         )
         if (showPath) {
             drawArc(
@@ -371,30 +371,30 @@ private fun KaabaGuide(
                 size = Size(2 * rim, 2 * rim),
                 style =
                     Stroke(
-                        width = 9 * u,
+                        width = 4.dp.toPx(),
                         cap = StrokeCap.Round,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 18 * u)),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 10.dp.toPx())),
                     ),
             )
         }
         val angle = Math.toRadians(relative.toDouble())
         val direction = Offset(sin(angle).toFloat(), -cos(angle).toFloat())
         val kaaba = c + direction * rim
-        drawLine(colors.accent, c, c + direction * (rim - 48 * u), 8 * u, StrokeCap.Round)
-        drawCircle(primary, 14 * u, c)
-        drawCircle(surface, 5 * u, c)
+        drawLine(colors.accent, c, c + direction * (rim - 46 * u), 3.dp.toPx(), StrokeCap.Round)
+        drawCircle(primary, 8.dp.toPx(), c)
+        drawCircle(surface, 3.dp.toPx(), c)
         // The fixed arrow: where the phone points.
         val arrow =
             Path().apply {
-                moveTo(c.x - 14 * u, 0f)
-                lineTo(c.x + 14 * u, 0f)
-                lineTo(c.x, 18 * u)
+                moveTo(c.x - 9.dp.toPx(), 0f)
+                lineTo(c.x + 9.dp.toPx(), 0f)
+                lineTo(c.x, 14.dp.toPx())
                 close()
             }
         drawPath(arrow, if (aligned) primary else onSurface)
-        if (aligned) drawCircle(primary.copy(alpha = 0.18f), 47 * u, kaaba)
+        if (aligned) drawCircle(primary.copy(alpha = 0.18f), 44 * u, kaaba)
         drawCircle(colors.accentPaleText, 40 * u, kaaba)
-        drawCircle(if (aligned) primary else colors.accent, 40 * u, kaaba, style = Stroke(4 * u))
+        drawCircle(if (aligned) primary else colors.accent, 40 * u, kaaba, style = Stroke(2.dp.toPx()))
         drawKaaba(kaaba, u, colors.kaaba, colors.accentOnDark)
     }
 }
@@ -465,19 +465,19 @@ private fun Card(
     ) {
         Text(
             title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             value,
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 4.dp),
         )
         if (detail != null) {
             Text(
                 detail,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
