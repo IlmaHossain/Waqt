@@ -87,13 +87,14 @@ class GetPrayerVirtuesUseCaseTest {
     }
 
     @Test
-    fun `FR-PT-09 Hanafi - Isha preferred until a third of the night, makruh after half, not flagged`() {
+    fun `FR-PT-09 Hanafi - Isha preferred until a third of the night, makruh after half, both approximate`() {
         val (times, v) = virtues(Madhab.HANAFI)
         val isha = v.getValue(Prayer.ISHA)
         assertNear(nightPoint(times, 1.0 / 3), isha.preferredUntil?.at, "preferred until")
         assertNear(nightPoint(times, 0.5), isha.dislikedFrom?.at, "makruh from")
         assertEquals(VirtueKind.MAKRUH_FROM, isha.dislikedFrom!!.kind)
-        assertFalse(isha.markers.any { it.needsScholarReview }, "night fractions are textual, not approximated")
+        // Where the night ends (Fajr or sunrise) awaits a scholar's confirmation.
+        assertTrue(isha.markers.all { it.needsScholarReview }, "Isha times are shown as 'about'")
     }
 
     @Test
@@ -205,6 +206,15 @@ class GetPrayerVirtuesUseCaseTest {
         assertTrue(hanafi[Prayer.ASR].start.isAfter(shafi[Prayer.ASR].start))
         Prayer.entries.filter { it != Prayer.ASR && it != Prayer.DHUHR }.forEach {
             assertEquals(shafi[it].start, hanafi[it].start, "$it start")
+        }
+    }
+
+    @Test
+    fun `FR-PT-09 every school's Isha times wait for a scholar's check`() {
+        Madhab.entries.forEach { madhab ->
+            val (_, v) = virtues(madhab)
+            val isha = v.getValue(Prayer.ISHA).markers
+            assertTrue(isha.isNotEmpty() && isha.all { it.needsScholarReview }, "$madhab")
         }
     }
 }

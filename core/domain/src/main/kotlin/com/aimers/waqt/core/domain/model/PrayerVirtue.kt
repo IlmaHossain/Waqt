@@ -99,6 +99,11 @@ object VirtueRules {
     /** Stars appearing / clustering after sunset. */
     val STARS = VirtueBoundary.SunAltitudeAfterSunset(degrees = -6.5)
 
+    /**
+     * Fractions of the night, counted from Maghrib to the next Fajr. TODO(SRS-question): some
+     * timetables end the night at sunrise instead (about 40 min later in Dhaka in December), so
+     * every Isha rule is marked approximate until a scholar confirms the definition (16 Dec 2026).
+     */
     val NIGHT_THIRD = VirtueBoundary.NightFraction(1, 3)
     val NIGHT_HALF = VirtueBoundary.NightFraction(1, 2)
 
@@ -144,7 +149,7 @@ object VirtueRules {
         when (prayer) {
             Prayer.ASR -> listOf(approx(MAKRUH, YELLOWING))
             Prayer.MAGHRIB -> listOf(approx(MAKRUH, STARS))
-            Prayer.ISHA -> listOf(exact(PREFERRED, NIGHT_THIRD), exact(MAKRUH, NIGHT_HALF))
+            Prayer.ISHA -> listOf(approx(PREFERRED, NIGHT_THIRD), approx(MAKRUH, NIGHT_HALF))
             else -> emptyList()
         }
 
@@ -154,7 +159,7 @@ object VirtueRules {
             Prayer.ASR -> listOf(approx(MAKRUH, YELLOWING))
             Prayer.ISHA ->
                 listOf(
-                    exact(PREFERRED, NIGHT_THIRD),
+                    approx(PREFERRED, NIGHT_THIRD),
                     approx(MAKRUH, VirtueBoundary.MinutesBeforeNextFajr(DAWN_MINUTES)),
                 )
             else -> emptyList()
@@ -165,7 +170,7 @@ object VirtueRules {
             Prayer.FAJR -> listOf(approx(EXCUSE, VirtueBoundary.MinutesBeforeSunrise(DAWN_MINUTES)))
             Prayer.ASR -> listOf(exact(PREFERRED, VirtueBoundary.DoubleShadow), approx(EXCUSE, YELLOWING))
             Prayer.MAGHRIB -> listOf(approx(EXCUSE, VirtueBoundary.MinutesAfterSunset(MALIKI_MAGHRIB_MINUTES)))
-            Prayer.ISHA -> listOf(exact(EXCUSE, NIGHT_THIRD))
+            Prayer.ISHA -> listOf(approx(EXCUSE, NIGHT_THIRD))
             else -> emptyList()
         }
 
@@ -174,7 +179,7 @@ object VirtueRules {
             // The preferred time ends at the 2× shadow; excuse-only from there.
             Prayer.ASR -> listOf(exact(EXCUSE, VirtueBoundary.DoubleShadow))
             Prayer.MAGHRIB -> listOf(approx(MAKRUH, STARS))
-            Prayer.ISHA -> listOf(exact(EXCUSE, NIGHT_THIRD))
+            Prayer.ISHA -> listOf(approx(EXCUSE, NIGHT_THIRD))
             else -> emptyList()
         }
 }

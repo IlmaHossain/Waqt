@@ -18,6 +18,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.PrayerVirtue
+import com.aimers.waqt.core.domain.model.VirtueBoundary
+import com.aimers.waqt.core.domain.model.VirtueKind
+import com.aimers.waqt.core.domain.model.VirtueMarker
 import com.aimers.waqt.core.ui.PrayerVirtueSheetContent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -139,8 +143,9 @@ class HomeScreenTest {
     fun FR_PT_09_rows_showTheSchoolsMakruhTimes_withAboutWhenApproximate() {
         show(HomeUiState.Ready(todayState()))
         // Hanafi (default): Asr and Maghrib are approximate, Isha's night fractions are not.
-        compose.onAllNodes(hasText("Makruh from about", substring = true)).assertCountEquals(2)
-        compose.onNode(hasText("Preferred until", substring = true)).assertExists()
+        // Hanafi (default): Asr, Maghrib and Isha are all approximate until a scholar confirms them.
+        compose.onAllNodes(hasText("Makruh from about", substring = true)).assertCountEquals(3)
+        compose.onNode(hasText("Preferred until about", substring = true)).assertExists()
         // Fajr and Dhuhr have no makruh part for Hanafi, so only three info buttons.
         compose.onAllNodes(hasContentDescription("preferred and makruh times", substring = true)).assertCountEquals(3)
     }
@@ -173,6 +178,29 @@ class HomeScreenTest {
 
     @Test
     fun FR_PT_09_infoSheet_hasNoScholarNoteWhenEveryTimeIsConfirmed() {
+        // Hanbali Asr: excuse-only from the 2x shadow, taken straight from the texts.
+        val today = todayState()
+        val confirmed =
+            PrayerVirtue(
+                Prayer.ASR,
+                listOf(
+                    VirtueMarker(
+                        VirtueKind.EXCUSE_ONLY_FROM,
+                        today.times[Prayer.ASR].start.plusSeconds(45 * 60),
+                        VirtueBoundary.DoubleShadow,
+                        needsScholarReview = false,
+                    ),
+                ),
+            )
+        compose.setContent {
+            WaqtTheme(darkTheme = false) { PrayerVirtueSheetContent("Asr", confirmed, today.location.zoneId) }
+        }
+        compose.onNode(hasText("twice its object", substring = true)).assertExists()
+        compose.onNodeWithText("Waiting for a scholar's check").assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_PT_09_ishaSheet_showsTheScholarNote() {
         val today = todayState()
         compose.setContent {
             WaqtTheme(darkTheme = false) {
@@ -180,7 +208,7 @@ class HomeScreenTest {
             }
         }
         compose.onNode(hasText("A third of the way through the night", substring = true)).assertExists()
-        compose.onNodeWithText("Waiting for a scholar's check").assertDoesNotExist()
+        compose.onNodeWithText("Waiting for a scholar's check").assertExists()
     }
 
     @Test
