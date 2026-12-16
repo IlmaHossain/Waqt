@@ -45,5 +45,5 @@
     <string name="home_virtue_info">%1$s-এর উত্তম ও মাকরূহ সময় সম্পর্কে</string>
     <string name="home_virtue_sheet_title">%1$s: উত্তম ও মাকরূহ সময়</string>
     <string name="home_table_show_makruh">আসরের মাকরূহ সময় দেখান</string>
-    <string name="home_table_asr_makruh">আসর মাকরূহ</string>
+    <string name="home_table_asr_makruh">মাকরূহ</string>
 </resources>

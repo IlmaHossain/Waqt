@@ -141,10 +141,11 @@ private fun Table(
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
             .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 8.dp),
     ) {
-        val width = maxOf(maxWidth, (MIN_TABLE_WIDTH + if (showMakruh) MAKRUH_COLUMN_WIDTH else 0.dp) * fontScale)
+        // With the makruh column on, Sunrise (not a prayer; Home still shows it) makes room for it.
+        val width = maxOf(maxWidth, MIN_TABLE_WIDTH * fontScale)
         Column(Modifier.horizontalScroll(rememberScrollState()).width(width)) {
             val weekdays = stringArrayResource(R.array.home_weekdays_short)
-            val names = Prayer.entries.map { it.label() }
+            val names = columns(showMakruh).map { it.label() }
             TableRow(
                 date = stringResource(R.string.home_table_date),
                 day = "",
@@ -178,7 +179,7 @@ private fun DayRow(
             ?.takeIf { showMakruh }
             ?.let { formatter.timeShort(it.at, state.location.zoneId) }
     val shape = RoundedCornerShape(6.dp)
-    val times = Prayer.entries.map { formatter.timeShort(day[it].start, state.location.zoneId) }
+    val times = columns(showMakruh).map { formatter.timeShort(day[it].start, state.location.zoneId) }
     val makruhLabel = stringResource(R.string.home_table_asr_makruh)
     val spoken =
         formatter.gregorianDate(
@@ -232,6 +233,7 @@ private fun TableRow(
     asrColor: Color = color,
     extra: String? = null,
 ) {
+    val asrIndex = if (extra != null) Prayer.ASR.ordinal - 1 else Prayer.ASR.ordinal
     val style =
         MaterialTheme.typography.bodySmall.copy(
             fontSize = if (day.isEmpty()) 11.sp else 12.sp,
@@ -243,14 +245,12 @@ private fun TableRow(
             Text(date, style = style, color = color, maxLines = 1)
             if (day.isNotEmpty()) Text(" $day", style = style.copy(fontSize = 10.sp), color = dayColor, maxLines = 1)
         }
-        times.forEachIndexed { i, it ->
+        times.forEachIndexed { i, time ->
             Text(
-                it,
+                time,
                 style = style,
                 color =
-                    if (i ==
-                        Prayer.ASR.ordinal
-                    ) {
+                    if (i == asrIndex) {
                         asrColor
                     } else {
                         color
@@ -276,6 +276,10 @@ private fun TableRow(
 }
 
 private val MIN_TABLE_WIDTH = 354.dp
-private val MAKRUH_COLUMN_WIDTH = 76.dp
-private const val MAKRUH_WEIGHT = 1.5f
+
+/** The time columns: every time, or without Sunrise when the makruh column is shown. */
+private fun columns(showMakruh: Boolean): List<Prayer> =
+    if (showMakruh) Prayer.entries - Prayer.SUNRISE else Prayer.entries
+
+private const val MAKRUH_WEIGHT = 1.2f
 private const val DATE_WEIGHT = 1.2f

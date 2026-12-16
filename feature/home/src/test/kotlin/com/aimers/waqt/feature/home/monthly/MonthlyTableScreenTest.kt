@@ -10,16 +10,22 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.calculation.AdhanPrayerTimeCalculator
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.Madhab
+import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.VirtueKind
+import com.aimers.waqt.core.domain.model.VirtueMarker
+import com.aimers.waqt.core.domain.model.VirtueRules
 import com.aimers.waqt.core.domain.usecase.GetMonthPrayerTimesUseCase
 import com.aimers.waqt.feature.home.dhakaLocation
 import org.junit.Assert.assertEquals
@@ -142,5 +148,29 @@ class MonthlyTableScreenTest {
         show(state(), fontScale = 2f)
         compose.onNodeWithText("Date").assertExists()
         compose.onAllNodes(hasContentDescription("December 2026, Fajr ", substring = true)).assertCountEquals(31)
+    }
+
+    @Test
+    fun FR_PT_09_makruhColumn_replacesSunriseWhenSwitchedOn() {
+        val base = state()
+        val withMakruh =
+            base.copy(
+                asrDisliked =
+                    base.days.associate { day ->
+                        day.date to
+                            VirtueMarker(
+                                VirtueKind.MAKRUH_FROM,
+                                day[Prayer.MAGHRIB].start.minusSeconds(25 * 60),
+                                VirtueRules.YELLOWING,
+                                needsScholarReview = true,
+                            )
+                    },
+            )
+        show(withMakruh)
+        compose.onNodeWithText("Makruh").assertDoesNotExist()
+        compose.onNode(isToggleable()).performClick()
+        compose.onNodeWithText("Makruh").assertExists()
+        compose.onNodeWithText("Sunrise").assertDoesNotExist()
+        compose.onNodeWithText("Waiting for a scholar's check").performScrollTo().assertExists()
     }
 }
