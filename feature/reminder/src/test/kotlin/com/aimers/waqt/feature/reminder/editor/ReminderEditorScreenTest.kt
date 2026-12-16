@@ -22,6 +22,7 @@ import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.ReminderTrigger
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.ResolveReminderTimeUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -67,6 +68,10 @@ class ReminderEditorScreenTest {
         playOnSilent = playOnSilent,
     )
 
+    private val asrVirtue =
+        GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator())(times, dhaka, CalculationSettings())
+            .first { it.prayer == Prayer.ASR }
+
     private fun state(rule: ReminderRule?) =
         ReminderEditorUiState(
             prayer = Prayer.ASR,
@@ -74,6 +79,7 @@ class ReminderEditorScreenTest {
             window = window,
             times = times,
             resolved = rule?.let { ResolveReminderTimeUseCase()(window, it, dhaka.zoneId) },
+            virtue = asrVirtue,
         )
 
     private fun show(state: ReminderEditorUiState) {
@@ -229,5 +235,19 @@ class ReminderEditorScreenTest {
     fun whileLoading_saveIsDisabled() {
         show(ReminderEditorUiState(prayer = Prayer.ASR))
         compose.onNodeWithText("Save reminder").assertIsNotEnabled()
+    }
+
+    @Test
+    fun FR_PT_09_windowBar_showsTheMakruhStart_andNoNoteBeforeIt() {
+        show(state(rule()))
+        compose.onNode(hasText("Makruh from about", substring = true)).assertExists()
+        compose.onNode(hasText("in the makruh time", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun FR_PT_09_reminderInTheMakruhTime_showsAGentleNote_andCanStillBeSaved() {
+        show(state(rule(trigger = ReminderTrigger.BeforeEnd(5))))
+        compose.onNode(hasText("in the makruh time", substring = true)).performScrollTo().assertExists()
+        compose.onNodeWithText("Save reminder").assertIsEnabled()
     }
 }

@@ -11,6 +11,7 @@ import com.aimers.waqt.core.domain.model.GeoLocation
 import com.aimers.waqt.core.domain.model.HijriDate
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.PrayerReminder
+import com.aimers.waqt.core.domain.model.PrayerVirtue
 import com.aimers.waqt.core.domain.model.PrayerWindow
 import com.aimers.waqt.core.domain.model.RamadanTimes
 import com.aimers.waqt.core.domain.model.ReminderRule
@@ -43,6 +44,7 @@ class ObserveTodayUseCase
         private val getPrayerTimesForDate: GetPrayerTimesForDateUseCase,
         private val getHijriDate: GetHijriDateUseCase,
         private val resolveReminderTime: ResolveReminderTimeUseCase,
+        private val getPrayerVirtues: GetPrayerVirtuesUseCase,
         private val clock: Clock,
     ) {
         private data class Inputs(
@@ -89,6 +91,7 @@ class ObserveTodayUseCase
                             moment = prayerMomentAt(now, day.windows),
                             hijriDate = hijri,
                             reminders = day.reminders,
+                            virtues = day.virtues,
                             ramadan = ramadanTimes(now, hijri, day.windows),
                         ),
                     )
@@ -101,6 +104,7 @@ class ObserveTodayUseCase
             val times: DailyPrayerTimes,
             val windows: List<PrayerWindow>,
             val reminders: Map<Prayer, PrayerReminder>,
+            val virtues: Map<Prayer, PrayerVirtue>,
         )
 
         private fun buildDay(
@@ -131,7 +135,8 @@ class ObserveTodayUseCase
                             },
                     )
                 }
-            return DayCache(times, windows, reminders)
+            val virtues = getPrayerVirtues(times, location, inputs.settings).associateBy { it.prayer }
+            return DayCache(times, windows, reminders, virtues)
         }
 
         private companion object {

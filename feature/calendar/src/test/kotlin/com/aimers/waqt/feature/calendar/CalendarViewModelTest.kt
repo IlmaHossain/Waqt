@@ -19,6 +19,7 @@ import com.aimers.waqt.core.domain.repository.ReminderRuleRepository
 import com.aimers.waqt.core.domain.usecase.GetHijriDateUseCase
 import com.aimers.waqt.core.domain.usecase.GetMonthCalendarUseCase
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.GetUpcomingEventsUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveAppPreferencesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveTodayUseCase
@@ -91,6 +92,7 @@ class CalendarViewModelTest {
                 times,
                 GetHijriDateUseCase(times),
                 ResolveReminderTimeUseCase(),
+                GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
                 clock,
             )
         return CalendarViewModel(

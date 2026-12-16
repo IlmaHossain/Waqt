@@ -74,7 +74,27 @@
 
     <!-- মাযহাব -->
     <string name="madhab_hanafi">হানাফি</string>
-    <string name="madhab_shafi">শাফেয়ি, মালেকি, হাম্বলি</string>
+    <string name="madhab_shafi">শাফেয়ি</string>
+    <string name="madhab_maliki">মালেকি</string>
+    <string name="madhab_hanbali">হাম্বলি</string>
+    <!-- TODO(SRS-question): native-speaker review (T106) for the FR-PT-09 strings below. -->
+    <string name="virtue_preferred_until">উত্তম সময় %1$s পর্যন্ত</string>
+    <string name="virtue_preferred_until_approx">উত্তম সময় আনুমানিক %1$s পর্যন্ত</string>
+    <string name="virtue_makruh_from">মাকরূহ শুরু %1$s</string>
+    <string name="virtue_makruh_from_approx">মাকরূহ শুরু আনুমানিক %1$s</string>
+    <string name="virtue_excuse_from">%1$s থেকে শুধু ওজরে</string>
+    <string name="virtue_excuse_from_approx">আনুমানিক %1$s থেকে শুধু ওজরে</string>
+    <string name="virtue_rule_yellowing">সূর্য হলুদ হয়ে এলে, সূর্যাস্তের প্রায় ২০–২৫ মিনিট আগে।</string>
+    <string name="virtue_rule_stars">সূর্যাস্তের পর আকাশে তারা দেখা দিলে।</string>
+    <string name="virtue_rule_before_sunrise">সূর্যোদয়ের %1$s মিনিট আগে, যখন ভোরের আলো উজ্জ্বল হয়।</string>
+    <string name="virtue_rule_after_sunset">সূর্যাস্তের %1$s মিনিট পর। মাগরিবের উত্তম সময় খুব অল্প।</string>
+    <string name="virtue_rule_before_fajr">ফজরের %1$s মিনিট আগে (সুবহে কাযিব)।</string>
+    <string name="virtue_rule_night_third">রাতের এক-তৃতীয়াংশ পার হলে (মাগরিব থেকে ফজর)।</string>
+    <string name="virtue_rule_night_half">রাতের অর্ধেক পার হলে (মাগরিব থেকে ফজর)।</string>
+    <string name="virtue_rule_double_shadow">যখন কোনো বস্তুর ছায়া তার দ্বিগুণ হয়।</string>
+    <string name="virtue_still_valid">এ সময়ে পড়া নামাজও আদায় হয়ে যায়। বিধানটি কোনো ওজর (যেমন ঘুম বা অসুস্থতা) ছাড়া দেরি করা নিয়ে।</string>
+    <string name="virtue_scholar_title">একজন আলেমের যাচাইয়ের অপেক্ষায়</string>
+    <string name="virtue_scholar_note">\"আনুমানিক\" লেখা সময়গুলো ক্লাসিক কিতাব থেকে আমাদের সেরা হিসাব। আমরা একজন আলেমকে এগুলো যাচাই করতে বলেছি। ততদিন আপনার স্থানীয় ইমাম ভিন্ন কিছু বললে ইমামের কথা মেনে চলুন।</string>
 
     <!-- উচ্চ অক্ষাংশের নিয়ম -->
     <string name="high_latitude_auto">স্বয়ংক্রিয়</string>

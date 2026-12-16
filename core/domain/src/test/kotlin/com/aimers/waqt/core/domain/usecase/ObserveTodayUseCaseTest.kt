@@ -13,6 +13,7 @@ import com.aimers.waqt.core.domain.FakeLocationRepository
 import com.aimers.waqt.core.domain.FakeReminderRuleRepository
 import com.aimers.waqt.core.domain.KARACHI_HANAFI
 import com.aimers.waqt.core.domain.VirtualClock
+import com.aimers.waqt.core.domain.calculation.AdhanPrayerTimeCalculator
 import com.aimers.waqt.core.domain.dhakaInstant
 import com.aimers.waqt.core.domain.getPrayerTimesForDate
 import com.aimers.waqt.core.domain.model.AdhanSound
@@ -46,6 +47,7 @@ class ObserveTodayUseCaseTest {
             getPrayerTimesForDate = getPrayerTimes,
             getHijriDate = GetHijriDateUseCase(getPrayerTimes),
             resolveReminderTime = ResolveReminderTimeUseCase(),
+            getPrayerVirtues = GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
             clock = VirtualClock(start, testScheduler),
         )
     }
@@ -147,6 +149,7 @@ class RamadanTimesTest {
             getPrayerTimesForDate = times,
             getHijriDate = GetHijriDateUseCase(times),
             resolveReminderTime = ResolveReminderTimeUseCase(),
+            getPrayerVirtues = GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
             clock = VirtualClock(at, testScheduler),
         )()
 

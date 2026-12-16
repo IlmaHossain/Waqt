@@ -16,6 +16,7 @@ import com.aimers.waqt.core.domain.repository.CalculationSettingsRepository
 import com.aimers.waqt.core.domain.repository.LocationRepository
 import com.aimers.waqt.core.domain.usecase.GetMonthPrayerTimesUseCase
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveCalculationSettingsUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveLocationUseCase
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +77,7 @@ class MonthlyTableViewModelTest {
                 },
             ),
             GetMonthPrayerTimesUseCase(calculator),
+            GetPrayerVirtuesUseCase(calculator),
             Clock.fixed(Instant.parse(instant), ZoneOffset.UTC),
             savedState,
         )

@@ -19,6 +19,7 @@ import com.aimers.waqt.core.domain.repository.LocationRepository
 import com.aimers.waqt.core.domain.repository.ReminderRuleRepository
 import com.aimers.waqt.core.domain.usecase.GetHijriDateUseCase
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveTodayUseCase
 import com.aimers.waqt.core.domain.usecase.ResolveReminderTimeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +79,7 @@ internal fun todayState(
             times,
             GetHijriDateUseCase(times),
             ResolveReminderTimeUseCase(),
+            GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
             Clock.fixed(Instant.parse(instant), ZoneOffset.UTC),
         )
     return runBlocking { observeToday().first()!! }

@@ -57,4 +57,5 @@
     <string name="summary_exact">At %1$s</string>
     <string name="summary_before_end">%1$s min before end</string>
     <string name="sound_credits">Adhan: “Beautiful adhan” by Adam-synagda (CC0). Fajr adhan: “Eid al-Fitr Fajr azan at Malmö Mosque” by Islamic Center Malmö, CC BY 3.0 (creativecommons.org/licenses/by/3.0), trimmed and converted. Both from Wikimedia Commons.</string>
+    <string name="editor_in_makruh_time">This reminder is in the makruh time for your school. You can still save it; a prayer prayed then still counts.</string>
 </resources>

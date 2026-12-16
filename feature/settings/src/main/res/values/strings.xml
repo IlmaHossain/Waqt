@@ -10,8 +10,6 @@
     <string name="settings_location_manual">chosen manually</string>
     <string name="settings_method">Calculation method</string>
     <string name="settings_madhab">Madhab (Asr)</string>
-    <string name="settings_madhab_hanafi">Hanafi</string>
-    <string name="settings_madhab_shafi">Shafi\'i / others</string>
     <string name="settings_asr_shadow_2x">Asr at 2× shadow</string>
     <string name="settings_asr_shadow_1x">Asr at 1× shadow</string>
     <string name="settings_adjustments">Manual adjustments</string>

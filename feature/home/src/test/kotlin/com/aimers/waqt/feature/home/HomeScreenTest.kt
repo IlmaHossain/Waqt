@@ -6,6 +6,7 @@ package com.aimers.waqt.feature.home
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.ui.PrayerVirtueSheetContent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -131,5 +133,53 @@ class HomeScreenTest {
         show(HomeUiState.Ready(todayState()))
         compose.onNode(hasText("Monthly table")).performClick()
         assertEquals(1, monthlyTaps)
+    }
+
+    @Test
+    fun FR_PT_09_rows_showTheSchoolsMakruhTimes_withAboutWhenApproximate() {
+        show(HomeUiState.Ready(todayState()))
+        // Hanafi (default): Asr and Maghrib are approximate, Isha's night fractions are not.
+        compose.onAllNodes(hasText("Makruh from about", substring = true)).assertCountEquals(2)
+        compose.onNode(hasText("Preferred until", substring = true)).assertExists()
+        // Fajr and Dhuhr have no makruh part for Hanafi, so only three info buttons.
+        compose.onAllNodes(hasContentDescription("preferred and makruh times", substring = true)).assertCountEquals(3)
+    }
+
+    @Test
+    fun FR_PT_09_currentPrayer_saysWhenTheMakruhTimeHasBegun() {
+        show(HomeUiState.Ready(todayState(instant = "2026-12-03T16:55:00+06:00")))
+        compose.onNode(hasText("Now · makruh time", substring = true)).assertExists()
+    }
+
+    @Test
+    fun FR_PT_09_infoSheet_explainsTheRule_andAsksForAScholarsCheck() {
+        // The sheet's own window isn't visible to Robolectric; test its content directly.
+        val today = todayState()
+        compose.setContent {
+            WaqtTheme(darkTheme = false) {
+                PrayerVirtueSheetContent(
+                    "Asr: preferred and makruh times",
+                    today.virtues.getValue(Prayer.ASR),
+                    today.location.zoneId,
+                )
+            }
+        }
+        compose.onNodeWithText("Asr: preferred and makruh times").assertExists()
+        compose.onNode(hasText("Makruh from about", substring = true)).assertExists()
+        compose.onNode(hasText("When the sun turns yellow", substring = true)).assertExists()
+        compose.onNode(hasText("still counts", substring = true)).assertExists()
+        compose.onNodeWithText("Waiting for a scholar's check").assertExists()
+    }
+
+    @Test
+    fun FR_PT_09_infoSheet_hasNoScholarNoteWhenEveryTimeIsConfirmed() {
+        val today = todayState()
+        compose.setContent {
+            WaqtTheme(darkTheme = false) {
+                PrayerVirtueSheetContent("Isha", today.virtues.getValue(Prayer.ISHA), today.location.zoneId)
+            }
+        }
+        compose.onNode(hasText("A third of the way through the night", substring = true)).assertExists()
+        compose.onNodeWithText("Waiting for a scholar's check").assertDoesNotExist()
     }
 }

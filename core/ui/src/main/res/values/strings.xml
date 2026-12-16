@@ -75,7 +75,27 @@
 
     <!-- Madhab (FR-PT-03) -->
     <string name="madhab_hanafi">Hanafi</string>
-    <string name="madhab_shafi">Shafi\'i, Maliki, Hanbali</string>
+    <string name="madhab_shafi">Shafi\'i</string>
+    <string name="madhab_maliki">Maliki</string>
+    <string name="madhab_hanbali">Hanbali</string>
+    <!-- Preferred / makruh / excuse-only times of each prayer (FR-PT-09) -->
+    <string name="virtue_preferred_until">Preferred until %1$s</string>
+    <string name="virtue_preferred_until_approx">Preferred until about %1$s</string>
+    <string name="virtue_makruh_from">Makruh from %1$s</string>
+    <string name="virtue_makruh_from_approx">Makruh from about %1$s</string>
+    <string name="virtue_excuse_from">Only with an excuse from %1$s</string>
+    <string name="virtue_excuse_from_approx">Only with an excuse from about %1$s</string>
+    <string name="virtue_rule_yellowing">When the sun turns yellow, about 20–25 minutes before sunset.</string>
+    <string name="virtue_rule_stars">When the stars come out after sunset.</string>
+    <string name="virtue_rule_before_sunrise">%1$s minutes before sunrise, when the dawn turns bright.</string>
+    <string name="virtue_rule_after_sunset">%1$s minutes after sunset. Maghrib\'s preferred time is short.</string>
+    <string name="virtue_rule_before_fajr">%1$s minutes before Fajr (the false dawn).</string>
+    <string name="virtue_rule_night_third">A third of the way through the night (Maghrib to Fajr).</string>
+    <string name="virtue_rule_night_half">Halfway through the night (Maghrib to Fajr).</string>
+    <string name="virtue_rule_double_shadow">When a shadow is twice its object\'s height.</string>
+    <string name="virtue_still_valid">A prayer prayed in this time still counts. The ruling is about delaying it without a good reason, such as sleep or illness.</string>
+    <string name="virtue_scholar_title">Waiting for a scholar\'s check</string>
+    <string name="virtue_scholar_note">Times marked \"about\" are our best estimate from the classical books. We\'ve asked a scholar to confirm them. Until then, if your local imam says otherwise, please follow your imam.</string>
 
     <!-- High-latitude rule (FR-PT-04) -->
     <string name="high_latitude_auto">Automatic</string>

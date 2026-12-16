@@ -6,6 +6,8 @@ package com.aimers.waqt.core.domain.usecase
 
 import com.aimers.waqt.core.domain.model.AdhanSound
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
+import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.PrayerVirtue
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.repository.CalculationSettingsRepository
 import com.aimers.waqt.core.domain.repository.LocationRepository
@@ -39,10 +41,20 @@ class ObserveTodayTimesUseCase
         private val locationRepository: LocationRepository,
         private val calculationSettingsRepository: CalculationSettingsRepository,
         private val getTodayPrayerTimes: GetTodayPrayerTimesUseCase,
+        private val getPrayerVirtues: GetPrayerVirtuesUseCase,
     ) {
         operator fun invoke(): Flow<DailyPrayerTimes?> =
             combine(locationRepository.currentLocation, calculationSettingsRepository.settings) { location, settings ->
                 location?.let { getTodayPrayerTimes(it, settings) }
+            }
+
+        /** Today's windows plus each prayer's makruh times by school (FR-PT-09), for the editor. */
+        fun withVirtues(): Flow<Pair<DailyPrayerTimes, Map<Prayer, PrayerVirtue>>?> =
+            combine(locationRepository.currentLocation, calculationSettingsRepository.settings) { location, settings ->
+                location?.let {
+                    val times = getTodayPrayerTimes(it, settings)
+                    times to getPrayerVirtues(times, it, settings).associateBy { virtue -> virtue.prayer }
+                }
             }
     }
 

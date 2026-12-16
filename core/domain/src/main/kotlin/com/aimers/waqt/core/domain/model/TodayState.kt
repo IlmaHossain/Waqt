@@ -18,6 +18,8 @@ data class TodayState(
     val moment: PrayerMoment,
     val hijriDate: HijriDate,
     val reminders: Map<Prayer, PrayerReminder>,
+    /** Preferred / makruh / excuse-only times of each obligatory prayer, by school (FR-PT-09). */
+    val virtues: Map<Prayer, PrayerVirtue> = emptyMap(),
     /** Set while the (Maghrib-aware) Hijri month is Ramadan (FR-HOME-08). */
     val ramadan: RamadanTimes? = null,
 ) {

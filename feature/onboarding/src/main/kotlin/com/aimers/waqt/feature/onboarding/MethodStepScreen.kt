@@ -165,23 +165,27 @@ fun MethodStepScreen(
                         .padding(start = 24.dp, end = 24.dp, top = 20.dp)
                         .semantics { heading() },
             )
-            Row(
+            // Four schools in a 2 × 2 grid (FR-PT-03); one selectable group for TalkBack.
+            Column(
                 Modifier
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp)
-                    .height(IntrinsicSize.Max)
                     .selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Madhab.entries.forEach { madhab ->
-                    MadhabCard(
-                        madhab = madhab,
-                        selected = state.settings.madhab == madhab,
-                        onClick = { onSelectMadhab(madhab) },
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                    )
+                Madhab.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { madhab ->
+                            MadhabCard(
+                                madhab = madhab,
+                                selected = state.settings.madhab == madhab,
+                                onClick = { onSelectMadhab(madhab) },
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                            )
+                        }
+                    }
                 }
             }
             state.preview?.let { preview ->
@@ -261,7 +265,7 @@ private fun MadhabCard(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ShadowIllustration(longShadow = madhab == Madhab.HANAFI)
+        ShadowIllustration(longShadow = madhab.asrShadowFactor == 2)
         Text(
             stringResource(madhab.titleRes()),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp),
@@ -269,9 +273,7 @@ private fun MadhabCard(
         )
         Text(
             stringResource(
-                if (madhab ==
-                    Madhab.HANAFI
-                ) {
+                if (madhab.asrShadowFactor == 2) {
                     R.string.onboarding_hanafi_detail
                 } else {
                     R.string.onboarding_shafi_detail

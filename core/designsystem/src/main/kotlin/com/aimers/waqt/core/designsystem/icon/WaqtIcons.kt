@@ -47,6 +47,9 @@ object WaqtIcons {
             "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
         )
     }
+    val Info: ImageVector by lazy {
+        icon("info", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M12 16v-4M12 8h.01")
+    }
     val Minus: ImageVector by lazy { icon("minus", "M5 12h14") }
     val Plus: ImageVector by lazy { icon("plus", "M12 5v14M5 12h14") }
     val Close: ImageVector by lazy { icon("close", "M6 6l12 12M18 6 6 18") }

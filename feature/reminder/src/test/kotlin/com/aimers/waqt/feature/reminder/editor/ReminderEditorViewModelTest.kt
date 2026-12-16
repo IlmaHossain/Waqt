@@ -19,6 +19,7 @@ import com.aimers.waqt.core.domain.repository.CalculationSettingsRepository
 import com.aimers.waqt.core.domain.repository.LocationRepository
 import com.aimers.waqt.core.domain.repository.ReminderRuleRepository
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.GetTodayPrayerTimesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveReminderRulesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveTodayTimesUseCase
@@ -94,6 +95,7 @@ class ReminderEditorViewModelTest {
                     override suspend fun update(transform: (CalculationSettings) -> CalculationSettings) = Unit
                 },
                 GetTodayPrayerTimesUseCase(times, clock),
+                GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
             ),
             ResolveReminderTimeUseCase(),
             SaveReminderRuleUseCase(ruleRepository),

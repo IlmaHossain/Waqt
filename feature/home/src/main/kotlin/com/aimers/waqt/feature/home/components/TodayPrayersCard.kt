@@ -1,6 +1,7 @@
 // "Today's prayers" card: one row per time with start, end or status line, and an adhan
 // bell toggle (FR-HOME-03). The current prayer gets a tinted pill and the next prayer a gold
-// tile (FR-HOME-04). Dhuhr reads "Jumu'ah" on Fridays (FR-HOME-05).
+// tile (FR-HOME-04). Dhuhr reads "Jumu'ah" on Fridays (FR-HOME-05). Each prayer also shows
+// its school's preferred / makruh / excuse-only times, with an info sheet (FR-PT-09).
 
 package com.aimers.waqt.feature.home.components
 
@@ -23,6 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,10 +47,13 @@ import com.aimers.waqt.core.designsystem.theme.WaqtExtraShapes
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.Prayer
 import com.aimers.waqt.core.domain.model.TodayState
+import com.aimers.waqt.core.domain.model.VirtueKind
+import com.aimers.waqt.core.ui.PrayerVirtueSheet
 import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.core.ui.initialRes
 import com.aimers.waqt.core.ui.label
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
+import com.aimers.waqt.core.ui.summary
 import com.aimers.waqt.feature.home.R
 
 @Composable
@@ -57,6 +65,17 @@ fun TodayPrayersCard(
     modifier: Modifier = Modifier,
 ) {
     val formatter = rememberWaqtFormatter()
+    var explained by rememberSaveable { mutableStateOf<Prayer?>(null) }
+    explained?.let { prayer ->
+        today.virtues[prayer]?.let { virtue ->
+            PrayerVirtueSheet(
+                title = stringResource(R.string.home_virtue_sheet_title, prayer.label()),
+                virtue = virtue,
+                zone = today.location.zoneId,
+                onDismiss = { explained = null },
+            )
+        }
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -89,7 +108,7 @@ fun TodayPrayersCard(
             }
         }
         Prayer.entries.forEach { prayer ->
-            PrayerRow(prayer, today, formatter, onBellToggle, onEditReminder)
+            PrayerRow(prayer, today, formatter, onBellToggle, onEditReminder, onExplain = { explained = it })
         }
     }
 }
@@ -102,9 +121,11 @@ private fun PrayerRow(
     formatter: WaqtFormatter,
     onBellToggle: (Prayer, Boolean) -> Unit,
     onEditReminder: (Prayer) -> Unit,
+    onExplain: (Prayer) -> Unit,
 ) {
     val colors = WaqtTheme.colors
     val zone = today.location.zoneId
+    val virtue = today.virtues[prayer]?.takeIf { it.markers.isNotEmpty() }
     val window = today.times[prayer]
     val isCurrent = today.moment.current?.prayer == prayer
     val isNext = today.moment.next.prayer == prayer && today.moment.next.start == window.start
@@ -117,6 +138,15 @@ private fun PrayerRow(
     val subtitle =
         when {
             prayer == Prayer.SUNRISE -> stringResource(R.string.home_sunrise_note)
+            isCurrent && virtue?.isDislikedAt(today.now, window.end) == true ->
+                stringResource(
+                    if (virtue.dislikedFrom?.kind == VirtueKind.EXCUSE_ONLY_FROM) {
+                        R.string.home_row_now_excuse
+                    } else {
+                        R.string.home_row_now_makruh
+                    },
+                    ends,
+                )
             isCurrent -> stringResource(R.string.home_row_now, ends)
             isNext && customTime != null -> stringResource(R.string.home_row_next_reminder, customTime)
             isNext -> stringResource(R.string.home_row_next, ends)
@@ -132,65 +162,102 @@ private fun PrayerRow(
         }
     val nameColor = if (isCurrent) colors.primaryStrongText else MaterialTheme.colorScheme.onSurface
 
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .background(if (isCurrent) colors.primaryContainer else Color.Transparent, RoundedCornerShape(16.dp))
-            // Tap or long-press opens the reminder editor (UC-02); TalkBack gets the same as an action.
-            .combinedClickable(
-                onClick = { onEditReminder(prayer) },
-                onClickLabel = editLabel,
-                onLongClick = { onEditReminder(prayer) },
-                onLongClickLabel = editLabel,
-            ).semantics {
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(editLabel) {
-                            onEditReminder(prayer)
-                            true
-                        },
-                    )
-            }.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .background(if (isCurrent) colors.primaryContainer else Color.Transparent, RoundedCornerShape(16.dp)),
     ) {
-        Box(
+        Row(
             Modifier
-                .sizeIn(minWidth = 32.dp, minHeight = 32.dp)
-                .background(tileBackground, RoundedCornerShape(10.dp))
-                .padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .heightIn(min = if (virtue != null) 44.dp else 56.dp)
+                // Tap or long-press opens the reminder editor (UC-02); TalkBack gets the same as an action.
+                .combinedClickable(
+                    onClick = { onEditReminder(prayer) },
+                    onClickLabel = editLabel,
+                    onLongClick = { onEditReminder(prayer) },
+                    onLongClickLabel = editLabel,
+                ).semantics {
+                    customActions =
+                        listOf(
+                            CustomAccessibilityAction(editLabel) {
+                                onEditReminder(prayer)
+                                true
+                            },
+                        )
+                }.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Box(
+                Modifier
+                    .sizeIn(minWidth = 32.dp, minHeight = 32.dp)
+                    .background(tileBackground, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(prayer.initialRes()),
+                    style =
+                        MaterialTheme.typography.titleSmall.copy(
+                            fontSize =
+                                MaterialTheme.typography.bodyLarge.fontSize * 0.93f,
+                        ),
+                    color = tileText,
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, color = nameColor)
+                Text(
+                    subtitle,
+                    style =
+                        MaterialTheme.typography.labelSmall.copy(
+                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                            fontWeight = FontWeight.Normal,
+                            letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
+                        ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
-                stringResource(prayer.initialRes()),
-                style =
-                    MaterialTheme.typography.titleSmall.copy(
-                        fontSize =
-                            MaterialTheme.typography.bodyLarge.fontSize * 0.93f,
-                    ),
-                color = tileText,
+                formatter.time(window.start, zone),
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                color = nameColor,
             )
+            BellToggle(prayer = prayer, name = name, enabled = reminder.rule.enabled, onToggle = onBellToggle)
         }
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, color = nameColor)
-            Text(
-                subtitle,
-                style =
-                    MaterialTheme.typography.labelSmall.copy(
-                        fontSize = MaterialTheme.typography.labelMedium.fontSize,
-                        fontWeight = FontWeight.Normal,
-                        letterSpacing = MaterialTheme.typography.labelSmall.letterSpacing,
-                    ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        // Preferred / makruh / excuse-only times on their own full-width line; tap for the explanation.
+        virtue?.summary(formatter, zone)?.let { line ->
+            val explain = stringResource(R.string.home_virtue_info, name)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClickLabel = explain) { onExplain(prayer) }
+                    .semantics { contentDescription = "$line. $explain" }
+                    // Text sits right under the subtitle; the rest of the 48 dp target is below it.
+                    .padding(start = 56.dp, end = 16.dp, bottom = 14.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    line,
+                    style =
+                        MaterialTheme.typography.labelSmall.copy(
+                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
+                            fontWeight = FontWeight.Normal,
+                        ),
+                    color = colors.onAccentContainer,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Icon(
+                    WaqtIcons.Info,
+                    contentDescription = null,
+                    tint = colors.onAccentContainer,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
-        Text(
-            formatter.time(window.start, zone),
-            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-            color = nameColor,
-        )
-        BellToggle(prayer = prayer, name = name, enabled = reminder.rule.enabled, onToggle = onBellToggle)
     }
 }
 

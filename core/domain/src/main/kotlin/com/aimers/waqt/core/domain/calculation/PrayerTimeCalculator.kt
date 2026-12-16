@@ -20,6 +20,19 @@ interface PrayerTimeCalculator {
         location: GeoLocation,
         settings: CalculationSettings,
     ): Map<Prayer, Instant>
+
+    /**
+     * When the sun's centre reaches [altitudeDegrees] (geometric, negative below the horizon) on
+     * [date] at [location], after solar noon if [afternoon], else before it. Used for the
+     * makruh boundaries (FR-PT-09).
+     * @return `null` if the sun never reaches that altitude that day (high latitudes).
+     */
+    fun timeAtSunAltitude(
+        date: LocalDate,
+        location: GeoLocation,
+        altitudeDegrees: Double,
+        afternoon: Boolean,
+    ): Instant?
 }
 
 class PrayerTimesUnavailableException(

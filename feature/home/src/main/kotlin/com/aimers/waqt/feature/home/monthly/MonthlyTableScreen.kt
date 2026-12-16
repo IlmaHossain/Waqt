@@ -19,18 +19,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -42,12 +48,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimers.waqt.core.designsystem.component.WaqtTopBar
 import com.aimers.waqt.core.designsystem.theme.WaqtTheme
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
-import com.aimers.waqt.core.domain.model.Madhab
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.ui.ScholarReviewNote
 import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.core.ui.label
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import com.aimers.waqt.core.ui.shortTitleRes
+import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.home.R
 
 @Composable
@@ -74,16 +81,7 @@ fun MonthlyTableScreen(
         )
         if (state == null) return@Column
         Column(Modifier.verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars)) {
-            val madhab =
-                stringResource(
-                    if (state.settings.madhab ==
-                        Madhab.HANAFI
-                    ) {
-                        R.string.home_madhab_hanafi
-                    } else {
-                        R.string.home_madhab_shafi
-                    },
-                )
+            val madhab = stringResource(state.settings.madhab.titleRes())
             val subtitle =
                 listOfNotNull(
                     state.location.name?.forLanguage(formatter.language),
@@ -96,7 +94,29 @@ fun MonthlyTableScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 68.dp, end = 20.dp),
             )
-            Table(state, formatter)
+            var showMakruh by rememberSaveable { mutableStateOf(false) }
+            if (state.asrDisliked.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = showMakruh, role = Role.Switch, onValueChange = { showMakruh = it })
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.home_table_show_makruh),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = showMakruh, onCheckedChange = null)
+                }
+            }
+            Table(state, formatter, showMakruh)
+            if (showMakruh && state.asrDisliked.values.any { it.needsScholarReview }) {
+                ScholarReviewNote(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp))
+            }
             Text(
                 stringResource(R.string.home_table_footnote),
                 style = MaterialTheme.typography.bodySmall,
@@ -111,6 +131,7 @@ fun MonthlyTableScreen(
 private fun Table(
     state: MonthlyTableUiState,
     formatter: WaqtFormatter,
+    showMakruh: Boolean,
 ) {
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(
@@ -120,7 +141,7 @@ private fun Table(
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
             .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 8.dp),
     ) {
-        val width = maxOf(maxWidth, MIN_TABLE_WIDTH * fontScale)
+        val width = maxOf(maxWidth, (MIN_TABLE_WIDTH + if (showMakruh) MAKRUH_COLUMN_WIDTH else 0.dp) * fontScale)
         Column(Modifier.horizontalScroll(rememberScrollState()).width(width)) {
             val weekdays = stringArrayResource(R.array.home_weekdays_short)
             val names = Prayer.entries.map { it.label() }
@@ -133,9 +154,10 @@ private fun Table(
                 modifier = Modifier.heightIn(min = 34.dp),
                 // Asr stands out in the design: its time depends on the madhab.
                 asrColor = WaqtTheme.colors.onAccentContainer,
+                extra = if (showMakruh) stringResource(R.string.home_table_asr_makruh) else null,
             )
             state.days.forEach { day ->
-                DayRow(day, state, formatter, weekdays[day.date.dayOfWeek.value - 1], names)
+                DayRow(day, state, formatter, weekdays[day.date.dayOfWeek.value - 1], names, showMakruh)
             }
         }
     }
@@ -148,16 +170,26 @@ private fun DayRow(
     formatter: WaqtFormatter,
     weekday: String,
     names: List<String>,
+    showMakruh: Boolean,
 ) {
     val today = day.date == state.today
+    val makruh =
+        state.asrDisliked[day.date]
+            ?.takeIf { showMakruh }
+            ?.let { formatter.timeShort(it.at, state.location.zoneId) }
     val shape = RoundedCornerShape(6.dp)
     val times = Prayer.entries.map { formatter.timeShort(day[it].start, state.location.zoneId) }
+    val makruhLabel = stringResource(R.string.home_table_asr_makruh)
     val spoken =
-        formatter.gregorianDate(day.date) + ", " + names.zip(times).joinToString(", ") { (name, time) -> "$name $time" }
+        formatter.gregorianDate(
+            day.date,
+        ) + ", " + names.zip(times).joinToString(", ") { (name, time) -> "$name $time" } +
+            (makruh?.let { ", $makruhLabel $it" } ?: "")
     TableRow(
         date = formatter.number(day.date.dayOfMonth),
         day = weekday,
         times = times,
+        extra = makruh ?: if (showMakruh) "–" else null,
         bold = today,
         color = if (today) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         dayColor =
@@ -198,6 +230,7 @@ private fun TableRow(
     modifier: Modifier = Modifier,
     dayColor: Color = color,
     asrColor: Color = color,
+    extra: String? = null,
 ) {
     val style =
         MaterialTheme.typography.bodySmall.copy(
@@ -228,8 +261,21 @@ private fun TableRow(
                 modifier = Modifier.weight(1f),
             )
         }
+        if (extra != null) {
+            Text(
+                extra,
+                style = style,
+                color = asrColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(MAKRUH_WEIGHT),
+            )
+        }
     }
 }
 
 private val MIN_TABLE_WIDTH = 354.dp
+private val MAKRUH_COLUMN_WIDTH = 76.dp
+private const val MAKRUH_WEIGHT = 1.5f
 private const val DATE_WEIGHT = 1.2f

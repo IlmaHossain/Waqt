@@ -183,9 +183,14 @@ class OnboardingScreensTest {
         val chosen = mutableListOf<Madhab>()
         show { MethodStepScreen(methodState(Madhab.HANAFI), {}, {}, {}, { chosen += it }, {}) }
         compose.onNodeWithText("Hanafi").performScrollTo().assertIsSelected()
-        compose.onNodeWithText("Shafi'i, Maliki, Hanbali").performScrollTo().assertIsNotSelected()
-        click("Shafi'i, Maliki, Hanbali")
-        assertEquals(listOf(Madhab.SHAFI), chosen)
+        listOf(
+            "Shafi'i",
+            "Maliki",
+            "Hanbali",
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsNotSelected() }
+        click("Shafi'i")
+        click("Hanbali")
+        assertEquals(listOf(Madhab.SHAFI, Madhab.HANBALI), chosen)
     }
 
     @Test

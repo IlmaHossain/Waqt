@@ -1,5 +1,6 @@
 // Monthly timetable state (FR-HOME-06): every prayer start for the month holding the requested
-// date (or today), in the location's zone, with the method and madhab shown in the header.
+// date (or today), in the location's zone, with the method and madhab shown in the header,
+// plus each day's Asr makruh time for the optional column (FR-PT-09).
 
 package com.aimers.waqt.feature.home.monthly
 
@@ -9,7 +10,10 @@ import androidx.lifecycle.viewModelScope
 import com.aimers.waqt.core.domain.model.CalculationSettings
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
 import com.aimers.waqt.core.domain.model.GeoLocation
+import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.VirtueMarker
 import com.aimers.waqt.core.domain.usecase.GetMonthPrayerTimesUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveCalculationSettingsUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveLocationUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +35,8 @@ data class MonthlyTableUiState(
     val location: GeoLocation,
     val settings: CalculationSettings,
     val days: List<DailyPrayerTimes>,
+    /** When delaying Asr becomes makruh (or excuse-only) each day, by school (FR-PT-09). */
+    val asrDisliked: Map<LocalDate, VirtueMarker> = emptyMap(),
 )
 
 @HiltViewModel
@@ -40,6 +46,7 @@ class MonthlyTableViewModel
         observeLocation: ObserveLocationUseCase,
         observeSettings: ObserveCalculationSettingsUseCase,
         getMonthPrayerTimes: GetMonthPrayerTimesUseCase,
+        getPrayerVirtues: GetPrayerVirtuesUseCase,
         clock: Clock,
         savedState: SavedStateHandle,
     ) : ViewModel() {
@@ -50,13 +57,22 @@ class MonthlyTableViewModel
             combine(observeLocation.location.filterNotNull(), observeSettings()) { location, settings ->
                 val today = clock.instant().atZone(location.zoneId).toLocalDate()
                 val month = YearMonth.from(requested ?: today)
+                val days = getMonthPrayerTimes(month, location, settings)
                 MonthlyTableUiState(
                     month = month,
                     today = today,
                     focused = requested?.takeIf { it != today },
                     location = location,
                     settings = settings,
-                    days = getMonthPrayerTimes(month, location, settings),
+                    days = days,
+                    asrDisliked =
+                        days
+                            .mapNotNull { day ->
+                                getPrayerVirtues(day, location, settings)
+                                    .first { it.prayer == Prayer.ASR }
+                                    .dislikedFrom
+                                    ?.let { day.date to it }
+                            }.toMap(),
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

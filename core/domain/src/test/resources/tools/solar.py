@@ -36,7 +36,8 @@ def asr(d, factor):
         t = dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=trn + H*60)
     return t
 loc = lambda t: (t + dt.timedelta(hours=TZ)).strftime("%H:%M:%S")
-for s in ["2026-09-20","2026-09-21","2026-09-22"]:
-    d = dt.date.fromisoformat(s); print(s, "transit", loc(transit(d)))
-for s in ["2026-09-01","2026-09-02","2026-09-05","2026-09-10","2026-09-28","2026-10-05","2026-10-17","2026-12-03"]:
-    d = dt.date.fromisoformat(s); print(s, "asr shafi", loc(asr(d,1)), " hanafi", loc(asr(d,2)))
+if __name__ == "__main__":
+    for s in ["2026-09-20","2026-09-21","2026-09-22"]:
+        d = dt.date.fromisoformat(s); print(s, "transit", loc(transit(d)))
+    for s in ["2026-09-01","2026-09-02","2026-09-05","2026-09-10","2026-09-28","2026-10-05","2026-10-17","2026-12-03"]:
+        d = dt.date.fromisoformat(s); print(s, "asr shafi", loc(asr(d,1)), " hanafi", loc(asr(d,2)))

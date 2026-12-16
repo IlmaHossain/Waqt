@@ -62,6 +62,7 @@ import com.aimers.waqt.core.domain.model.ReminderTrigger
 import com.aimers.waqt.core.ui.WaqtFormatter
 import com.aimers.waqt.core.ui.label
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
+import com.aimers.waqt.core.ui.summary
 import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.reminder.R
 import com.aimers.waqt.feature.reminder.components.MinutesStepper
@@ -191,6 +192,18 @@ fun ReminderEditorScreen(
                 }
                 if (rule != null && window != null && times != null) {
                     WindowBar(state, formatter)
+                    if (state.remindsInDislikedTime) {
+                        Text(
+                            stringResource(R.string.editor_in_makruh_time),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onWarningContainer,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(colors.warningContainer, RoundedCornerShape(12.dp))
+                                    .padding(12.dp),
+                        )
+                    }
                     Column {
                         Text(
                             stringResource(R.string.editor_when),
@@ -320,10 +333,22 @@ private fun WindowBar(
         val track = colors.navIndicator
         val fill = MaterialTheme.colorScheme.primary
         val ring = MaterialTheme.colorScheme.surface
+        val disliked = state.virtue?.dislikedFrom
+        val dislikedFraction =
+            disliked?.let {
+                (Duration.between(window.start, it.at).seconds.toFloat() / window.duration.seconds.coerceAtLeast(1))
+                    .coerceIn(0f, 1f)
+            }
+        val band = colors.accent.copy(alpha = 0.45f)
         Canvas(Modifier.fillMaxWidth().height(20.dp)) {
             val y = size.height / 2
             val stroke = 8.dp.toPx()
             drawLine(track, Offset(stroke / 2, y), Offset(size.width - stroke / 2, y), stroke, StrokeCap.Round)
+            // The makruh / excuse-only part of the window (FR-PT-09).
+            dislikedFraction?.let { f ->
+                val x0 = stroke / 2 + (size.width - stroke) * f
+                drawLine(band, Offset(x0, y), Offset(size.width - stroke / 2, y), stroke, StrokeCap.Round)
+            }
             val x = stroke / 2 + (size.width - stroke) * fraction
             drawLine(fill, Offset(stroke / 2, y), Offset(x, y), stroke, StrokeCap.Round)
             drawCircle(ring, 10.dp.toPx(), Offset(x, y))
@@ -348,6 +373,14 @@ private fun WindowBar(
                 stringResource(R.string.editor_ends, formatter.time(window.end, zone)),
                 style = small,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        state.virtue?.summary(formatter, zone)?.let { line ->
+            Text(
+                line,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal),
+                color = colors.onAccentContainer,
+                modifier = Modifier.padding(top = 6.dp),
             )
         }
     }

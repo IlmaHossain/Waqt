@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.aimers.waqt.core.domain.model.AdhanSound
 import com.aimers.waqt.core.domain.model.DailyPrayerTimes
 import com.aimers.waqt.core.domain.model.Prayer
+import com.aimers.waqt.core.domain.model.PrayerVirtue
 import com.aimers.waqt.core.domain.model.PrayerWindow
 import com.aimers.waqt.core.domain.model.ReminderRule
 import com.aimers.waqt.core.domain.model.ReminderTrigger
@@ -46,7 +47,17 @@ data class ReminderEditorUiState(
     val window: PrayerWindow? = null,
     val times: DailyPrayerTimes? = null,
     val resolved: ResolvedReminder? = null,
+    /** This prayer's preferred / makruh / excuse-only times by school (FR-PT-09). */
+    val virtue: PrayerVirtue? = null,
 ) {
+    /** The resolved reminder falls in the makruh or excuse-only part of the window. */
+    val remindsInDislikedTime: Boolean
+        get() {
+            val at = resolved?.triggerAt ?: return false
+            val end = window?.end ?: return false
+            return rule?.enabled == true && virtue?.isDislikedAt(at, end) == true
+        }
+
     val mode: TriggerMode
         get() =
             when (rule?.trigger) {
@@ -69,7 +80,7 @@ class ReminderEditorViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         observeRules: ObserveReminderRulesUseCase,
-        observeTodayTimes: ObserveTodayTimesUseCase,
+        private val observeTodayTimes: ObserveTodayTimesUseCase,
         private val resolveReminderTime: ResolveReminderTimeUseCase,
         private val saveReminderRule: SaveReminderRuleUseCase,
     ) : ViewModel() {
@@ -81,13 +92,15 @@ class ReminderEditorViewModel
         val savedEvents: Flow<Unit> = saved.receiveAsFlow()
 
         val uiState: StateFlow<ReminderEditorUiState> =
-            combine(draft, observeTodayTimes()) { rule, times ->
+            combine(draft, observeTodayTimes.withVirtues()) { rule, today ->
+                val times = today?.first
                 val window = times?.get(prayer)
                 ReminderEditorUiState(
                     prayer = prayer,
                     rule = rule,
                     window = window,
                     times = times,
+                    virtue = today?.second?.get(prayer),
                     resolved =
                         if (rule != null &&
                             window != null

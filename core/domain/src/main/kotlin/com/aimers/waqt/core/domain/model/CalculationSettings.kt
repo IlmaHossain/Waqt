@@ -3,13 +3,19 @@
 
 package com.aimers.waqt.core.domain.model
 
-/** Asr juristic method (FR-PT-03). */
-enum class Madhab {
-    /** Shadow length = 2× object height. */
-    HANAFI,
-
-    /** Shafi'i / Maliki / Hanbali: shadow length = 1× object height. */
-    SHAFI,
+/**
+ * The user's school (FR-PT-03). It sets the Asr shadow factor and which parts of each prayer's
+ * window are preferred, makruh or excuse-only (FR-PT-09). Stored by [name]; `SHAFI` keeps its
+ * pre-v1.2 name so existing settings still read as Shafi'i.
+ */
+enum class Madhab(
+    /** Asr starts when a shadow is this many times its object's height (plus its noon shadow). */
+    val asrShadowFactor: Int,
+) {
+    HANAFI(asrShadowFactor = 2),
+    SHAFI(asrShadowFactor = 1),
+    MALIKI(asrShadowFactor = 1),
+    HANBALI(asrShadowFactor = 1),
 }
 
 /** Calculation methods (FR-PT-02). [CUSTOM] uses [CalculationSettings.customFajrAngle] and [CalculationSettings.customIshaAngle]. */

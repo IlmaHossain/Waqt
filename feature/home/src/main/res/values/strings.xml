@@ -36,10 +36,14 @@
     <string name="home_monthly_table">Monthly table</string>
     <string name="home_table_date">Date</string>
     <string name="home_method">%1$s method</string>
-    <string name="home_madhab_hanafi">Hanafi</string>
-    <string name="home_madhab_shafi">Shafi\'i</string>
     <string name="home_table_footnote">Calculated on your phone · times may differ by a minute from printed calendars</string>
     <string-array name="home_weekdays_short">
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
+    <string name="home_row_now_makruh">Now · makruh time · ends %1$s</string>
+    <string name="home_row_now_excuse">Now · only with an excuse · ends %1$s</string>
+    <string name="home_virtue_info">About %1$s\'s preferred and makruh times</string>
+    <string name="home_virtue_sheet_title">%1$s: preferred and makruh times</string>
+    <string name="home_table_show_makruh">Show when Asr becomes makruh</string>
+    <string name="home_table_asr_makruh">Asr makruh</string>
 </resources>

@@ -96,6 +96,8 @@ fun Madhab.titleRes(): Int =
     when (this) {
         Madhab.HANAFI -> R.string.madhab_hanafi
         Madhab.SHAFI -> R.string.madhab_shafi
+        Madhab.MALIKI -> R.string.madhab_maliki
+        Madhab.HANBALI -> R.string.madhab_hanbali
     }
 
 @StringRes

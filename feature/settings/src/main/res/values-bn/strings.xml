@@ -10,8 +10,6 @@
     <string name="settings_location_manual">নিজে বেছে নেওয়া</string>
     <string name="settings_method">হিসাবের পদ্ধতি</string>
     <string name="settings_madhab">মাযহাব (আসর)</string>
-    <string name="settings_madhab_hanafi">হানাফি</string>
-    <string name="settings_madhab_shafi">শাফেয়ি / অন্যান্য</string>
     <string name="settings_asr_shadow_2x">ছায়া দ্বিগুণ হলে আসর</string>
     <string name="settings_asr_shadow_1x">ছায়া সমান হলে আসর</string>
     <string name="settings_adjustments">নিজে সময় সমন্বয়</string>

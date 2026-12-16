@@ -7,6 +7,7 @@ package com.aimers.waqt.feature.settings
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -160,15 +161,29 @@ class SettingsScreenTest {
     @Test
     fun FR_SET_01_madhab_shafiShowsOneTimesShadow() {
         show(state(settings = CalculationSettings(madhab = Madhab.SHAFI)))
-        compose.onNodeWithText("Shafi'i / others").performScrollTo().assertIsSelected()
+        compose.onNodeWithText("Shafi'i").performScrollTo().assertIsSelected()
         expectText("Asr at 1× shadow", substring = true)
     }
 
     @Test
     fun FR_SET_01_madhab_choosingReportsIt() {
         show(state())
-        click("Shafi'i / others")
-        assertEquals(listOf(Madhab.SHAFI), madhabs)
+        click("Shafi'i")
+        click("Maliki")
+        click("Hanbali")
+        assertEquals(listOf(Madhab.SHAFI, Madhab.MALIKI, Madhab.HANBALI), madhabs)
+    }
+
+    @Test
+    fun FR_PT_03_madhab_offersAllFourSchools() {
+        show(state(settings = CalculationSettings(madhab = Madhab.HANBALI)))
+        listOf(
+            "Hanafi",
+            "Shafi'i",
+            "Maliki",
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsNotSelected() }
+        compose.onNodeWithText("Hanbali").performScrollTo().assertIsSelected()
+        expectText("Asr at 1× shadow", substring = true)
     }
 
     @Test

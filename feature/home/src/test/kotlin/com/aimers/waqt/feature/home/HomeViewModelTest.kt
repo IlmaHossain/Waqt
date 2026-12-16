@@ -27,6 +27,7 @@ import com.aimers.waqt.core.domain.usecase.AppLanguageUseCase
 import com.aimers.waqt.core.domain.usecase.GetDeviceStatusUseCase
 import com.aimers.waqt.core.domain.usecase.GetHijriDateUseCase
 import com.aimers.waqt.core.domain.usecase.GetPrayerTimesForDateUseCase
+import com.aimers.waqt.core.domain.usecase.GetPrayerVirtuesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveTodayUseCase
 import com.aimers.waqt.core.domain.usecase.ResolveReminderTimeUseCase
 import com.aimers.waqt.core.domain.usecase.SetPrayerAlertEnabledUseCase
@@ -116,6 +117,7 @@ class HomeViewModelTest {
                 times,
                 GetHijriDateUseCase(times),
                 ResolveReminderTimeUseCase(),
+                GetPrayerVirtuesUseCase(AdhanPrayerTimeCalculator()),
                 clock,
             )
         return HomeViewModel(

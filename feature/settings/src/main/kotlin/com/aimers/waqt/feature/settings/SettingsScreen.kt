@@ -63,6 +63,7 @@ import com.aimers.waqt.core.ui.currentAppLanguage
 import com.aimers.waqt.core.ui.label
 import com.aimers.waqt.core.ui.rememberWaqtFormatter
 import com.aimers.waqt.core.ui.shortTitleRes
+import com.aimers.waqt.core.ui.titleRes
 import com.aimers.waqt.feature.settings.components.Stepper
 
 @Composable
@@ -165,9 +166,7 @@ fun SettingsScreen(
                         val asr = state.today?.let { formatter.time(it[Prayer.ASR].start, it.zoneId) }
                         val shadow =
                             stringResource(
-                                if (state.settings.madhab ==
-                                    Madhab.HANAFI
-                                ) {
+                                if (state.settings.madhab.asrShadowFactor == 2) {
                                     R.string.settings_asr_shadow_2x
                                 } else {
                                     R.string.settings_asr_shadow_1x
@@ -183,11 +182,7 @@ fun SettingsScreen(
                         )
                     }
                     WaqtSegmentedControl(
-                        options =
-                            listOf(
-                                stringResource(R.string.settings_madhab_hanafi),
-                                stringResource(R.string.settings_madhab_shafi),
-                            ),
+                        options = Madhab.entries.map { stringResource(it.titleRes()) },
                         selectedIndex = state.settings.madhab.ordinal,
                         onSelect = { onMadhab(Madhab.entries[it]) },
                         groupLabel = stringResource(R.string.settings_madhab),
