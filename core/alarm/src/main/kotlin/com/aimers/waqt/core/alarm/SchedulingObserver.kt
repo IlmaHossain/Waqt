@@ -13,6 +13,7 @@ import com.aimers.waqt.core.domain.repository.AppPreferencesRepository
 import com.aimers.waqt.core.domain.repository.CalculationSettingsRepository
 import com.aimers.waqt.core.domain.repository.LocationRepository
 import com.aimers.waqt.core.domain.repository.ReminderRuleRepository
+import com.aimers.waqt.core.domain.usecase.RecordAdhanOutcomeUseCase
 import com.aimers.waqt.core.domain.usecase.ScheduleAllRemindersUseCase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +39,7 @@ class SchedulingObserver
         private val reminderRuleRepository: ReminderRuleRepository,
         private val appPreferencesRepository: AppPreferencesRepository,
         private val scheduleAll: ScheduleAllRemindersUseCase,
+        private val recordOutcome: RecordAdhanOutcomeUseCase,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private var started = false
@@ -71,6 +73,8 @@ class SchedulingObserver
             AdhanNotifications.createChannels(context)
             DailyRescheduleWorker.enqueue(context)
             scope.launch {
+                // First, log adhans that played before the first unlock (else they'd count as missed).
+                DirectBootStore(context).flushPendingOutcomes(recordOutcome)
                 combine(
                     locationRepository.currentLocation,
                     calculationSettingsRepository.settings,

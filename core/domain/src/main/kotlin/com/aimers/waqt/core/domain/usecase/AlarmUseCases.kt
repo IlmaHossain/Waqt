@@ -179,12 +179,14 @@ class RecordAdhanOutcomeUseCase
         private val scheduledAlarmRepository: ScheduledAlarmRepository,
         private val clock: Clock,
     ) {
+        /** @param at when it happened; an outcome kept from before the first unlock passes its own time. */
         suspend operator fun invoke(
             alarm: ScheduledAlarm,
             outcome: AdhanOutcome,
+            at: java.time.Instant = clock.instant(),
         ) {
             adhanLogRepository.record(
-                AdhanLogEntry(alarm.id, alarm.kind, alarm.prayer, alarm.triggerAt, outcome, clock.instant()),
+                AdhanLogEntry(alarm.id, alarm.kind, alarm.prayer, alarm.triggerAt, outcome, at),
             )
             if (alarm.kind == AlarmKind.SNOOZE ||
                 alarm.kind == AlarmKind.TEST

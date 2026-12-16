@@ -279,7 +279,12 @@ class AdhanPlaybackService : LifecycleService() {
         alarm: ScheduledAlarm,
         outcome: AdhanOutcome,
     ) {
-        if (!DirectBootStore.isUserUnlocked(this)) return // the log is encrypted until unlock
+        if (!DirectBootStore.isUserUnlocked(this)) {
+            // The log is encrypted until the first unlock: keep the outcome where it can be read
+            // now, and it moves into the log at unlock (so Diagnostics doesn't call it missed).
+            DirectBootStore(this).savePendingOutcome(alarm, outcome, clock.instant())
+            return
+        }
         lifecycleScope.launch { withContext(NonCancellable) { recordOutcome(alarm, outcome) } }
     }
 

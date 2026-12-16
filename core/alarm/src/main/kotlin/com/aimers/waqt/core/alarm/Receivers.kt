@@ -59,10 +59,15 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         receiverScope.launch {
             try {
                 if (!DirectBootStore.isUserUnlocked(context)) {
+                    if (alarm.kind == AlarmKind.PRE_REMINDER || fallback) {
+                        // The adhan log is encrypted until unlock; keep the outcome for later.
+                        DirectBootStore(context).savePendingOutcome(alarm, AdhanOutcome.NOTIFIED_ONLY, clock.instant())
+                    }
                     scheduler.rebookFromDirectBootCopy(clock.instant(), exclude = alarm.id)
                     return@launch
                 }
                 withTimeoutOrNull(WORK_LIMIT_MS) {
+                    DirectBootStore(context).flushPendingOutcomes(recordOutcome.get())
                     // The fallback notification went up at once with clock-hour words; give it
                     // the prayer-based day word now, without alerting again (FR-LANG-03).
                     if (fallback) {
@@ -93,6 +98,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 class SystemEventsReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduleAll: Lazy<ScheduleAllRemindersUseCase>
 
+    @Inject lateinit var recordOutcome: Lazy<RecordAdhanOutcomeUseCase>
+
     @Inject lateinit var scheduler: AndroidAlarmScheduler
 
     @Inject lateinit var clock: Clock
@@ -111,7 +118,12 @@ class SystemEventsReceiver : BroadcastReceiver() {
                     scheduler.rebookFromDirectBootCopy(clock.instant())
                     return@launch
                 }
-                withTimeoutOrNull(WORK_LIMIT_MS) { scheduleAll.get()() }
+                withTimeoutOrNull(WORK_LIMIT_MS) {
+                    // Adhans that played before the first unlock: log them before anything is
+                    // marked missed, or Diagnostics would call them missed (FR-REL-05).
+                    DirectBootStore(context).flushPendingOutcomes(recordOutcome.get())
+                    scheduleAll.get()()
+                }
                 DailyRescheduleWorker.enqueue(context)
             } finally {
                 pending.finish()
