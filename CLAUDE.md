@@ -71,4 +71,6 @@ Kotlin, coroutines/Flow · Jetpack Compose + Material 3 · Compose Navigation (t
 ./gradlew lint detekt ktlintCheck    # static checks (once configured)
 ```
 
+CI (`.github/workflows/ci.yml`) runs `test lint detekt ktlintCheck assembleDebug` on every push and pull request.
+
 Manual adhan checks on a real device: force Doze with `adb shell dumpsys deviceidle force-idle`, reboot with a reminder booked, and test on at least one Xiaomi or Oppo/Realme phone.
