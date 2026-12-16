@@ -31,7 +31,11 @@ val InterFontFamily =
         interWeight(FontWeight.Bold),
     )
 
-/** Bangla mode uses Hind Siliguri for everything, digits included. */
+/**
+ * Bangla mode uses Hind Siliguri for everything. The bundled files are "Hind Siliguri Waqt": Hind
+ * Siliguri with its Bangla digits (০–৯) taken from Noto Sans Bengali at the same weight (owner
+ * change request, 16 Dec 2026). Rebuild them with docs/branding/make_bangla_font.py.
+ */
 val HindSiliguriFontFamily =
     FontFamily(
         Font(R.font.hind_siliguri_light, FontWeight.Light),
