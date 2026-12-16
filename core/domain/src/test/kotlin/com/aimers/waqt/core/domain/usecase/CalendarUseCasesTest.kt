@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -86,5 +88,46 @@ class CalendarUseCasesTest {
         val single = getPrayerTimesForDate()
         assertEquals(31, month.size)
         month.forEach { day -> assertEquals(single(day.date, DHAKA, KARACHI_HANAFI), day) }
+    }
+
+    /**
+     * IFB's official 2027 list (docs/references/ifb-2027-hijri-month-starts-and-events.pdf) puts each
+     * night event on its Hijri date; with the Bangladesh offset (-1) the evening before is "tonight".
+     */
+    @ParameterizedTest(name = "{0} on {1}, tonight on {2}")
+    @CsvSource(
+        "SHAB_E_MIRAJ, 2027-01-06, 2027-01-05",
+        "SHAB_E_BARAT, 2027-01-24, 2027-01-23",
+        "SHAB_E_QADR, 2027-03-07, 2027-03-06",
+    )
+    fun `FR-CAL-05 night events sit on IFB's date and the evening before says tonight`(
+        event: IslamicEvent,
+        date: String,
+        evening: String,
+    ) {
+        val day = LocalDate.parse(date)
+        val month = calendar(YearMonth.from(day), hijriOffsetDays = -1)
+        assertTrue(event in month.days[day.dayOfMonth - 1].events, "$event on $date")
+        val eve = LocalDate.parse(evening)
+        val eveMonth = calendar(YearMonth.from(eve), hijriOffsetDays = -1)
+        assertEquals(listOf(event), eveMonth.days[eve.dayOfMonth - 1].tonight)
+        assertTrue(eveMonth.days[eve.dayOfMonth - 1].events.none { it.isNight })
+    }
+
+    @Test
+    fun `FR-CAL-05 day events are never marked tonight`() {
+        val month = calendar(YearMonth.of(2027, 3), hijriOffsetDays = -1)
+        assertTrue(month.days.flatMap { it.tonight }.all { it.isNight })
+        // Eid ul-Fitr (10 Mar 2027 in IFB's list) is a day event.
+        assertTrue(IslamicEvent.EID_UL_FITR in month.days[9].events)
+        assertTrue(month.days[8].tonight.isEmpty())
+    }
+
+    @Test
+    fun `FR-CAL-05 upcoming night events give the evening they begin`() {
+        val upcoming = GetUpcomingEventsUseCase()(LocalDate.of(2027, 1, 1), hijriOffsetDays = -1)
+        val barat = upcoming.first { it.event == IslamicEvent.SHAB_E_BARAT }
+        assertEquals(LocalDate.of(2027, 1, 23), barat.nightBegins)
+        assertEquals(null, upcoming.first { !it.event.isNight }.nightBegins)
     }
 }

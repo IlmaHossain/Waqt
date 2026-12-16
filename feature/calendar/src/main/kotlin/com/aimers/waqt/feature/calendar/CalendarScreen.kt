@@ -267,7 +267,9 @@ private fun DayCell(
     val selected = day.date == state.selected
     val gregorian = formatter.number(day.date.dayOfMonth)
     val hijri = day.hijri?.let { formatter.number(it.day) }.orEmpty()
-    val events = day.events.map { stringResource(it.nameRes()) }
+    val events =
+        day.events.map { stringResource(it.nameRes()) } +
+            day.tonight.map { stringResource(R.string.calendar_tonight, stringResource(it.nameRes())) }
     val description =
         (
             listOf(formatter.gregorianDate(day.date)) + listOfNotNull(day.hijri?.let(formatter::hijriDate)) +
@@ -316,7 +318,7 @@ private fun DayCell(
             Box(
                 Modifier
                     .size(4.dp)
-                    .graphicsLayer { alpha = if (day.events.isEmpty()) 0f else 1f }
+                    .graphicsLayer { alpha = if (day.events.isEmpty() && day.tonight.isEmpty()) 0f else 1f }
                     .background(colors.accent, CircleShape),
             )
         }
@@ -349,6 +351,15 @@ private fun SelectedDay(
             )
             state.selectedHijri?.let {
                 Text(formatter.hijriDate(it), style = MaterialTheme.typography.bodyMedium, color = colors.accentOnDark)
+            }
+            // The day's events, and a night event that begins this evening (FR-CAL-05).
+            state.selectedDay?.let { day ->
+                (
+                    day.events.map { stringResource(it.nameRes()) } +
+                        day.tonight.map { stringResource(R.string.calendar_tonight, stringResource(it.nameRes())) }
+                ).forEach { line ->
+                    Text(line, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                }
             }
         }
         Box(
@@ -420,6 +431,13 @@ private fun Upcoming(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    upcoming.nightBegins?.let { evening ->
+                        Text(
+                            stringResource(R.string.calendar_night_begins, formatter.gregorianDate(evening)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = WaqtTheme.colors.onAccentContainer,
+                        )
+                    }
                 }
             }
         }

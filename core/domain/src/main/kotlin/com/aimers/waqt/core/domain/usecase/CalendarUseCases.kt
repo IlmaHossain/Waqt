@@ -39,8 +39,8 @@ class GetMonthCalendarUseCase
     @Inject
     constructor() {
         /**
-         * @param weekStart first column of the grid.
-         *   TODO(SRS-question): the design starts weeks on Saturday (Bangladesh); the SRS doesn't say.
+         * @param weekStart first column of the grid: Saturday in both languages, as in Bangladesh
+         *   (owner decision D14, 15 Dec 2026).
          */
         operator fun invoke(
             month: YearMonth,
@@ -52,7 +52,13 @@ class GetMonthCalendarUseCase
                 (1..month.lengthOfMonth()).map { day ->
                     val date = month.atDay(day)
                     val hijri = hijriFor(date, hijriOffsetDays)
-                    CalendarDay(date, hijri, hijri?.let(IslamicEvent::on).orEmpty())
+                    val tomorrow = hijriFor(date.plusDays(1), hijriOffsetDays)
+                    CalendarDay(
+                        date,
+                        hijri,
+                        hijri?.let(IslamicEvent::on).orEmpty(),
+                        tonight = tomorrow?.let(IslamicEvent::on).orEmpty().filter { it.isNight },
+                    )
                 }
             val leading = (month.atDay(1).dayOfWeek.value - weekStart.value + 7) % 7
             return MonthCalendar(month, weekStart, leading, days)

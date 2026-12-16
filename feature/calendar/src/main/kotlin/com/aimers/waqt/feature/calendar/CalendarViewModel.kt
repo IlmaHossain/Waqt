@@ -6,6 +6,7 @@ package com.aimers.waqt.feature.calendar
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aimers.waqt.core.domain.model.CalendarDay
 import com.aimers.waqt.core.domain.model.HijriDate
 import com.aimers.waqt.core.domain.model.MonthCalendar
 import com.aimers.waqt.core.domain.model.UpcomingEvent
@@ -33,7 +34,11 @@ data class CalendarUiState(
     val selectedHijri: HijriDate?,
     val hijriFirst: Boolean,
     val upcoming: List<UpcomingEvent>,
-)
+) {
+    /** The selected day's cell (events and "tonight"), when it is in the shown month. */
+    val selectedDay: CalendarDay?
+        get() = calendar.days.firstOrNull { it.date == selected }
+}
 
 @HiltViewModel
 class CalendarViewModel

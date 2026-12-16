@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -184,5 +185,23 @@ class CalendarScreenTest {
         show(state())
         compose.onNodeWithText("Upcoming").performScrollTo().assertExists()
         compose.onAllNodesWithText("subject to moon sighting", substring = true).assertCountEquals(3)
+    }
+
+    @Test
+    fun FR_CAL_05_theEveningBeforeShabEBarat_saysItBeginsTonight() {
+        // IFB lists Shab-e-Barat 1448 on 24 Jan 2027; with the Bangladesh offset its night starts on the 23rd.
+        val eve = LocalDate.of(2027, 1, 23)
+        show(
+            CalendarUiState(
+                calendar = GetMonthCalendarUseCase()(YearMonth.of(2027, 1), -1),
+                today = today,
+                selected = eve,
+                selectedHijri = hijriFor(eve, -1),
+                hijriFirst = false,
+                upcoming = GetUpcomingEventsUseCase()(LocalDate.of(2027, 1, 1), -1),
+            ),
+        )
+        compose.onNodeWithText("Shab-e-Barat begins tonight after Maghrib").assertExists()
+        compose.onNode(hasText("The night begins on the evening of Saturday, 23 January 2027", substring = true)).assertExists()
     }
 }

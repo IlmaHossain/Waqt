@@ -26,4 +26,6 @@
     <string-array name="calendar_months_short">
         <item>জানু</item><item>ফেব্রু</item><item>মার্চ</item><item>এপ্রি</item><item>মে</item><item>জুন</item><item>জুলাই</item><item>আগ</item><item>সেপ্টে</item><item>অক্টো</item><item>নভে</item><item>ডিসে</item>
     </string-array>
+    <string name="calendar_tonight">%1$s আজ রাতে, মাগরিবের পর শুরু</string>
+    <string name="calendar_night_begins">রাত শুরু %1$s সন্ধ্যায়</string>
 </resources>

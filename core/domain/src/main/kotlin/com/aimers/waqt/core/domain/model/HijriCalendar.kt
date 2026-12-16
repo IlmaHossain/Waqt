@@ -10,22 +10,25 @@ import java.time.YearMonth
 
 /**
  * Islamic events by Hijri month and day (FR-CAL-05). All are subject to moon sighting.
- * TODO(SRS-question): for the night events (Shab-e-Miraj, Shab-e-Barat, Shab-e-Qadr) the SRS
- * doesn't say which Gregorian evening to mark; they follow the design's labelling (Miraj on
- * 27 Rajab) on the Hijri day named.
+ *
+ * Night events ([isNight]) are listed on their Hijri date, as Islamic Foundation Bangladesh's
+ * official list does (e.g. Shab-e-Barat 15 Sha'ban 1448 = 24 Jan 2027). The night itself begins
+ * at Maghrib the evening before, so that day is marked "tonight" (see [CalendarDay.tonight]).
  */
 enum class IslamicEvent(
     val hijriMonth: Int,
     val hijriDay: Int,
+    /** Observed in the night that begins the evening before [hijriDay]. */
+    val isNight: Boolean = false,
 ) {
     ISLAMIC_NEW_YEAR(1, 1),
     ASHURA(1, 10),
     MAWLID(3, 12),
     SACRED_MONTH_RAJAB(7, 1),
-    SHAB_E_MIRAJ(7, 27),
-    SHAB_E_BARAT(8, 15),
+    SHAB_E_MIRAJ(7, 27, isNight = true),
+    SHAB_E_BARAT(8, 15, isNight = true),
     RAMADAN_BEGINS(9, 1),
-    SHAB_E_QADR(9, 27),
+    SHAB_E_QADR(9, 27, isNight = true),
     EID_UL_FITR(10, 1),
     DAY_OF_ARAFAH(12, 9),
     EID_UL_ADHA(12, 10),
@@ -49,6 +52,8 @@ data class CalendarDay(
     val date: LocalDate,
     val hijri: HijriDate?,
     val events: List<IslamicEvent>,
+    /** Night events whose night begins this evening at Maghrib (their Hijri date is tomorrow). */
+    val tonight: List<IslamicEvent> = emptyList(),
 ) {
     val isFriday: Boolean get() = date.dayOfWeek == DayOfWeek.FRIDAY
 }
@@ -72,7 +77,10 @@ data class UpcomingEvent(
     val date: LocalDate,
     val hijri: HijriDate,
     val event: IslamicEvent,
-)
+) {
+    /** For a night event, the evening its night begins (the day before [date]). */
+    val nightBegins: LocalDate? get() = if (event.isNight) date.minusDays(1) else null
+}
 
 /** Sehri ends at the next Fajr, Iftar is the next Maghrib (FR-HOME-08). */
 data class RamadanTimes(
