@@ -16,6 +16,7 @@ import com.aimers.waqt.core.alarm.AlarmIntents.putAlarm
 import com.aimers.waqt.core.alarm.ui.AdhanActivity
 import com.aimers.waqt.core.domain.model.AlarmKind
 import com.aimers.waqt.core.domain.model.ScheduledAlarm
+import com.aimers.waqt.core.ui.DayPartSource
 import com.aimers.waqt.core.ui.nameRes
 import com.aimers.waqt.core.ui.waqtFormatter
 import java.time.ZoneId
@@ -61,8 +62,11 @@ internal object AdhanNotifications {
         alarm: ScheduledAlarm,
         playing: Boolean,
         channel: String = CHANNEL_ADHAN,
+        dayParts: DayPartSource? = null,
+        /** For an update of a notification already shown: don't sound, pop up or vibrate again. */
+        onlyAlertOnce: Boolean = false,
     ): Notification {
-        val title = title(context, alarm)
+        val title = title(context, alarm, dayParts)
         val text =
             context.getString(
                 if (playing) R.string.notification_adhan_playing else R.string.notification_adhan_started,
@@ -88,6 +92,7 @@ internal object AdhanNotifications {
             .setOngoing(playing)
             .setAutoCancel(!playing)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setOnlyAlertOnce(onlyAlertOnce)
             .apply {
                 if (playing) {
                     setFullScreenIntent(screen, true)
@@ -133,7 +138,19 @@ internal object AdhanNotifications {
     fun postAdhan(
         context: Context,
         alarm: ScheduledAlarm,
-    ) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false))
+        dayParts: DayPartSource? = null,
+    ) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false, dayParts = dayParts))
+
+    /** Re-posts the playing adhan's notification with the prayer-based day word, silently. */
+    fun updatePlaying(
+        context: Context,
+        alarm: ScheduledAlarm,
+        dayParts: DayPartSource,
+    ) = notify(
+        context,
+        ADHAN_NOTIFICATION_ID,
+        adhan(context, alarm, playing = true, dayParts = dayParts, onlyAlertOnce = true),
+    )
 
     /**
      * Android refused to start the playback service (e.g. exact alarms denied, FR-ADH-12): post on
@@ -142,7 +159,20 @@ internal object AdhanNotifications {
     fun postFallback(
         context: Context,
         alarm: ScheduledAlarm,
-    ) = notify(context, ADHAN_NOTIFICATION_ID, adhan(context, alarm, playing = false, channel = CHANNEL_REMINDER))
+        dayParts: DayPartSource? = null,
+        onlyAlertOnce: Boolean = false,
+    ) = notify(
+        context,
+        ADHAN_NOTIFICATION_ID,
+        adhan(
+            context,
+            alarm,
+            playing = false,
+            channel = CHANNEL_REMINDER,
+            dayParts = dayParts,
+            onlyAlertOnce = onlyAlertOnce,
+        ),
+    )
 
     fun cancelAdhan(context: Context) = NotificationManagerCompat.from(context).cancel(ADHAN_NOTIFICATION_ID)
 
@@ -161,15 +191,19 @@ internal object AdhanNotifications {
         }
     }
 
-    /** "Asr has started · 3:36 PM", or "Test adhan" for the diagnostics test. */
+    /**
+     * "Asr has started · 3:36 PM" ("আসর শুরু হয়েছে · বিকাল ৩:৩৬"), or "Test adhan". The Bangla day
+     * word comes from [dayParts] (the day's prayer times), else from clock hours (FR-LANG-03).
+     */
     fun title(
         context: Context,
         alarm: ScheduledAlarm,
+        dayParts: DayPartSource? = null,
     ): String {
         val prayer = alarm.prayer
         if (alarm.kind == AlarmKind.TEST || prayer == null) return context.getString(R.string.notification_test_title)
         // The phone's own zone: this is "now" on the phone, matching its status-bar clock.
-        val time = waqtFormatter(context).time(alarm.triggerAt, ZoneId.systemDefault())
+        val time = waqtFormatter(context, dayParts = dayParts).time(alarm.triggerAt, ZoneId.systemDefault())
         val name = context.getString(prayer.nameRes(isJumuah = false))
         return context.getString(R.string.notification_adhan_title, name, time)
     }

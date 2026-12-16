@@ -30,6 +30,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 
     @Inject lateinit var recordOutcome: Lazy<RecordAdhanOutcomeUseCase>
 
+    @Inject lateinit var notificationDayParts: Lazy<NotificationDayParts>
+
     @Inject lateinit var scheduler: AndroidAlarmScheduler
 
     @Inject lateinit var clock: Clock
@@ -61,6 +63,13 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     return@launch
                 }
                 withTimeoutOrNull(WORK_LIMIT_MS) {
+                    // The fallback notification went up at once with clock-hour words; give it
+                    // the prayer-based day word now, without alerting again (FR-LANG-03).
+                    if (fallback) {
+                        notificationDayParts.get().load()?.let {
+                            AdhanNotifications.postFallback(context, alarm, it, onlyAlertOnce = true)
+                        }
+                    }
                     if (alarm.kind == AlarmKind.PRE_REMINDER ||
                         fallback
                     ) {

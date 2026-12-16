@@ -37,6 +37,7 @@ import com.aimers.waqt.core.domain.usecase.AudioPolicy
 import com.aimers.waqt.core.domain.usecase.DecidePlaybackUseCase
 import com.aimers.waqt.core.domain.usecase.RecordAdhanOutcomeUseCase
 import com.aimers.waqt.core.domain.usecase.SnoozeAdhanUseCase
+import com.aimers.waqt.core.ui.DayPartSource
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -63,6 +64,11 @@ class AdhanPlaybackService : LifecycleService() {
     @Inject lateinit var scheduler: AndroidAlarmScheduler
 
     @Inject lateinit var clock: Clock
+
+    @Inject lateinit var notificationDayParts: NotificationDayParts
+
+    /** Prayer-based day words for notification text, once loaded (FR-LANG-03). */
+    private var dayParts: DayPartSource? = null
 
     private var player: ExoPlayer? = null
     private var current: ScheduledAlarm? = null
@@ -104,6 +110,13 @@ class AdhanPlaybackService : LifecycleService() {
                 0
             },
         )
+        // In parallel with playback, never before it: swap the clock-hour day word in the title
+        // for the prayer-based one, silently (ticket 17).
+        lifecycleScope.launch {
+            val parts = notificationDayParts.load() ?: return@launch
+            dayParts = parts
+            if (current == alarm) AdhanNotifications.updatePlaying(this@AdhanPlaybackService, alarm, parts)
+        }
         lifecycleScope.launch {
             when (decide(alarm)) {
                 PlaybackMode.AUDIO -> play(alarm)
@@ -196,7 +209,7 @@ class AdhanPlaybackService : LifecycleService() {
         record(alarm, AdhanOutcome.NOTIFIED_ONLY)
         current = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-        AdhanNotifications.postAdhan(this, alarm)
+        AdhanNotifications.postAdhan(this, alarm, dayParts)
         stopSelf()
     }
 
