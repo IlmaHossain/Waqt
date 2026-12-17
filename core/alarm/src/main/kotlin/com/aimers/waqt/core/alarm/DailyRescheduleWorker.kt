@@ -10,6 +10,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.aimers.waqt.core.domain.usecase.RefreshLocationIfMovedUseCase
 import com.aimers.waqt.core.domain.usecase.ScheduleAllRemindersUseCase
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -29,10 +30,15 @@ class DailyRescheduleWorker(
     @InstallIn(SingletonComponent::class)
     interface Dependencies {
         fun scheduleAll(): ScheduleAllRemindersUseCase
+
+        fun refreshLocationIfMoved(): RefreshLocationIfMovedUseCase
     }
 
     override suspend fun doWork(): Result {
-        EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java).scheduleAll()()
+        val deps = EntryPointAccessors.fromApplication(applicationContext, Dependencies::class.java)
+        // Best effort: without background location access there is no fix and the saved place stays (FR-LOC-04).
+        runCatching { deps.refreshLocationIfMoved()() }
+        deps.scheduleAll()()
         return Result.success()
     }
 

@@ -11,6 +11,7 @@ import com.aimers.waqt.core.domain.usecase.GetDayPartUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveAppPreferencesUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveCalculationSettingsUseCase
 import com.aimers.waqt.core.domain.usecase.ObserveLocationUseCase
+import com.aimers.waqt.core.domain.usecase.RefreshLocationIfMovedUseCase
 import com.aimers.waqt.core.ui.DayPartSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface MainUiState {
@@ -36,7 +38,13 @@ class MainViewModel
         observeLocation: ObserveLocationUseCase,
         observeCalculationSettings: ObserveCalculationSettingsUseCase,
         getDayPart: GetDayPartUseCase,
+        private val refreshLocationIfMoved: RefreshLocationIfMovedUseCase,
     ) : ViewModel() {
+        /** On app open in GPS mode, follows the user to a new city more than 10 km away (FR-LOC-04). */
+        fun onAppOpened() {
+            viewModelScope.launch { refreshLocationIfMoved() }
+        }
+
         /** `null` until a location is set; the formatter then falls back to clock hours. */
         val dayPartSource: StateFlow<DayPartSource?> =
             combine(observeLocation.location, observeCalculationSettings()) { location, settings ->
